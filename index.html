@@ -243,7 +243,7 @@ table.sdt{border-collapse:separate;border-spacing:0;background:#fff;border:1px s
 .shh{padding:16px 22px;border-bottom:1px solid #e4ddd0}
 .shh .n{font-family:"EB Garamond",serif;font-size:26px;font-weight:600}
 .shh .sl{font-weight:900;letter-spacing:.4px;margin-top:2px}
-.shmeta{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}
+.shmeta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
 .shmeta .f input,.shmeta .f select{width:100%}
 .shtabs{display:flex;gap:0;border-bottom:1px solid #e4ddd0;padding:0 22px}
 .shtabs button{border:0;background:none;padding:10px 14px;font-weight:700;border-bottom:3px solid transparent}.shtabs button.on{border-bottom-color:#bd5103}
@@ -310,6 +310,7 @@ input,select,textarea{color:#111!important}
 .sdscroll{overflow-x:auto;max-width:100%}
 .ngrp{border:1px solid #e0d9cc;margin-top:14px;padding:0 12px 12px}.ngrp summary{cursor:pointer;padding:10px 0;font-size:13px;list-style-position:outside}.ngrp summary span{margin-left:10px;font-size:12px}
 .nadd{display:flex;gap:8px;margin-top:10px}.nadd select,.nadd input{border:1px solid #bdb5a6;padding:5px 8px;font:inherit;color:#111;background:#fff}
+.setrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.locbox{width:100%;font:inherit}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -606,7 +607,7 @@ function renderPanel(E){const pnl=panel,pp=document.getElementById('pp');
  const rules=E.res.filter(r=>r.sc==sc||(r.rule&&(r.rule.subj==sc||r.rule.val==sc||(r.rule.type.startsWith('Cast')&&s.cast.includes(+r.rule.subj)&&r.rule.day==d)||(r.rule.type.startsWith('Location')&&r.rule.subj===s.loc))));
  let h=`<div class="phd" style="background:${stripColor(s)}"><div class="k"><h2>Scene ${sc}</h2><button class="x" onclick="pick(null)">✕</button></div><div class="slug">${s.ie}. ${s.set} – ${s.dn}</div><div>${d?`Day ${d} · ${clock(row.start)} – ${clock(row.end)}`:'Unscheduled'}</div></div>`;
  h+=`<div class="sec" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:11px;letter-spacing:.7px">MOVE TO</b><select id="mtD">${Object.keys(DAYS).map(x=>`<option value="${x}" ${x==d?'selected':''}>Day ${x} · ${DAYS[x].date}</option>`).join('')}</select><select id="mtP"><option value="last">end of day</option><option value="first">start of day</option></select><button class="btn" onclick="moveTo('${sc}',+mtD.value,mtP.value)">Move</button>${d?`<button class="btn" onclick="moveToBone('${sc}')">Unschedule</button>`:''}</div>`;
- h+=`<div class="sec"><div class="g3">${sel('ie','I/E',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${sel('dn','D/N',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${inp('pg','Script page')}${inp('story','Story day')}${inp('loc','Shooting location')}</div></div>`;
+ h+=`<div class="sec"><div class="g3">${sel('ie','I/E',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${sel('dn','D/N',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${inp('pg','Script page')}${inp('story','Story day')}</div></div>`;
  h+=sheetTabs(sc)+`<div class="pbody">${sheetTab(sc,E)}</div>`;
  pp.innerHTML=h}
 
@@ -645,7 +646,7 @@ function sdTable(ids){const cs=sdSet;let cols,cell;
  const tin=(sc,k,w)=>`<input class="ci" value="${String(S[sc][k]??'').replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)">`;
  const sel=(sc,k,o)=>`<select class="ci" onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===V(sc,k)?'selected':''}>${x}</option>`).join('')}</select>`;
  const nin=(sc,k)=>`<span style="display:flex;align-items:center;justify-content:flex-end">${SG(sc,k)}<input class="ci" style="width:56px;text-align:right" value="${V(sc,k)}" onchange="setS('${sc}','${k}',this.value===''?null:+this.value)"></span>`;
- if(cs==='Scene'){cols=[['Scene',64],['I/E',86],['D/N',130],['Set & synopsis',340],['Shooting location',170],['Pages',74,'r'],['Cast',190],['BG',56,'r'],['Script pg',80,'r'],['Story day',96],['Scheduled',96]];
+ if(cs==='Scene'){cols=[['Scene',64],['I/E',86],['D/N',130],['Set & synopsis',340],['Shooting location',230],['Pages',74,'r'],['Cast',190],['BG',56,'r'],['Script pg',80,'r'],['Story day',96],['Scheduled',96]];
   cell=sc=>{const s=S[sc],d=dayOf(BOARD,sc);return [`${sc}`,sel(sc,'ie',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM']),sel(sc,'dn',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS']),`<input class="ci set" style="width:100%" value="${s.set}" onchange="setS('${sc}','set',this.value)"><div class="ci" contenteditable="true" onblur="setS('${sc}','syn',this.innerText)">${s.syn}</div>`,tin(sc,'loc'),e8in(sc),`<span style="cursor:pointer" onclick="castPop(event,'${sc}')" title="Click to edit cast">${castStr(s)}</span>`,`<input class="ci" style="text-align:right" value="${s.bg}" onchange="setS('${sc}','bg',+this.value)">`,tin(sc,'pg'),tin(sc,'story'),d?'Day '+d:'Boneyard']}}
  if(cs==='Shoot time'){cols=[['Scene',64],['Set',230],['Pages',70,'r'],['Est. setups',96,'r'],['Est. shots',92,'r'],['Block & Rehearse',128,'r'],['Camera reh.',128],['Run',138],['Pace',138],['Reset',118],['Adjust',84,'r'],['Duration',90,'r']];
   cell=sc=>{const s=S[sc],e=est(sc);return [`${sc}`,`<div class="set">${s.set}</div>`,pages(s.e8),nin(sc,'setups'),nin(sc,'shots'),`<span style="display:flex;align-items:center;justify-content:flex-end">${SG(sc,'block')}<input class="ci" style="width:56px;text-align:right" value="${hm(e.used.block)}" onchange="setBlock('${sc}',this.value)"></span>`,sel(sc,'reh',['Static','Movement','Complex','Through once']),`<span style="display:flex;align-items:center">${SG(sc,'run')}${sel(sc,'run',Object.keys(P.run))}</span>`,sel(sc,'pace',Object.keys(P.pace)),sel(sc,'reset',Object.keys(P.reset)),`<button class="adjb" onclick="openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button>`,`<b>${hm(e.total)}</b>`]}}
@@ -689,7 +690,9 @@ function sheetTab(sc,E){const s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc),tab
  const lsel=(k,l,o)=>`<label>${l} ${SG(sc,k)}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===V(sc,k)?'selected':''}>${x}</option>`).join('')}</select>`;
  const lnum=(k,l)=>`<label>${l} ${SG(sc,k)}</label><span style="display:flex;gap:4px"><input type="number" min="0" value="${V(sc,k)}" onchange="setS('${sc}','${k}',+this.value)">${s[k]!=null&&g?`<button class="rs" title="Use the suggestion" onclick="setS('${sc}','${k}',null)">↺</button>`:''}</span>`;
  if(tab==='Breakdown'){const used=DEPTS.filter(k=>s.d[k]!=null&&s.d[k]!==''||(window._showD||{})[sc+k]);
-  h+=`<div class="shsec"><h3>Set and synopsis</h3><div class="f"><input value="${s.set}" style="font-weight:900" onchange="setS('${sc}','set',this.value)"></div><div class="f" style="margin-top:6px"><textarea rows="3" onchange="setS('${sc}','syn',this.value)">${s.syn}</textarea></div></div>
+  h+=`<div class="shsec"><h3>Set, location and synopsis</h3><div class="setrow"><div class="f"><label>Set</label><input value="${esc(setParts(s.set)[0])}" style="font-weight:900" placeholder="e.g. APARTMENT" onchange="setSet('${sc}',this.value,null)"></div><div class="f"><label>Area within the set (optional)</label><input value="${esc(setParts(s.set)[1])}" style="font-weight:900" placeholder="e.g. HALLWAY" onchange="setSet('${sc}',null,this.value)"></div></div>
+  <div class="f" style="margin-top:8px"><label>Shooting location · the real place it's shot</label><textarea rows="2" class="locbox" placeholder="e.g. Ana's building, 214 E 7th St, 3rd floor (stairs only)" onchange="setS('${sc}','loc',this.value)">${esc(s.loc)}</textarea></div>
+  <div class="f" style="margin-top:8px"><label>Synopsis</label><textarea rows="3" onchange="setS('${sc}','syn',this.value)">${s.syn}</textarea></div></div>
   <div class="shsec"><h3>Cast and background</h3><div class="dgrid"><div class="dbox wide" style="border-top-color:${CATCOL.Cast}"><label>Cast</label><div class="castsel">${Object.keys(CAST).map(k=>`<span class="${s.cast.includes(+k)?'on':''}" onclick="togCast('${sc}','${k}')">${k} - ${CAST[k].ch}</span>`).join('')}</div></div><div class="dbox" style="border-top-color:${CATCOL.Background}"><label>Background · count</label><input type="number" min="0" value="${s.bg}" style="width:70px;border:1px solid #ddd;padding:2px 5px" onchange="setS('${sc}','bg',+this.value)"><textarea placeholder="Who" onchange="S['${sc}'].d['Background']=this.value;render()">${s.d.Background||''}</textarea></div></div></div>
   <div class="shsec"><h3>Departments</h3><div class="dgrid">${used.filter(k=>k!=='Background').map(k=>`<div class="dbox" style="border-top-color:${CATCOL[k]}"><label>${k}</label><textarea onchange="S['${sc}'].d['${k}']=this.value;render()">${s.d[k]||''}</textarea></div>`).join('')}</div>
   <select class="adddept" onchange="if(this.value){(window._showD=window._showD||{})['${sc}'+this.value]=1;render()}"><option value="">+ Add department</option>${DEPTS.filter(k=>k!=='Background'&&!used.includes(k)).map(k=>`<option>${k}</option>`).join('')}</select></div>`}
@@ -733,7 +736,7 @@ function sdSheet(ids){if(!S[sdSel])sdSel=ids[0];const sc=sdSel,s=S[sc],e=est(sc)
  const mf=(lbl,k,o)=>o?`<div class="f"><label>${lbl}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select></div>`:`<div class="f"><label>${lbl}</label><input value="${String(s[k]??'').replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)"></div>`;
  h+=`<div class="sheet"><div class="shh" style="border-top:6px solid ${stripColor(s)}"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="n">Scene ${sc}</span><span>${s.src==='sd'?'From Script Desk':'Entered by hand'} · ${d?`Day ${d} · ${clock(layout(BOARD)[d].rows.find(r=>r.sc==sc).start)}`:'Boneyard'} · <b>${hm(e.total)}</b></span></div>
  <div class="sl">${s.ie}. ${s.set} – ${s.dn}</div>
- <div class="shmeta">${mf('I/E','ie',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${mf('D/N','dn',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${mf('Script page','pg')}${mf('Story day','story')}${mf('Shooting location','loc')}</div></div>
+ <div class="shmeta">${mf('I/E','ie',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${mf('D/N','dn',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${mf('Script page','pg')}${mf('Story day','story')}</div></div>
  `+sheetTabs(sc)+`<div class="shb">`+sheetTab(sc);
  return h+`</div></div></div>`}
 // ===== strip colors page =====
@@ -832,6 +835,8 @@ function valHTML(E){const g={};for(const r of E.res)(g[r.src]=g[r.src]||[]).push
 // ===== actions =====
 function go(p){page=p;render()}function pick(sc){selSc=sc;selDay=null;selB=null;render()}function jump(sc){page='Schedule';selSc=sc;render()}
 function setS(sc,k,v){S[sc][k]=v;render()}
+function setParts(t){const m=String(t||'').split(/\s+[–—-]\s+/);return [m[0]||'',m.slice(1).join(' – ')]}
+function setSet(sc,main,sub){const [a,b]=setParts(S[sc].set);main=(main??a).trim().toUpperCase();sub=(sub??b).trim().toUpperCase();S[sc].set=main+(sub?' – '+sub:'');render()}
 function setPages(sc,v){const e=parsePages(v);if(e==null){toast('Type pages like 1 3/8 or 4/8');render();return}S[sc].e8=e;render()}
 function togCast(sc,k){k=+k;const a=S[sc].cast;S[sc].cast=a.includes(k)?a.filter(x=>x!==k):[...a,k].sort();render()}
 function fmtAdj(v){const A=parseAdj(v);if(!A.ok)return v;if(A.mult!==1)return '×'+A.mult;return (A.add<0?'−':'+')+hm(Math.abs(A.add))}
