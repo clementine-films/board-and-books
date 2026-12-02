@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Board · Clementine Films</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a1a1a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--or:#bd5103;--slate:#3c4650;--line:#ddd6c9;--paper:#fbf9f5;--bad:#b00012;--ok:#1f6b2a;--blue:#0000ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:12.5px/1.4 Lato,sans-serif;color:var(--ink);background:var(--paper);display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:14px;height:46px;padding:0 14px;background:#161616;color:#fff;flex:none}
+.logo{font-family:"EB Garamond",serif;font-style:italic;font-size:19px;color:#f3e7d2}.logo b{color:#f08a3a}
+.tools{display:flex;gap:2px}.tools span{padding:6px 14px;font-weight:700;background:#2a2a2a}.tools .on{background:var(--or)}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tb{border:1.5px solid #fff;padding:4px 10px;font-weight:700;background:none;color:#fff}.tb.or{background:var(--or);border-color:var(--or)}
+.ver{background:#fff;color:#111;padding:4px 8px;font-weight:700}
+.wrap{flex:1;display:grid;grid-template-columns:184px 1fr auto;min-height:0}
+.side{border-right:1px solid var(--line);background:#fff;padding:10px 0;overflow:auto}
+.grp{font-family:"EB Garamond",serif;font-style:italic;font-size:15px;color:var(--or);padding:10px 16px 3px}
+.nav{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;text-align:left;padding:6px 16px;font-weight:700;border-left:4px solid transparent}
+.nav:hover{background:#faf4ee}.nav.on{background:#f6ece3;border-left-color:var(--or)}
+.badge{background:var(--bad);color:#fff;font-size:11px;padding:0 6px;font-weight:900}.cnt{font-weight:400;font-size:11.5px}
+.main{overflow:auto;padding:14px 18px 40px;min-width:0}
+.ph1{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.ph1 h1{font-family:"EB Garamond",serif;font-size:26px;margin:0}.hint{font-size:12px}
+.key{font-size:12px;margin:0 0 10px;padding:6px 10px;background:#fff;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th{background:var(--slate);color:#fff;font-weight:700;font-size:11px;padding:5px;text-align:left;white-space:nowrap;position:sticky;top:-14px;z-index:5;box-shadow:0 1px 0 #000}
+td{padding:4px 5px;border-bottom:1px solid rgba(0,0,0,.09);white-space:nowrap;font-size:12px;vertical-align:top}
+td.syn{white-space:normal;min-width:240px;max-width:360px}
+td.wrapc{white-space:normal;min-width:160px;max-width:240px;font-size:11.5px}
+.c{text-align:center;font-weight:900;width:20px}
+.num{font-variant-numeric:tabular-nums}
+tr.strip{cursor:pointer}tr.strip:hover td{filter:brightness(.96)}
+tr.sel td{box-shadow:inset 0 2px 0 var(--or),inset 0 -2px 0 var(--or)}
+.r-DAY td,.r-END td{background:#1a1a1a;color:#fff;font-weight:700}
+.r-END td{white-space:normal}
+.r-PREP td,.r-WRAP td{background:#e7e6e6}.r-MEAL td,.r-MOVE td{background:#eeece1;font-weight:700}.r-HOLD td{background:#e6b8af;font-weight:700}
+.handle{display:inline-block;min-width:16px;margin-right:6px;font-weight:900;cursor:grab;user-select:none}
+.flag{display:inline-block;width:9px;height:9px;background:var(--bad);border-radius:50%;margin-left:5px}
+.ovt{color:var(--or);font-weight:900}
+::placeholder{color:#111;opacity:1;font-style:italic}
+@media print{.ovt{color:inherit;font-weight:inherit}}
+.ci{font:inherit;color:#111;background:transparent;border:1px solid transparent;padding:1px 3px;min-width:0}
+.ci:hover{border-color:#b9b0a0;background:rgba(255,255,255,.6)}.ci:focus{outline:0;border-color:var(--or);background:#fff}
+.cb{font:inherit;color:#111;background:transparent;border:1px solid transparent;padding:1px 3px;width:46px;text-align:right}
+.cb:hover{border-color:#8a8070;background:rgba(255,255,255,.7)}.cb:focus{outline:0;border-color:var(--or);background:#fff}
+.endbox{display:inline-grid;grid-template-columns:repeat(5,auto);gap:2px 22px;font-weight:700;white-space:nowrap}.endbox span{font-weight:400;display:block;font-size:11px;color:#ddd}
+.ok2{color:#9be29b}.bad2{color:#ff9b9b}
+.rowbad td:first-child{box-shadow:inset 5px 0 0 var(--bad)}
+.why2{color:var(--bad);font-weight:700;font-size:11.5px;white-space:normal}
+.r-DAY{cursor:pointer}.rigs span{display:inline-block;border:1.5px solid #111;padding:1px 6px;margin:0 4px 4px 0;font-size:11.5px;font-weight:700}.rigs button{border:0;background:none;font-weight:900;padding:0 0 0 4px}
+.daybad{color:#ffb3b3;font-weight:900;margin-left:8px}
+tr.dropbad td:first-child{box-shadow:inset 6px 0 0 var(--bad)}
+.bone{margin-bottom:12px;border:1.5px dashed #b9b0a0;padding:6px 8px;background:#fff}
+.bone h3,.sec h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+.legend{display:flex;gap:14px;margin-top:10px;font-size:11.5px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:4px}
+/* panel */
+.panel{width:0;overflow:hidden;border-left:1px solid var(--line);background:#fff;transition:width .15s}
+.panel.open{width:420px;overflow:auto}.pp{width:420px}
+.phd{padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.phd .k{display:flex;justify-content:space-between;align-items:center}
+.phd h2{font-family:"EB Garamond",serif;font-size:22px;margin:0}.x{border:0;background:none;font-size:18px;font-weight:900}
+.slug{font-weight:900;margin-top:2px}
+.sec{padding:10px 16px;border-bottom:1px solid var(--line)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px 10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+.f label{display:block;font-size:11px;font-weight:700;margin-bottom:1px}
+.f input,.f select,.f textarea,.li input,.li select{font:inherit;color:var(--blue);border:1px solid #bdb5a6;padding:3px 6px;background:#fff;width:100%}
+.f textarea{min-height:56px;resize:vertical}
+.ro{border:1px dashed #bdb5a6;padding:3px 6px;background:#f7f4ee}
+.castsel span{cursor:pointer;display:inline-block;border:1.5px solid #111;padding:1px 7px;margin:0 4px 4px 0;font-weight:700;font-size:11.5px}.castsel span.on{background:#111;color:#fff}
+.line{border:1.5px solid #e0cbb6;background:#fdf6ef;padding:8px 10px;margin-bottom:6px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lh b{font-size:13px}.lt{display:flex;align-items:center;gap:6px}
+.lt input{width:60px;font:900 13px Lato;color:var(--blue);border:1px solid #bdb5a6;padding:1px 5px;text-align:right;background:#fff}
+.lt input.isov{color:var(--or);border-color:var(--or)}
+.lsub{font-size:11.5px;margin-top:2px}
+.li{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:6px}
+.li label{font-size:11px;font-weight:700}
+.tot{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--or);padding:8px 10px;background:#fff}
+.tot input{width:70px;font:900 16px Lato;color:var(--blue);border:1.5px solid var(--blue);padding:1px 6px;text-align:right}
+.tot input.isov{color:var(--or);border-color:var(--or)}
+.rs{border:0;background:none;font-weight:900;color:var(--or);padding:0 2px}
+details summary{cursor:pointer;font-weight:700;margin-top:8px}.how{font-size:12px}.how div{padding:2px 0}
+.dept{display:grid;grid-template-columns:132px 1fr;gap:4px 8px;align-items:center}
+.dept label{font-size:11.5px;font-weight:700}.dept input{font:inherit;color:var(--blue);border:1px solid #bdb5a6;padding:2px 6px}
+.rl{padding:5px 0;border-bottom:1px dotted #d8cfbf;display:flex;gap:6px}
+.st{display:inline-block;min-width:44px;text-align:center;font-size:10.5px;font-weight:900;color:#fff;padding:1px 4px;height:fit-content}
+.st.PASS{background:var(--ok)}.st.FAIL{background:var(--bad)}.st.WARN{background:#9a5800}.st.OFF,.st.NS{background:#555}.st.ACC{background:#5b4a8a}
+.why{font-size:11.5px}.btn{border:1.5px solid #111;padding:2px 9px;font-weight:700;background:#fff;font-size:11.5px}.btn.or{background:var(--or);border-color:var(--or);color:#fff}
+.credit{font-size:11.5px;margin-top:4px;padding:3px 6px;background:#eef6ec;border-left:3px solid var(--ok)}
+/* pages */
+.rules{max-width:1000px}
+.rrow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff}
+.rrow .s{font-weight:700}.rrow .src{font-size:11px;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.5px}
+.rrow .reason{font-size:12px;margin-top:2px}.rrow .ctl{display:flex;gap:6px;align-items:center}
+.rgrp{margin:16px 0 4px;font-family:"EB Garamond",serif;font-size:18px}
+.builder{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fdf3ea;border:2px solid var(--or);padding:10px;margin-bottom:8px}
+.builder select,.builder input{font:inherit;color:var(--blue);border:1px solid #bdb5a6;padding:3px 5px;background:#fff}
+.sw{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700}
+.setup{max-width:980px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);padding:12px 14px}
+.card h3{font-family:"EB Garamond",serif;font-size:18px;margin:0 0 8px}
+.kv{display:grid;grid-template-columns:1fr 90px;gap:5px 10px;align-items:center}
+.kv input,.kv select{font:inherit;color:var(--blue);border:1px solid #bdb5a6;padding:2px 6px;width:100%}
+.preset{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.preset button{border:1.5px solid #111;background:#fff;padding:3px 10px;font-weight:700}.preset button.on{background:#111;color:#fff}
+.soon{padding:40px;font-size:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;font-weight:700;display:none}
+
+.wrap{position:relative}
+.panel{position:absolute;right:0;top:0;bottom:0;z-index:20;box-shadow:-12px 0 28px rgba(0,0,0,.12)}
+.boardbar{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:12.5px}
+.boardbar .castkey b{letter-spacing:.6px;font-size:11px;text-transform:uppercase;margin-right:6px}
+.dayblock{margin:0 0 34px;background:#fff;border:1px solid #d6cfc2}
+table.bd{border-collapse:separate;border-spacing:0;table-layout:fixed;width:1582px}
+table.bd th,table.bd td{position:static;box-shadow:none}
+.bd thead tr.dh th{position:sticky;top:-14px;z-index:6;background:#141414;color:#fff;height:40px;padding:0 14px;text-align:left;font-size:13px;letter-spacing:.2px;text-transform:none;cursor:pointer}
+.bd thead tr.ch th{position:sticky;top:26px;z-index:6;background:#3c4650;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:7px 8px;border-bottom:1px solid #222;white-space:normal;line-height:1.2;vertical-align:bottom}
+.dhin{display:flex;justify-content:flex-start;gap:48px;align-items:center}
+.dhin .t{font-family:"EB Garamond",serif;font-size:18px;font-weight:600}
+.dhin .m{font-size:12px;font-weight:700;display:flex;gap:22px}.dhin .m span{font-weight:400;opacity:.85;margin-right:6px}
+.bd td{padding:9px 8px;border-bottom:1px solid rgba(0,0,0,.08);font-size:12.5px;vertical-align:top;white-space:normal;line-height:1.35}
+.bd .r{text-align:right;font-variant-numeric:tabular-nums}.bd th.r{text-align:right}
+.bd .ctr{text-align:center}
+.bd tr.strip td{border-bottom:1px solid rgba(0,0,0,.12)}
+.bd tr.strip .set{font-weight:900;letter-spacing:.2px;margin-bottom:2px}
+.bd tr.strip .syn2{font-size:12px}
+.bd .hd{padding:9px 0 9px 10px;color:#111;cursor:grab;font-weight:900;user-select:none;position:relative}
+.bd tr.ban td{background:#efede6;border-bottom:1px solid #d9d4c7;padding:7px 8px}
+.bd tr.ban.MEAL td{background:#eeece1}.bd tr.ban.HOLD td{background:#e6b8af}.bd tr.ban.PREP td,.bd tr.ban.WRAP td{background:#e7e6e6}
+.bd tr.ban{cursor:pointer}
+.btag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.8px;padding:2px 7px;border:1.5px solid #111;margin-right:10px;background:#fff}
+.blab{font-weight:700}
+.bd tr.end td{background:#f7f4ee;border-top:2px solid #141414;padding:12px 14px}
+.endg{display:flex;gap:36px;flex-wrap:wrap}.endg div{font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:700}.endg b{display:block;font-size:15px;letter-spacing:0;text-transform:none;margin-top:2px}
+.endg .ok b{color:#1f6b2a}.endg .no b{color:#b00012}
+.ins{position:absolute;left:4px;bottom:-9px;z-index:4;display:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #bd5103;background:#fff;color:#bd5103;font-weight:900;line-height:13px;text-align:center;font-size:14px;padding:0;cursor:pointer}
+.bd tr:hover .ins{display:block}
+.cb{width:52px;margin:-3px -4px 0 0;padding:2px 4px}
+.bd tr.sel td{box-shadow:inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}
+.bd tr.dropline td{box-shadow:inset 0 3px 0 #bd5103}.bd tr.dropline.dropafter td{box-shadow:inset 0 -3px 0 #bd5103}
+.flag2{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b00012;margin-left:4px;vertical-align:1px}
+.bd tr.rowbad td:first-child{box-shadow:inset 5px 0 0 #b00012}
+.bonebox{margin:0 0 26px;border:1.5px dashed #b9b0a0;background:#fff}
+.bonebox h3{margin:0;padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid #e7e1d6}
+
+body{background:#f4f1ea}
+.main{background:#f4f1ea;padding:18px 28px 60px}
+.ph1 h1{font-size:30px}
+.boardbar{margin:2px 0 18px;color:#111}
+.dayblock{background:#fff;border:1px solid #d9d2c4;margin:0 0 40px;box-shadow:0 1px 0 #e6e0d4}
+table.bd{width:100%;min-width:1270px}
+.bd thead tr.dh th{top:-18px;height:52px;background:#141414;padding:0 18px}
+.dhin{gap:0}
+.dhin .t{font-size:22px;margin-right:16px}.dhin .t small{font-size:14px;font-weight:600;opacity:.75;margin-left:2px}
+.dhin .dt{font-size:14px;font-weight:700;margin-right:auto}
+.dhin .m{display:block;margin-left:34px;font-size:15px;font-weight:700}
+.dhin .m .k{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;opacity:.7;margin:0 0 1px}
+.bd thead tr.gh th{position:sticky;top:34px;z-index:6;background:#3c4650;height:20px;padding:4px 8px 0;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#fff;font-weight:700}
+.bd thead tr.gh th.grp{font-family:Lato,sans-serif;font-style:normal;text-align:center;border-bottom:1px solid rgba(255,255,255,.55)}
+.bd thead tr.ch th{top:54px;background:#3c4650;font-size:11.5px;letter-spacing:.2px;text-transform:none;padding:6px 10px 8px;white-space:nowrap;vertical-align:bottom;border-bottom:0}
+.bd thead tr.ch th.ga{border-left:1px solid rgba(255,255,255,.25)}.bd thead tr.ch th.gb{border-right:1px solid rgba(255,255,255,.25)}
+.bd td{padding:11px 10px;font-size:12.5px;border-bottom:1px solid rgba(20,20,20,.10)}
+.bd td.ga{border-left:1px solid rgba(20,20,20,.10)}.bd td.gb{border-right:1px solid rgba(20,20,20,.10)}
+.bd td.scn{font-weight:900;font-size:14px}
+.bd tr.strip .set{font-size:12px;letter-spacing:.4px}
+.bd tr.strip .syn2{font-size:12.5px;line-height:1.45;margin-top:2px;max-width:560px}
+.bd td.dur input{font-size:13.5px}
+.bd .hd{color:#5a5248;font-size:13px}
+.bd tr.strip:hover td{filter:none;box-shadow:inset 0 0 0 9999px rgba(0,0,0,.025)}
+.bd tr.ban td{padding:9px 10px;font-size:12.5px}
+.bd tr.ban td.bl{padding-left:10px}
+.btag{font-size:10px;letter-spacing:1.1px;padding:2px 8px;border-width:1.25px;margin-right:12px;vertical-align:1px}
+.bd tr.end td{background:#faf8f3;border-top:1.5px solid #141414;padding:14px 18px}
+.endg{gap:44px}
+.cb{width:56px;margin:-3px -5px 0 0;padding:2px 5px;text-align:right}
+.bonebox{background:#fff;border:1.5px dashed #b9b0a0;margin:0 0 30px}
+.legend{margin-top:-14px}
+.ins{left:6px;bottom:-10px}
+.bd tr.sel td{box-shadow:inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}
+
+.bd tr.end td{background:#141414;color:#fff;border-top:0;padding:14px 18px}
+.endg div{color:#fff;opacity:1}.endg div{font-size:10px;letter-spacing:1px;opacity:.9}.endg b{color:#fff;font-size:15px}
+.endg .ok b,.endg .no b{color:#fff}
+.dayblock{margin:0 0 18px}
+.wrap{transition:grid-template-columns .15s}
+.wrap.collapsed{grid-template-columns:0 1fr auto}
+.wrap.collapsed .side{overflow:hidden;border:0;padding:0}
+.sbt{border:0;background:#2a2a2a;color:#fff;font-weight:900;padding:5px 9px;margin-right:2px}
+.bd td.adjc input{color:#111}
+
+.adjb{border:1px solid transparent;background:transparent;font:inherit;padding:2px 6px;cursor:pointer;min-width:52px;text-align:right}
+.adjb:hover{border-color:#8a8070;background:rgba(255,255,255,.7)}
+.adjb.big{font-weight:900;font-size:14px;border:1.5px solid #111;background:#fff;min-width:80px}
+.am{flex:1;border:1.5px solid #111;background:#fff;font-weight:700;padding:4px 0;font-size:11.5px}.am.on{background:#111;color:#fff}
+.bd tr.strip.rowbad td:first-child{box-shadow:inset 5px 0 0 #b00012}
+.bd tr.strip.rowbad .scn{color:#b00012}
+
+.setupwrap{display:grid;grid-template-columns:190px minmax(0,980px);gap:34px;align-items:start}
+.stoc{position:sticky;top:0;display:flex;flex-direction:column;padding-top:70px}
+.stoc a{cursor:pointer;padding:6px 10px;border-left:2px solid #d9d2c4;font-weight:700;font-size:12.5px;color:#111}
+.stoc a:hover{border-left-color:#bd5103;background:#fff}
+.ss{background:#fff;border:1px solid #d9d2c4;margin:0 0 18px;padding:18px 22px 20px;scroll-margin-top:12px}
+.sh2 h2{font-family:"EB Garamond",serif;font-size:21px;margin:0}
+.sh2 p{margin:3px 0 14px;font-size:12.5px;color:#111;max-width:640px}
+.sg{display:grid;gap:14px 26px}.sg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.sg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sf{display:flex;flex-direction:column;gap:4px}
+.sl{font-size:11.5px;font-weight:700}
+.si{display:flex;align-items:center;border:1px solid #bdb5a6;background:#fff;height:32px}
+.si:focus-within{border-color:#bd5103;box-shadow:0 0 0 2px rgba(189,81,3,.15)}
+.si input,.si select{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:13px;color:#0000ff;padding:0 10px;height:100%;background:transparent}
+.si em{font-style:normal;font-size:11.5px;padding:0 10px;border-left:1px solid #e3ddd1;white-space:nowrap;height:100%;display:flex;align-items:center;background:#faf8f3}
+.sh{font-size:11px}
+.subh{grid-column:1/-1;font-size:11px;font-weight:900;letter-spacing:.9px;text-transform:uppercase;margin-top:4px;padding-bottom:4px;border-bottom:1px solid #ece6da}
+.presets{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.presets button{border:1.5px solid #111;background:#fff;padding:10px 12px;text-align:left;display:flex;justify-content:space-between;align-items:baseline}
+.presets button b{font-size:13px}.presets button span{font-size:13px;font-variant-numeric:tabular-nums}
+.presets button.on{background:#111;color:#fff}
+
+.sgm{color:#bd5103;font-weight:900;margin-right:3px;cursor:help;font-size:11px}
+.sdtop{display:flex;align-items:center;gap:16px;margin:0 0 12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid #111}.seg button{border:0;background:#fff;padding:5px 12px;font-weight:700;font-size:12px}.seg button.on{background:#111;color:#fff}
+.seg button+button{border-left:1.5px solid #111}
+.sdsearch{border:1px solid #bdb5a6;padding:5px 9px;font:inherit;width:220px;background:#fff}
+table.sdt{border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #d9d2c4;width:100%;table-layout:fixed}
+.sdt th{position:sticky;top:-18px;z-index:4;background:#3c4650;color:#fff;font-size:11.5px;font-weight:700;padding:9px 10px;text-align:left;white-space:nowrap}
+.sdt th.r,.sdt td.r{text-align:right}
+.sdt td{padding:9px 10px;border-bottom:1px solid rgba(0,0,0,.09);vertical-align:top;font-size:12.5px;white-space:normal;line-height:1.4}
+.sdt td.scn{font-weight:900;font-size:14px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.sdt .set{font-weight:900;font-size:12px;letter-spacing:.3px}
+.sdt input.ci,.sdt select.ci{width:100%}
+.sdt td.newrow{background:#fff;border-top:2px solid #111}
+.sdt tr.newr td{background:#fffdf8}
+.nin{width:100%;font:inherit;border:1px solid #bdb5a6;padding:5px 7px;background:#fff;color:#111}
+.dchip{display:inline-block;border-left:4px solid;padding:1px 7px;margin:0 6px 4px 0;background:#faf8f3;font-size:11.5px}
+/* sheet view */
+.sheetv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.slist{background:#fff;border:1px solid #d9d2c4;position:sticky;top:0;max-height:calc(100vh - 150px);overflow:auto}
+.slist .it{display:grid;grid-template-columns:42px 1fr auto;gap:8px;padding:9px 12px;border-bottom:1px solid #eee7da;cursor:pointer;align-items:baseline}
+.slist .it:hover{background:#faf6ef}.slist .it.on{background:#111;color:#fff}
+.slist .it b{font-size:14px}.slist .it .sl2{font-size:11.5px;line-height:1.3}
+.sheet{background:#fff;border:1px solid #d9d2c4}
+.shh{padding:16px 22px;border-bottom:1px solid #e4ddd0}
+.shh .n{font-family:"EB Garamond",serif;font-size:26px;font-weight:600}
+.shh .sl{font-weight:900;letter-spacing:.4px;margin-top:2px}
+.shmeta{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}
+.shmeta .f input,.shmeta .f select{width:100%}
+.shtabs{display:flex;gap:0;border-bottom:1px solid #e4ddd0;padding:0 22px}
+.shtabs button{border:0;background:none;padding:10px 14px;font-weight:700;border-bottom:3px solid transparent}.shtabs button.on{border-bottom-color:#bd5103}
+.shb{padding:18px 22px}
+.shsec{margin-bottom:20px}.shsec h3{font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:0 0 8px}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dbox{border:1px solid #e0d9cc;border-top:4px solid;padding:7px 9px;min-height:64px}
+.dbox label{display:block;font-size:11px;font-weight:900;margin-bottom:4px}
+.dbox textarea{width:100%;border:0;resize:vertical;font:inherit;font-size:12.5px;min-height:34px;padding:0;background:transparent;color:#111}
+.adddept{border:1.5px dashed #b9b0a0;background:#fff;padding:6px 10px;font-weight:700;margin-top:10px}
+.page{background:#fff;border:1px solid #ccc;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:640px;margin:0 auto;padding:48px 60px 36px 76px;font:12.5px/1.4 "Courier New",Courier,monospace;color:#111}
+.page .hl{padding:0 1px;border-bottom:2.5px solid}
+.sugbox{border:1px solid #f0d9c4;background:#fdf6ef;padding:10px 12px;font-size:12px;margin-bottom:12px}
+.sugbox div{padding:2px 0}
+input,select,textarea{color:#111!important}
+.page .chr{margin-left:38%}.page .dlg{margin-left:17%;margin-right:22%}.page .par{margin-left:30%}.page .slg{font-weight:700}.page p{margin:0 0 12px}
+.dbox.wide{grid-column:span 2}.dgrid.two{grid-template-columns:1fr 1fr}
+.panel .dgrid{grid-template-columns:1fr 1fr}.panel .shtabs{padding:0 14px;position:sticky;top:0;background:#fff;z-index:3}.panel .pbody{padding:14px 18px}.panel .page{padding:28px 22px 20px 30px;font-size:11.5px}
+.sdt .ci[type],.sdt span input.ci{width:44px!important}
+.cbw{display:flex;align-items:center;justify-content:flex-end;gap:2px;white-space:nowrap}.cbw .cb{min-width:0;flex:0 0 auto;padding-left:1px;padding-right:1px}
+.sheet .lbx .li,.sheet .li{max-width:560px}
+#pasteov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:center;justify-content:center}#pasteov .pbox{background:#fff;padding:20px 22px;width:min(1100px,92vw);max-height:85vh;overflow:auto;border:1.5px solid #111}#pasteov .sdt th{position:static}
+
+.bd tr.ban.PREP td{background:var(--b-PREP);color:var(--f-PREP)}.bd tr.ban.MEAL td{background:var(--b-MEAL);color:var(--f-MEAL)}.bd tr.ban.MOVE td{background:var(--b-MOVE);color:var(--f-MOVE)}.bd tr.ban.HOLD td{background:var(--b-HOLD);color:var(--f-HOLD)}.bd tr.ban.RESET td{background:var(--b-RESET);color:var(--f-RESET)}.bd tr.ban.WRAP td{background:var(--b-WRAP);color:var(--f-WRAP)}.bd tr.ban.NOTE td{background:var(--b-NOTE);color:var(--f-NOTE)}
+.bd thead tr.dh th{background:var(--b-Dayheader);color:var(--f-Dayheader)}.bd tr.end td{background:var(--b-Endofday);color:var(--f-Endofday)}
+.bd thead tr.gh th,.bd thead tr.ch th,.sdt th{background:var(--b-Columnheadings);color:var(--f-Columnheadings)}
+.lnk{border:0;background:none;text-decoration:underline;font-weight:700;padding:0;margin-left:6px;cursor:pointer;color:#111}
+.scwrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+.scg{border-collapse:separate;border-spacing:4px;background:#fff;border:1px solid #d9d2c4;padding:6px}
+.scg th{font-size:11.5px;font-weight:900;text-align:left;padding:4px 6px;white-space:nowrap;cursor:pointer}
+.scg th.col{min-width:100px}.scg th.rowh{min-width:140px}
+.scg th:hover{text-decoration:underline}
+.scg td.c{height:40px;width:96px;min-width:96px;border:1px solid rgba(0,0,0,.18);padding:3px 7px;font-size:10.5px;line-height:1.25;font-weight:700;cursor:pointer;white-space:normal;letter-spacing:.2px}
+.scg td.c.on{outline:3px solid #bd5103;outline-offset:1px}
+.scg td.c .hx{display:block;font-weight:400;font-family:ui-monospace,Menlo,monospace;font-size:10px}
+.scg .other th,.scg th.oth{font-style:italic}
+.scg td.add{border:1.5px dashed #b9b0a0;min-width:110px;padding:4px}
+.scg td.add input{width:100%;border:0;font:inherit;font-size:11.5px;background:transparent;color:#111}
+.scside{position:sticky;top:0;background:#fff;border:1px solid #d9d2c4;padding:16px}
+.scside h3{font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:0 0 10px}
+.scprev{border:1px solid rgba(0,0,0,.2);padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.pal{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0}
+.pal button{height:26px;border:1px solid rgba(0,0,0,.2);cursor:pointer;padding:0}
+.pal button:hover{outline:2px solid #111}
+.scnote{border:1px solid #f0c9a0;background:#fdf3e8;padding:10px 12px;margin-bottom:14px;font-size:12.5px}
+.banl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.banl div{border:1px solid rgba(0,0,0,.18);padding:9px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
+.banl div.on{outline:3px solid #bd5103;outline-offset:1px}
+.hmenu{position:absolute;background:#fff;border:1.5px solid #111;padding:8px;z-index:60;display:flex;flex-direction:column;gap:6px;width:200px}
+.hmenu input{border:1px solid #bdb5a6;padding:4px 6px;font:inherit}
+
+.prodbtn{margin-left:8px}#prodTitle{margin-left:10px;font-size:14px;letter-spacing:.3px}.savest{font-size:12px;color:#f3ead9;margin-right:6px}
+.home{position:fixed;inset:46px 0 0 0;overflow:auto;background:#f6f1e7}.hwrap{max-width:860px;margin:40px auto;padding:0 24px}
+.hwrap h1{font-family:"EB Garamond",serif;font-size:34px;margin:0 0 4px}.hsub{margin-bottom:18px}
+.hnew{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.hnew input{flex:1;min-width:220px;border:1.5px solid #111;padding:7px 10px;font:inherit;background:#fff;color:#111}
+.hlist{background:#fff;border:1px solid #d9d2c4}.hrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee7da;padding:0 12px 0 0}
+.hopen{flex:1;text-align:left;border:0;background:none;padding:14px 16px;cursor:pointer;font:inherit;color:#111}.hopen:hover{background:#faf6ef}.hopen b{display:block;font-size:15px}.hopen span{font-size:12px}
+.hempty{padding:22px;font-size:13.5px}.btn.danger{border-color:#b00012;color:#b00012}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:center;justify-content:center}.mbox{background:#fff;border:1.5px solid #111;padding:20px 22px;width:min(560px,92vw);max-height:86vh;overflow:auto}
+.mbox h2{font-family:"EB Garamond",serif;margin:0 0 8px;font-size:24px}.mbox p{font-size:13.5px;line-height:1.5}.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.aerr{color:#b00012;font-size:12.5px;margin-top:6px}
+.mbox .f input{width:100%}.sdl{border:1px solid #d9d2c4;max-height:300px;overflow:auto}.sdrow{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #eee7da;background:#fff;padding:10px 12px;cursor:pointer;font:inherit;color:#111;text-align:left}.sdrow:hover{background:#faf6ef}.sdrow:disabled{cursor:default}
+.adddayrow{margin:10px 0 40px}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
+<button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
+<div class="r"><span class="savest" id="saveSt"></span><button class="tb" id="sdBtn" onclick="openSDImport()">Script Desk</button><button class="tb" id="acctBtn" onclick="openAcct()">Sign in</button></div></div>
+<div id="home" class="home" hidden></div>
+<div class="wrap"><nav class="side" id="side"></nav><main class="main" id="main"></main><aside class="panel" id="panel"><div class="pp" id="pp"></div></aside></div>
+<div class="toast" id="toast"></div>
+<script src="cf-account.js"></script>
+<script>
+// ===== SETUP (production defaults) =====
+let P={format:'Digital',sound:'Sync',overlap:2.0,takes:{Digital:5,Film:3},roll:{Sync:2,MOS:1.5},
+ first:25,more:15,adjust:5,reframe:8,reh:{Static:5,Movement:10,Complex:20},through:15,
+ reset:{Normal:1,Wardrobe:5,'Wet-down':12,'SFX / stunt':10},
+ pace:{'A · Rehearsed':0.67,'B · Simple':0.80,'C · Moving':0.83,'D · Standard':1.00,'E · Demanding':1.33},
+ run:{'0.75x Balanced':0.75,'1x Standard':1,'1.25x Long':1.25,'1.5x Very long':1.5,'2x Extended':2},
+ crewPresets:{Veteran:0.75,Seasoned:0.85,Standard:1.00,Green:1.20},crew:1.00,crewName:'Standard',
+ rig:{'Dolly (Track)':30,'Doorway Dolly':15,'Slider':10,'Gimbal':15,'Steadicam':15,'Easy Rig':5,'Jib':30,'Crane':45,'Car Mount':45,'Hostess Tray':45,'Drone':20,'Handheld / Shoulder':5},
+ elem:{Stunts:30,Intimacy:30,'Special effects':30,Vehicles:30,Animals:30,Minors:15,'Visual effects':20},
+ rows:{PREP:60,MOVE:30,MEAL:30,RESET:30,WRAP:30,NOTE:0},maxDay:12,meal:6,prep:45,release:10};
+let CAST={1:{ch:'NORA',actor:'R. Vance'},2:{ch:'THEO',actor:'J. Ortiz'},3:{ch:'ANA',actor:'M. Lee',off:[1]}};
+let DAYS={1:{date:'Saturday Jan 16',call:420,sunset:1012,crew:null},2:{date:'Sunday Jan 17',call:420,sunset:1013,crew:null}};
+const SDCATS=[['Background','#2f9e44'],['Stunts','#f08c00'],['Props','#7048e8'],['Wardrobe','#0c8599'],['Makeup & hair','#c2255c'],['Set dressing','#8a6d3b'],['Vehicles','#e64980'],['Animals','#5c940d'],['Special effects','#1971c2'],['Visual effects','#12b886'],['Sound & music','#a0522d'],['Special equipment','#495057'],['Production notes','#868e96'],['Intimacy','#9c36b5'],['Minors','#e8590c'],['Safety / NYU level','#c92a2a'],['Permit / insurance','#364fc7'],['Light / weather','#e0a800']];
+const DEPTS=SDCATS.map(c=>c[0]);const CATCOL=Object.fromEntries(SDCATS);CATCOL.Cast='#d92d20';
+const ROLES=['Director','DP','1st AC / Camera','AD / Producers'];
+const mk=(o)=>Object.assign({src:'sd',bg:0,story:'',pg:'',block:null,setups:null,shots:null,reh:'Movement',run:null,pace:'D · Standard',reset:'Normal',takes:'',ov:{},adj:'',rigs:[],nocredit:false,d:{},r:{},notes:'',snote:''},o);
+let S={
+ 12:mk({ie:'INT',dn:'MORNING',set:'APARTMENT – KITCHEN',syn:'Nora comes down for coffee and finds the unopened letter from her mother propped against the kettle. Theo watches her read it.',loc:'Apartment',e8:14,cast:[1,2],story:'Day 4',pg:'14',block:null,setups:null,shots:null,reh:'Movement',d:{'Props':'Letter, kettle, two mugs','Wardrobe':'Nora robe (ch. 3)','Makeup & hair':'Morning, no makeup look','Set dressing':'Breakfast dishes'},r:{'Director':'Hold on the read; no cutaways until she folds it.'},notes:'Letter must be readable in the insert.'}),
+ 14:mk({ie:'INT',dn:'AFTERNOON',set:'APARTMENT – BEDROOM',syn:'Nora packs a bag in a hurry, stops when she finds the photo of the three of them, and sits on the bed.',loc:'Apartment',e8:10,cast:[1],story:'Day 4',pg:'16',block:null,setups:null,shots:null,reh:'Static',pace:'B · Simple',d:{'Props':'Suitcase, photo frame','Wardrobe':'Nora coat (ch. 4)'}}),
+ 15:mk({ie:'INT',dn:'AFTERNOON',set:'APARTMENT – HALLWAY',syn:'Theo blocks the hallway door. He asks her to wait one more day. She pushes past him.',loc:'Apartment',e8:4,cast:[1,2],story:'Day 4',pg:'17',block:null,setups:null,shots:null,reh:'Movement',pace:'E · Demanding',d:{'Props':'Keys','Wardrobe':'Nora coat (ch. 4) · Theo work jacket'},notes:'Door slam on cue.'}),
+ 16:mk({ie:'INT',dn:'NIGHT',set:'APARTMENT – KITCHEN',syn:'Alone in the dark kitchen, Nora burns the letter in the sink and watches it curl.',loc:'Apartment',e8:8,cast:[1],story:'Night 4',pg:'18',block:null,setups:null,shots:null,reh:'Static',d:{'Props':'Letter (burn copies ×6)','Special effects':'Small controlled flame in sink','Light / weather':'Blackout windows'}}),
+ 7:mk({src:'manual',ie:'INT',dn:'MORNING',set:'APARTMENT – LIVING ROOM',syn:"Theo waits on the couch in yesterday's clothes, rehearsing what he will say when she comes out.",loc:'Apartment',e8:12,cast:[2],story:'Day 2',pg:'7',block:15,setups:2,shots:3,reh:'Static',pace:'B · Simple',d:{'Wardrobe':'Theo work jacket'}}),
+ 17:mk({ie:'EXT',dn:'DAY',set:'ROOFTOP',syn:'On the roof, Ana tells Theo the truth about the money. The argument turns ugly.',loc:'Rooftop',e8:16,cast:[2,3],story:'Day 5',pg:'19',block:null,setups:null,shots:null,rigs:['Slider'],adj:'-0:20',reh:'Movement',pace:'E · Demanding',d:{'Props':'Two beers','Light / weather':'Wind on roof','Permit / insurance':'Roof access 9 AM–7 PM'}}),
+ 18:mk({ie:'EXT',dn:'SUNSET',set:'ROOFTOP',syn:'Theo and Ana sit apart on the ledge and watch the light go without speaking.',loc:'Rooftop',e8:4,cast:[2,3],story:'Day 5',pg:'21',block:null,setups:null,shots:null,reh:'Through once',pace:'A · Rehearsed',run:'1.25x Long',adj:'-0:30',snote:'Roll by 3:50 PM for golden hour.',d:{'Light / weather':'Golden hour only'}}),
+ 21:mk({ie:'INT',dn:'DAY',set:'DINER',syn:'Ana orders two coffees out of habit, then tells the waitress to cancel one.',loc:'Diner',e8:9,cast:[3],bg:4,story:'Day 6',pg:'22',block:20,setups:2,shots:4,d:{'Background':'4 diners, 1 waitress (featured)'},src:'manual'}),
+};
+let SCRIPTS={
+ 12:{tags:[['letter','Props'],['kettle','Props'],['robe','Wardrobe']],text:`INT. APARTMENT - KITCHEN - MORNING
+
+Grey light. NORA (30s), in a robe, shuffles to the counter. The kettle starts to rattle. Propped against it: a letter. Her mother's handwriting.
+
+She freezes. Picks it up. Turns it over.
+
+THEO (O.S.)
+Came yesterday. I didn't want to wake you.
+
+THEO (30s) leans in the doorway, watching her.
+
+NORA
+You read it?
+
+THEO
+It's addressed to you.
+
+She tears it open. Reads. Her hand finds the counter.
+
+NORA
+She's selling the house.
+
+The kettle screams. Neither of them moves.`},
+ 14:{tags:[['bag','Props'],['photo','Props'],['coat','Wardrobe']],text:`INT. APARTMENT - BEDROOM - AFTERNOON
+
+Nora throws clothes into an open bag. Fast. Not folding. She pulls on her coat.
+
+In the drawer, under sweaters: a photo. Nora, Theo, and an older woman on a porch, squinting into the sun.
+
+She stops. Sits on the edge of the bed with it.`},
+ 15:{tags:[['keys','Props'],['coat','Wardrobe'],['door','Production notes']],text:`INT. APARTMENT - HALLWAY - AFTERNOON
+
+Nora comes out with the bag. Theo is standing in front of the door.
+
+THEO
+One more day. That's all I'm asking.
+
+NORA
+Move.
+
+THEO
+You haven't talked to her in four years.
+
+NORA
+Then she can wait one more.
+
+She pushes past him. He grabs her arm, lets go. She takes her keys from the hook and slams the door behind her.`},
+ 16:{tags:[['letter','Props'],['flame','Special effects'],['sink','Set dressing']],text:`INT. APARTMENT - KITCHEN - NIGHT
+
+Dark. Only the streetlight through the window. Nora alone at the sink.
+
+She holds the letter over the drain. Strikes a match. The flame takes the corner.
+
+She watches it curl, black, then gone. Runs the tap.`},
+ 17:{tags:[['beers','Props'],['ledge','Production notes']],text:`EXT. ROOFTOP - DAY
+
+Wind. The city spread out below. THEO and ANA (40s) share two beers at the ledge.
+
+ANA
+She didn't sell it because she wanted to.
+
+THEO
+Then why?
+
+ANA
+Because I spent the money. All of it.
+
+Theo stands. Walks away. Turns back.
+
+THEO
+You let Nora think it was her mother.
+
+ANA
+I let everyone think a lot of things.
+
+He throws the bottle against the wall. It shatters. Ana doesn't flinch.
+
+THEO
+Get out.
+
+ANA
+It's my roof, Theo.
+
+They stand there, both breathing hard.`},
+ 18:{tags:[],text:`EXT. ROOFTOP - SUNSET
+
+Later. Theo and Ana sit apart on the ledge. Neither speaks. The light goes orange, then pink, then nothing.`}};
+let BOARD={1:[{t:'DAY'},{t:'PREP',label:'Crew call → first shot (unload, set up first shot, crew meeting)',ovr:45},{t:'STRIP',sc:12},{t:'STRIP',sc:14},{t:'MEAL',label:'MEAL (must start within 6 hrs of crew call)'},{t:'STRIP',sc:15},{t:'STRIP',sc:16},{t:'WRAP',label:'Last shot → wrap'},{t:'END'}],
+ 2:[{t:'DAY'},{t:'PREP',label:'Crew call → first shot'},{t:'STRIP',sc:7},{t:'MOVE',label:'COMPANY MOVE: Apartment → Rooftop (12 min drive, load in by stairs)',ovr:40},{t:'MEAL',label:'MEAL on the roof'},{t:'STRIP',sc:17},{t:'HOLD',label:'HOLD for golden hour',until:950},{t:'STRIP',sc:18},{t:'WRAP',label:'Last shot → wrap'},{t:'END'}]};
+let BONE=[21];
+let RULES=[{id:1,type:'Cast released by',subj:'2',val:840,day:1,must:true,why:'School pickup',on:true,acc:false},
+ {id:2,type:'Before (same day)',subj:'12',val:'16',must:true,why:'Kitchen dressed day, then night',on:true,acc:false},
+ {id:3,type:'Location on day',subj:'Rooftop',val:2,must:true,why:'Roof permit is Jan 17 only',on:true,acc:false},
+ {id:4,type:'Day wraps by',subj:'2',val:'DUSK',must:false,why:'Neighbours',on:true,acc:false}];
+let page='Schedule',selSc=null,drag=null,openHow=false;
+
+// ===== helpers =====
+const pad=n=>String(n).padStart(2,'0');
+const clock=m=>{m=Math.round(m);let h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(mm)+' '+ap};
+const hm=m=>{m=Math.round(m);return Math.floor(m/60)+':'+pad(m%60)};
+const toDur=v=>{v=String(v).trim();const p=v.split(':');if(p.length===2&&p[0]!==''&&!isNaN(p[0])&&!isNaN(p[1]))return (+p[0])*60+(+p[1]);return isNaN(+v)||v===''?null:+v};
+const toClock=v=>{const m=String(v).trim().toUpperCase().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/);if(!m)return null;let h=+m[1];if(m[3]==='PM'&&h<12)h+=12;if(m[3]==='AM'&&h===12)h=0;return h*60+(+m[2])};
+const pages=e=>{const w=Math.floor(e/8),r=e%8;return (w?w+(r?' ':''):'')+(r?r+'/8':'')||'0'};
+const parsePages=v=>{v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null};
+const crewFor=d=>d&&DAYS[d].crew!=null?DAYS[d].crew:P.crew;
+const dayOf=(B,sc)=>{for(const d in B)if(B[d].some(r=>r.sc==sc))return +d;return null};
+const prevStrip=(B,d,sc)=>{if(!d)return null;const rows=B[d];const i=rows.findIndex(r=>r.sc==sc);for(let j=i-1;j>=0;j--){if(rows[j].t==='STRIP')return rows[j].sc;if(rows[j].t==='MOVE')return null}return null};
+
+// ===== suggestions from the script =====
+const MOVE=/\b(walks?|runs?|crosses|pushes|grabs|throws|stands|turns|leans|shuffles|picks|pulls|slams|sits|moves|comes|takes|strikes|holds|tears)\b/gi;
+const SUGC={};
+function sugg(sc){const s=S[sc];if(s.src!=='sd'||!SCRIPTS[sc])return null;if(SUGC[sc]&&SUGC[sc].k===SCRIPTS[sc].text+s.e8)return SUGC[sc].v;
+ const lines=SCRIPTS[sc].text.split('\n').slice(1).map(l=>l.trim()).filter(Boolean);let dW=0,aW=0;const spk=new Set();let moves=0,inDlg=false;
+ for(const l of lines){if(/^[A-Z][A-Z .'()]+$/.test(l)&&l.length<30){spk.add(l.replace(/\s*\(.*\)/,'').trim());inDlg=true;continue}
+  const w=l.split(/\s+/).length;if(inDlg){dW+=w;inDlg=false}else{aW+=w;moves+=(l.match(MOVE)||[]).length}}
+ const share=dW/Math.max(1,dW+aW),pg=s.e8/8,n=spk.size,violent=/shatter|fight|throws|chase|runs/i.test(SCRIPTS[sc].text);
+ let run='1x Standard',rw;if(/montage/i.test(SCRIPTS[sc].text)){run='1.5x Very long';rw='montage'}else if(n===0&&moves<4&&pg<=0.75){run='1.25x Long';rw='silent scene that plays on looks and light'}else if(share>=0.5){run='0.75x Balanced';rw=`dialogue is ${Math.round(share*100)}% of the scene`}else{rw=`action is ${Math.round((1-share)*100)}% of the scene`}
+ const setups=n>=2?2:1,shots=Math.max(setups,1+n+(pg>=1&&SCRIPTS[sc].tags.some(t=>t[1]==='Props')?1:0));
+ const block=Math.round((10+moves*2+(violent?10:0)+Math.max(0,pg-1)*5)/5)*5;
+ const v={setups,shots,block,run,why:{setups:n>=2?`${n} speaking characters, so coverage from two sides`:'one point of view',shots:`master${n?` + ${n} single${n===1?'':'s'}`:''}${pg>=1&&SCRIPTS[sc].tags.some(t=>t[1]==='Props')?' + an insert for the key prop':''}`,block:`${moves} movements in the action lines${violent?', physical action':''}${pg>1?', '+pages(s.e8)+' pages':''}`,run:rw}};
+ SUGC[sc]={k:SCRIPTS[sc].text+s.e8,v};return v}
+const DEF={setups:1,shots:2,block:15,run:'1x Standard'};
+function V(sc,k){const s=S[sc];if(s[k]!=null&&s[k]!=='')return s[k];const g=sugg(sc);if(g&&g[k]!=null)return g[k];return k==='shots'?Math.max(1,Math.round(s.e8/8*2)):DEF[k]}
+const isSug=(sc,k)=>{const s=S[sc];return (s[k]==null||s[k]==='')&&!!sugg(sc)};
+const SG=(sc,k)=>isSug(sc,k)?`<span class="sgm" title="Suggested from the script: ${sugg(sc).why[k]}">✦</span>`:'';
+// ===== the estimate =====
+function est(sc,B=BOARD){const s=S[sc],d=dayOf(B,sc),crew=crewFor(d),pv=prevStrip(B,d,sc);
+ const credit=!s.nocredit&&pv!=null&&S[pv].set===s.set&&S[pv].dn===s.dn;
+ const n=Math.max(1,+V(sc,'setups')||1),shots=Math.max(n,+V(sc,'shots')||n);
+ const firstMin=credit?P.more:P.first;
+ const setupTime=firstMin+(n-1)*P.more+n*P.adjust;
+ const reh=s.reh==='Through once'?P.through:n*P.reh[s.reh];
+ const setups=(setupTime+reh)*crew;
+ const rigMin=(s.rigs||[]).reduce((a,k)=>a+(P.rig[k]||0),0);const reframes=((shots-n)*P.reframe+rigMin)*crew;
+ const takes=P.format==='Film'&&s.takes?+s.takes:P.takes[P.format];
+ const runMin=(s.e8/8)*P.run[V(sc,'run')];
+ const perTake=runMin*P.overlap+shots*(P.roll[P.sound]+P.reset[s.reset])*crew;
+ const shooting=takes*perTake*P.pace[s.pace];
+ const els=Object.keys(P.elem).filter(k=>s.d[k]&&String(s.d[k]).trim());
+ const elements=els.reduce((a,k)=>a+P.elem[k],0);
+ const calc={block:+V(sc,'block'),setups,reframes,shooting,elements};
+ const used={};for(const k in calc)used[k]=s.ov[k]!=null?s.ov[k]:calc[k];
+ const sum=used.block+used.setups+used.reframes+used.shooting+used.elements;
+ const A=parseAdj(s.adj),total=Math.max(0,sum*A.mult+A.add);
+ const anyOv=Object.keys(s.ov).length>0;
+ return {calc,used,sum,total,adjA:A,anyOv,credit,pv,n,shots,rigMin,takes,runMin,perTake,crew,els,firstMin,setupTime,reh};}
+
+function parseAdj(v){v=String(v||'').trim().toLowerCase().replace('×','x');let m;
+ if(!v)return {mult:1,add:0,ok:true};
+ if(m=v.match(/^x\s*(\d*\.?\d+)$/))return {mult:+m[1],add:0,ok:true};
+ if(m=v.match(/^([+-])\s*(\d+):(\d{2})$/))return {mult:1,add:(m[1]==='-'?-1:1)*((+m[2])*60+(+m[3])),ok:true};
+ if(m=v.match(/^([+-])\s*(\d+)$/))return {mult:1,add:(m[1]==='-'?-1:1)*(+m[2]),ok:true};
+ return {mult:1,add:0,ok:false}}
+function layout(B){const out={};
+ for(const d in B){let t=DAYS[d].call;const rows=[];
+  for(const r of B[d]){let dur=0;
+   if(r.t==='STRIP')dur=est(r.sc,B).total;
+   else if(P.rows[r.t])dur=r.ovr!=null?r.ovr:P.rows[r.t];
+   else if(r.t==='HOLD')dur=Math.max(0,r.until-t);
+   const start=t;t+=dur;rows.push({...r,start,end:t,dur});}
+  out[d]={rows,call:DAYS[d].call,wrap:(rows.find(r=>r.t==='WRAP')||{end:t}).end,meal:rows.find(r=>r.t==='MEAL')};}
+ return out;}
+function castTimes(L){const ct={};
+ for(const d in L)for(const r of L[d].rows)if(r.t==='STRIP')for(const c of S[r.sc].cast){ct[d]=ct[d]||{};const x=ct[d][c]||(ct[d][c]={first:r.start,last:r.end});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end)}
+ for(const d in ct)for(const c in ct[d]){const x=ct[d][c];x.call=Math.floor((x.first-P.prep)/5)*5;x.out=x.last+P.release}
+ return ct;}
+
+// ===== checks =====
+function evaluate(B){const L=layout(B),ct=castTimes(L),res=[];
+ for(const d in L){const l=L[d],len=(l.wrap-l.call)/60;
+  res.push({src:'Agreement',text:`Day ${d} ≤ ${P.maxDay}h (${hm(l.wrap-l.call)})`,st:len<=P.maxDay?'PASS':'FAIL',day:+d,row:'END',reason:`Day length ${hm(l.wrap-l.call)}`});
+  if(l.meal){const a=l.meal.start-l.call,b=l.wrap-l.meal.end;res.push({src:'Agreement',text:`Day ${d} meal within ${P.meal}h of call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${hm(a)} after call (limit ${P.meal}:00)`});
+   res.push({src:'Agreement',text:`Day ${d} meal → wrap within ${P.meal}h`,st:b/60<=P.meal?'PASS':'FAIL',day:+d,row:'WRAP',reason:`${hm(b)} from meal to wrap (limit ${P.meal}:00)`});}
+  else res.push({src:'Agreement',text:`Day ${d} has a meal`,st:(l.wrap-l.call)/60>P.meal?'FAIL':'PASS',day:+d,row:'END',reason:'No MEAL banner on this day'});
+  for(const r of l.rows)if(r.t==='STRIP'&&S[r.sc].ie.startsWith('EXT')&&S[r.sc].dn!=='NIGHT'&&r.end>DAYS[d].sunset)res.push({src:'Light check',text:`Sc ${r.sc} ends ${clock(r.end)}, past sunset ${clock(DAYS[d].sunset)}`,st:'FAIL',sc:r.sc,day:+d});}
+ for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',text:`${c} · ${CAST[c].ch} unavailable Day ${off}`,st:w?'FAIL':'PASS',day:off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:''})}
+ res.push({src:'Template',text:'Every scene scheduled exactly once',st:BONE.length?'FAIL':'PASS',reason:BONE.length?`Unscheduled: Sc ${BONE.join(', ')}`:''});
+ for(const r of RULES){let st='PASS',reason='',sc=null,day=null;
+  if(r.type==='Cast released by'){const x=ct[r.day]&&ct[r.day][r.subj];day=r.day;
+   if(!x){st='NS';reason=`${CAST[r.subj].ch} isn't working Day ${r.day}`}
+   else if(x.out>r.val){st='FAIL';sc=L[r.day].rows.filter(q=>q.t==='STRIP'&&S[q.sc].cast.includes(+r.subj)).at(-1).sc;reason=`Sc ${sc} ends ${clock(x.last)}, so ${CAST[r.subj].ch} is released ${clock(x.out)}. Must be ${clock(r.val)}.`}
+   else reason=`Released ${clock(x.out)}`}
+  if(r.type==='Before (same day)'){const a=dayOf(B,r.subj),b=dayOf(B,r.val);if(a==null||b==null){st='NS';reason='Not scheduled yet'}else if(a!==b){st='FAIL';sc=+r.subj;reason=`Sc ${r.subj} is on Day ${a}, Sc ${r.val} on Day ${b}`}else if(B[a].findIndex(q=>q.sc==r.subj)>B[a].findIndex(q=>q.sc==r.val)){st='FAIL';sc=+r.subj;reason=`Sc ${r.subj} is after Sc ${r.val}`}}
+  if(r.type==='Location on day'){const bad=[];for(const d in B)for(const q of B[d])if(q.t==='STRIP'&&S[q.sc].loc===r.subj&&+d!==r.val)bad.push(q.sc);if(bad.length){st='FAIL';sc=bad[0];reason=`Sc ${bad.join(', ')} at ${r.subj} outside Day ${r.val}`}}
+  if(r.type==='Scene on day'){const a=dayOf(B,r.subj);if(a==null){st='NS';reason='Not scheduled yet'}else if(a!==r.val){st='FAIL';sc=+r.subj;reason=`Sc ${r.subj} is on Day ${a}`}}
+  if(r.type==='Day wraps by'){const l=L[r.subj];day=+r.subj;const lim=r.val==='DUSK'?DAYS[r.subj].sunset+30:DAYS[r.subj].sunset;if(l&&l.wrap>lim){st='FAIL';reason=`Wraps ${clock(l.wrap)}, after ${r.val} (${clock(lim)})`}else if(l)reason=`Wraps ${clock(l.wrap)}`}
+  if(st==='FAIL'&&!r.must)st='WARN';if(!r.on)st='OFF';else if(r.acc&&(st==='FAIL'||st==='WARN'))st='ACC';
+  res.push({src:'Your rule',rule:r,text:ruleText(r),st,reason,sc,day});}
+ return {res,L,ct};}
+function ruleText(r){const subj=r.type.startsWith('Cast')?`${r.subj} · ${CAST[r.subj].ch}`:r.type.startsWith('Location')?r.subj:r.type.startsWith('Day')?`Day ${r.subj}`:`Sc ${r.subj}`;
+ const val=r.type==='Cast released by'?clock(r.val):r.type==='Before (same day)'?`Sc ${r.val}`:r.type.endsWith('on day')?`Day ${r.val}`:r.val;
+ return `${r.type} · ${subj} · ${val}${r.type==='Cast released by'?' · only Day '+r.day:''}`}
+
+// ===== render =====
+const NAV=[['Prepare',['Setup','Scene Data']],['Schedule',['Schedule']],['Check',['Rules & Validation']],['Design',['Strip Colors']]];
+// ===== strip colors (Design) =====
+const T={'INT':{DAY:'#fff8e7',NIGHT:'#ffe599',MORNING:'#fff4d6',AFTERNOON:'#faebcb','LATE AFTERNOON':'#e3b778',SUNRISE:'#f7dcd0',DAWN:'#f7dcd0',SUNSET:'#f2c4a2',DUSK:'#f2c4a2','MAGIC HOUR':'#f2c4a2'},
+ 'EXT':{DAY:'#c7ddee',NIGHT:'#b6d7a8',MORNING:'#ddebf7',AFTERNOON:'#9dc3ea','LATE AFTERNOON':'#6a9bd1',SUNRISE:'#d9d2e9',DAWN:'#d9d2e9',SUNSET:'#b4a7d6',DUSK:'#b4a7d6','MAGIC HOUR':'#b4a7d6'}};
+function seedSC(){const rows=['DAY','NIGHT','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR'],cols=['INT','EXT','INT/EXT','DREAM'],cell={};
+ for(const r of rows){cell['INT|'+r]={bg:T.INT[r],fg:'#111111'};cell['EXT|'+r]={bg:T.EXT[r],fg:'#111111'};cell['INT/EXT|'+r]={bg:T.EXT[r],fg:'#111111'};cell['DREAM|'+r]={bg:'#f4b6b6',fg:'#111111'};cell['Other|'+r]={bg:'#ffffff',fg:'#111111'}}
+ for(const c of cols.concat('Other'))cell[c+'|Other']={bg:c==='DREAM'?'#f4b6b6':'#ffffff',fg:'#111111'};
+ return {cols,rows,cell,cont:true,ban:{PREP:{bg:'#e7e6e6',fg:'#111111'},MEAL:{bg:'#eeece1',fg:'#111111'},MOVE:{bg:'#eeece1',fg:'#111111'},HOLD:{bg:'#e6b8af',fg:'#111111'},RESET:{bg:'#eeece1',fg:'#111111'},WRAP:{bg:'#e7e6e6',fg:'#111111'},NOTE:{bg:'#efede6',fg:'#111111'},'Day header':{bg:'#1a1a1a',fg:'#ffffff'},'End of day':{bg:'#1a1a1a',fg:'#ffffff'},'Column headings':{bg:'#3c4650',fg:'#ffffff'}}}}
+let SC=seedSC(),SC_DEFAULT=(()=>{try{const v=localStorage.getItem('bb.colorsDefault');if(v)return JSON.parse(v)}catch(e){}return seedSC()})();
+const CONT=['CONTINUOUS','LATER','MOMENTS LATER','SAME'];
+function colOf(ie){if(SC.cols.includes(ie))return ie;const t=ie.split('/').map(x=>x.trim());for(let i=t.length-1;i>=0;i--)if(SC.cols.includes(t[i]))return t[i];return 'Other'}
+function rowOf(dn,sc){if(SC.cont&&CONT.includes(dn)&&sc!=null){const ks=Object.keys(S).sort((a,b)=>parseFloat(a)-parseFloat(b)),i=ks.indexOf(String(sc));for(let j=i-1;j>=0;j--){const d=S[ks[j]].dn;if(!CONT.includes(d))return rowOf(d)}}
+ if(SC.rows.includes(dn))return dn;const t=dn.split('/').map(x=>x.trim());for(let i=t.length-1;i>=0;i--)if(SC.rows.includes(t[i]))return t[i];return 'Other'}
+function scCell(s){const sc=Object.keys(S).find(k=>S[k]===s);return SC.cell[colOf(s.ie)+'|'+rowOf(s.dn,sc)]||{bg:'#ffffff',fg:'#111111'}}
+function stripColor(s){return scCell(s).bg}
+function stripFg(s){return scCell(s).fg}
+function applyBanVars(){const r=document.documentElement.style;for(const [k,v] of Object.entries(SC.ban)){const id=k.replace(/\s/g,'');r.setProperty('--b-'+id,v.bg);r.setProperty('--f-'+id,v.fg)}}
+const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'AVOID',OFF:'OFF',ACC:'ACCEPTED',NS:'—'}[s]);
+function render(){if(!PROD)return;applyBanVars();const E=evaluate(BOARD),fails=E.res.filter(r=>r.st==='FAIL').length;
+ side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" onclick="go('${i}')">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
+ main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E)+valHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
+ renderPanel(E);if(page==='Rules & Validation')render2();chrome();saveSoon();}
+const film=()=>P.format==='Film';
+const COLS=[['hd',28,''],['sc',52,'Scene'],['ie',46,'I/E'],['dn',92,'D/N'],['syn',0,'Set & synopsis'],['loc',130,'Shooting location'],['pg',56,'Pages','r'],['cast',58,'Cast'],['bg',40,'BG','r'],['es',62,'Setups','r ga'],['esh',52,'Shots','r'],['blk',122,'Block & Rehearse','r gb'],['adj',68,'Adjust','r'],['dur',78,'Duration','r'],['st',80,'Start','r'],['en',80,'End','r']];
+const colgroup=()=>`<colgroup>${COLS.map(c=>c[1]?`<col style="width:${c[1]}px">`:'<col>').join('')}</colgroup>`;
+const NCOL=COLS.length;
+function colHead(){return `<tr class="gh"><th colspan="9"></th><th colspan="3" class="grp">Estimate</th><th colspan="4"></th></tr><tr class="ch">${COLS.map(c=>`<th class="${c[3]||''}">${c[2]}</th>`).join('')}</tr>`}
+function schedHTML(E){const L=E.L,fails={},rowFail={};window._why={};for(const r of E.res)if(r.st==='FAIL'){if(r.sc){fails[r.sc]=1;(window._why[r.sc]=window._why[r.sc]||[]).push(r.reason||r.text)}if(r.row)(rowFail[r.day+r.row]=rowFail[r.day+r.row]||[]).push(r.reason)}
+ const nd=Object.keys(DAYS).length;
+ let h=`<div class="ph1"><h1>Schedule</h1></div><div class="boardbar"><span class="castkey">${Object.keys(CAST).length?'<b>Cast</b>':''}${Object.keys(CAST).map(c=>`${c} ${CAST[c].ch[0]+CAST[c].ch.slice(1).toLowerCase()}`).join(' · ')}</span><span class="hint">Click a strip, banner or day header to open it · drag by ⋮⋮ · hover a row and click + to add a banner below</span></div>`;
+ h+=`<div class="bonebox" id="bonebox"><h3>Boneyard · unscheduled</h3>${BONE.length?`<table class="bd">${colgroup()}<tbody>${BONE.map(sc=>stripRow({t:'STRIP',sc},null,fails,-1)).join('')}</tbody></table>`:'<div class="why" style="padding:10px 12px">Empty. Drag a strip here to unschedule it.</div>'}</div>`;
+ for(const d in L){const l=L[d],len=l.wrap-l.call,ok=len/60<=P.maxDay;
+  h+=`<div class="dayblock"><table class="bd">${colgroup()}<thead><tr class="dh" onclick="pickDay(${d})" data-day="${d}"><th colspan="${NCOL}"><div class="dhin"><span class="t">Day ${d}<small> of ${nd}</small></span><span class="dt">${DAYS[d].date}</span><span class="m"><span class="k">Crew call</span>${clock(l.call)}</span><span class="m"><span class="k">Wrap</span>${clock(l.wrap)}</span><span class="m"><span class="k">Length</span>${hm(len)}</span></div></th></tr>${colHead()}</thead><tbody>`;
+  l.rows.forEach((r,i)=>{
+   if(r.t==='DAY'||r.t==='END')return;
+   if(r.t==='STRIP')h+=stripRow(r,d,fails,i);
+   else{const bad=rowFail[d+r.t],dr=r.t==='PREP'||r.t==='WRAP';
+    h+=`<tr class="ban ${r.t} ${bad?'rowbad':''} ${selB&&selB.d==d&&selB.i==i?'sel':''}" data-d="${d}" data-i="${i}" onclick="if(!justDragged)pickBan(${d},${i})">
+    <td class="hd" ${dr?'':`onmousedown="startDrag(event,${d},${i},0)"`}>${dr?'':'⋮⋮'}<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button></td><td colspan="8" class="bl"><span class="btag">${r.t}</span><span class="blab">${r.t==='HOLD'?(r.label||'Hold')+' · until '+clock(r.until):(r.label||'')}</span>${bad?`<span class="flag2"></span><div class="why2" style="margin-top:3px">${bad.join('. ')}</div>`:''}</td><td colspan="4"></td><td class="r dur"><b>${hm(r.dur)}</b></td><td class="r">${clock(r.start)}</td><td class="r">${clock(r.end)}</td></tr>`}});
+  const strips=l.rows.filter(q=>q.t==='STRIP'),p=strips.reduce((a,q)=>a+S[q.sc].e8,0),sh=strips.reduce((a,q)=>a+est(q.sc).shots,0),st=strips.reduce((a,q)=>a+q.dur,0);
+  h+=`</tbody><tbody><tr class="end" data-d="${d}" data-i="${l.rows.length-1}"><td colspan="${NCOL}"><div class="endg"><div>End of day ${d}<b>${pages(p)} pgs · ${sh} shots</b></div><div>Est. shoot length (scenes)<b>${hm(st)}</b></div><div>Call → wrap<b>${clock(l.call)} → ${clock(l.wrap)}</b></div><div>Day length<b>${hm(len)}</b></div><div class="${ok?'ok':'no'}">Check<b>${ok?'✓ Day length OK':'✕ Over '+P.maxDay+' hours'}</b></div></div></td></tr></tbody></table></div>`}
+ h+=`<div class="legend">${(()=>{const seen={};Object.keys(S).forEach(k=>{const s=S[k],key=colOf(s.ie)+' '+rowOf(s.dn,k);if(!seen[key])seen[key]=scCell(s)});return Object.entries(seen).map(([k,c])=>`<span><i style="background:${c.bg}"></i>${k.toLowerCase().replace(/^./,m=>m.toUpperCase())}</span>`).join('')})()}<button class="lnk" onclick="go('Strip Colors')">Edit strip colors</button></div>`;
+ return h}
+function stripRow(r,d,fails,i){const why=(window._why||{})[r.sc];const sc=r.sc,s=S[sc],e=est(sc),bg=stripColor(s),st=`style="background:${bg};color:${stripFg(s)}"`;
+ const cin=(fn,val,cls,bold,mk)=>`<td class="r ${cls||''}" ${st}><span class="cbw">${mk||''}<input class="cb" style="width:${String(val).length+1.6}ch;${bold?'font-weight:900':''}" value="${val}" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" onchange="${fn}"></span></td>`;
+ return `<tr class="strip ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" title="${why?why.join(' · ').replace(/"/g,'&quot;'):''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
+ <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${sc}${fails[sc]?'<span class="flag2" title="Breaks a rule or limit"></span>':''}</td><td ${st}>${s.ie}</td><td ${st}>${s.dn}</td>
+ <td ${st}><div class="set">${s.set}</div><div class="syn2">${s.syn}</div></td><td ${st}>${s.loc}</td><td class="r" ${st}>${pages(s.e8)}</td><td ${st}>${s.cast.join(', ')}</td><td class="r" ${st}>${s.bg||'—'}</td>
+ ${cin(`setS('${sc}','setups',this.value===''?null:+this.value)`,V(sc,'setups'),'ga',0,SG(sc,'setups'))}${cin(`setS('${sc}','shots',this.value===''?null:+this.value)`,V(sc,'shots'),'',0,SG(sc,'shots'))}${cin(`setBlock('${sc}',this.value)`,hm(e.used.block),'gb',0,SG(sc,'block'))}<td class="r adjc" ${st}><button class="adjb" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button></td><td class="r dur" ${st}><b>${hm(e.total)}</b></td>
+ <td class="r" ${st}>${d?clock(r.start):''}</td><td class="r" ${st}>${d?clock(r.end):''}</td></tr>`}
+
+// ===== scene panel =====
+function lineBox(sc,key,title,sub,inner,e){const ov=S[sc].ov[key]!=null;
+ return `<div class="line"><div class="lh"><div><b>${title}</b><div class="lsub">${sub}</div></div><div class="lt">${ov?`<button class="rs" title="Use calculated ${hm(e.calc[key])}" onclick="clrOv('${sc}','${key}')">↺</button>`:''}<input class="${ov?'isov':''}" value="${hm(e.used[key])}" onchange="setOv('${sc}','${key}',this.value)"></div></div>${inner||''}</div>`}
+function renderPanel(E){const pnl=panel,pp=document.getElementById('pp');
+ if(selB&&BOARD[selB.d]&&BOARD[selB.d][selB.i]){pnl.classList.add('open');pp.innerHTML=banPanel(E,selB.d,selB.i);return}
+ if(selDay){pnl.classList.add('open');pp.innerHTML=dayPanel(E,selDay);return}
+ if(!selSc||!S[selSc]){pnl.classList.remove('open');pp.innerHTML='';return}
+ pnl.classList.add('open');const sc=selSc,s=S[sc],e=est(sc),d=dayOf(BOARD,sc),row=d?E.L[d].rows.find(r=>r.sc==sc):null;
+ const inp=(k,l)=>`<div class="f"><label>${l}</label><input value="${String(s[k]).replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)"></div>`;
+ const sel=(k,l,o)=>`<div class="f"><label>${l}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select></div>`;
+ const lsel=(k,l,o)=>`<label>${l}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select>`;
+ const lnum=(k,l)=>`<label>${l} ${SG(sc,k)}</label><span style="display:flex;gap:4px"><input type="number" min="0" value="${V(sc,k)}" onchange="setS('${sc}','${k}',+this.value)">${s[k]!=null&&sugg(sc)?`<button class="rs" title="Use the suggestion" onclick="setS('${sc}','${k}',null)">↺</button>`:''}</span>`;
+ const rules=E.res.filter(r=>r.sc==sc||(r.rule&&(r.rule.subj==sc||r.rule.val==sc||(r.rule.type.startsWith('Cast')&&s.cast.includes(+r.rule.subj)&&r.rule.day==d)||(r.rule.type.startsWith('Location')&&r.rule.subj===s.loc))));
+ let h=`<div class="phd" style="background:${stripColor(s)}"><div class="k"><h2>Scene ${sc}</h2><button class="x" onclick="pick(null)">✕</button></div><div class="slug">${s.ie}. ${s.set} – ${s.dn}</div><div>${d?`Day ${d} · ${clock(row.start)} – ${clock(row.end)}`:'Unscheduled'}</div></div>`;
+ h+=`<div class="sec" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:11px;letter-spacing:.7px">MOVE TO</b><select id="mtD">${Object.keys(DAYS).map(x=>`<option value="${x}" ${x==d?'selected':''}>Day ${x} · ${DAYS[x].date}</option>`).join('')}</select><select id="mtP"><option value="last">end of day</option><option value="first">start of day</option></select><button class="btn" onclick="moveTo('${sc}',+mtD.value,mtP.value)">Move</button>${d?`<button class="btn" onclick="moveToBone('${sc}')">Unschedule</button>`:''}</div>`;
+ h+=`<div class="sec"><div class="g3">${sel('ie','I/E',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${sel('dn','D/N',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${inp('pg','Script page')}${inp('story','Story day')}${inp('loc','Shooting location')}</div></div>`;
+ h+=sheetTabs(sc)+`<div class="pbody">${sheetTab(sc,E)}</div>`;
+ pp.innerHTML=h}
+
+function dayPanel(E,d){const l=E.L[d],D=DAYS[d],issues=E.res.filter(r=>r.day==d&&r.st==='FAIL');
+ const types=['MEAL','MOVE','HOLD','RESET','PREP','WRAP'];
+ return `<div class="phd" style="background:#1a1a1a;color:#fff"><div class="k"><h2 style="color:#fff">Day ${d}</h2><button class="x" style="color:#fff" onclick="selDay=null;render()">✕</button></div><div>${D.date}</div></div>
+ <div class="sec"><h3>Day</h3><div class="g2"><div class="f"><label>Date</label><input value="${D.date}" onchange="DAYS[${d}].date=this.value;render()"></div><div class="f"><label>Crew call (start time)</label><input value="${clock(D.call)}" onchange="setCall(${d},this.value)"></div>
+ <div class="f"><label>Sunset</label><input value="${clock(D.sunset)}" onchange="const m=toClock(this.value);if(m!=null)DAYS[${d}].sunset=m;render()"></div><div class="f"><label>Crew pace (blank = production)</label><input value="${D.crew??''}" placeholder="${P.crew}" onchange="DAYS[${d}].crew=this.value===''?null:+this.value;render()"></div></div></div>
+ <div class="sec"><h3>This day</h3><div class="g2"><div>Call → wrap<br><b>${clock(l.call)} → ${clock(l.wrap)}</b></div><div>Day length<br><b>${hm(l.wrap-l.call)}</b></div><div>Meal<br><b>${l.meal?clock(l.meal.start):'None'}</b></div><div>Pages<br><b>${pages(l.rows.filter(r=>r.t==='STRIP').reduce((a,r)=>a+S[r.sc].e8,0))}</b></div></div></div>
+ <div class="sec"><h3>Issues on this day</h3>${issues.length?issues.map(r=>`<div class="rl"><span class="st FAIL">FAIL</span><div>${r.text}${r.reason?`<div class="why">${r.reason}</div>`:''}</div></div>`).join(''):'<div class="why">None.</div>'}</div>`}
+function addBanner(d){const t=nbT.value,x=nbX.value.trim()||t,v=nbL.value.trim(),after=+nbA.value;const b={t,label:x};
+ if(t==='HOLD'){const m=toClock(v);if(m==null){toast('Type the hold-until time, e.g. 3:50 PM');return}b.until=m}else if(v){const m=toDur(v);if(m==null){toast('Type a length like 0:45');return}b.ovr=m}
+ BOARD[d].splice(after+1,0,b);toast('Banner added');render()}
+let selDay=null,selB=null;function pickDay(d){selDay=d;selSc=null;selB=null;render()}
+function pickBan(d,i){selB={d,i};selSc=null;selDay=null;render()}
+function insBan(d,i){BOARD[d].splice(i+1,0,{t:'MOVE',label:'COMPANY MOVE'});selB={d,i:i+1};selSc=null;selDay=null;render();setTimeout(()=>{const x=document.getElementById('bnX');x&&x.focus()},0)}
+function banPanel(E,d,i){const r=E.L[d].rows[i],b=BOARD[d][i],bad=E.res.filter(x=>x.st==='FAIL'&&x.day==d&&x.row===b.t);
+ return `<div class="phd" style="background:#efede6"><div class="k"><h2>${b.t} banner</h2><button class="x" onclick="selB=null;render()">✕</button></div><div>Day ${d} · ${clock(r.start)} – ${clock(r.end)}</div></div>
+ <div class="sec"><h3>Banner</h3><div class="g2"><div class="f"><label>Type</label><select onchange="BOARD[${d}][${i}].t=this.value;if(this.value==='HOLD'&&!BOARD[${d}][${i}].until)BOARD[${d}][${i}].until=${Math.round(r.end)};render()">${['PREP','MEAL','MOVE','HOLD','RESET','WRAP','NOTE'].map(t=>`<option ${t===b.t?'selected':''}>${t}</option>`).join('')}</select></div>
+ ${b.t==='HOLD'?`<div class="f"><label>Hold until</label><input value="${clock(b.until)}" onchange="setHold(${d},${i},this.value)"></div>`:`<div class="f"><label>Length (h:mm)</label><input value="${hm(r.dur)}" onchange="setBanner(${d},${i},this.value)"></div>`}</div>
+ <div class="f" style="margin-top:7px"><label>Text</label><textarea id="bnX" onchange="BOARD[${d}][${i}].label=this.value;render()">${b.label||''}</textarea></div>
+ ${b.ovr!=null&&b.t!=='HOLD'?`<div class="why" style="margin-top:6px">Default for ${b.t} is ${hm(P.rows[b.t]||0)}. <button class="rs" onclick="delete BOARD[${d}][${i}].ovr;render()">↺ Use default</button></div>`:''}</div>
+ ${bad.length?`<div class="sec"><h3>Issues</h3>${bad.map(x=>`<div class="rl"><span class="st FAIL">FAIL</span><div>${x.text}<div class="why">${x.reason}</div></div></div>`).join('')}</div>`:''}
+ <div class="sec"><button class="btn" onclick="BOARD[${d}].splice(${i},1);selB=null;render()">Delete banner</button></div>`}
+// ===== scene data =====
+let sdView='table',sdSet='Scene',sdSel=null,sdTab='Breakdown',sdQ='';
+function castStr(s){return s.cast.length?s.cast.map(k=>`${k} - ${CAST[k].ch}`).join(', '):'—'}
+function sdHTML(){const ids=Object.keys(S).filter(sc=>!sdQ||(sc+' '+S[sc].set+' '+S[sc].loc+' '+castStr(S[sc])).toLowerCase().includes(sdQ.toLowerCase())).sort((a,b)=>parseFloat(a)-parseFloat(b));
+ let h=`<div class="ph1"><h1>Scene Data</h1></div><div class="sdtop"><span class="seg"><button class="${sdView==='table'?'on':''}" onclick="sdView='table';render()">Table</button><button class="${sdView==='sheet'?'on':''}" onclick="sdView='sheet';if(!sdSel)sdSel='${ids[0]}';render()">Breakdown sheets</button></span>
+ ${sdView==='table'?`<span class="seg">${['Scene','Shoot time','Departments','Notes'].map(t=>`<button class="${sdSet===t?'on':''}" onclick="sdSet='${t}';render()">${t}</button>`).join('')}</span>`:''}
+ <input class="sdsearch" placeholder="Search scenes, sets, cast" value="${sdQ}" oninput="sdQ=this.value;clearTimeout(window.sq);window.sq=setTimeout(()=>{render();const i=document.querySelector('.sdsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+ <span class="hint"><span class="sgm">✦</span> suggested from the script in Script Desk. Type to replace it.</span></div>`;
+ return h+(sdView==='table'?sdTable(ids):sdSheet(ids))}
+function sdTable(ids){const cs=sdSet;let cols,cell;
+ const e8in=sc=>`<input class="ci" value="${pages(S[sc].e8)}" onchange="setPages('${sc}',this.value)">`;
+ const tin=(sc,k,w)=>`<input class="ci" value="${String(S[sc][k]??'').replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)">`;
+ const sel=(sc,k,o)=>`<select class="ci" onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===V(sc,k)?'selected':''}>${x}</option>`).join('')}</select>`;
+ const nin=(sc,k)=>`<span style="display:flex;align-items:center;justify-content:flex-end">${SG(sc,k)}<input class="ci" style="width:56px;text-align:right" value="${V(sc,k)}" onchange="setS('${sc}','${k}',this.value===''?null:+this.value)"></span>`;
+ if(cs==='Scene'){cols=[['Scene',64],['I/E',86],['D/N',130],['Set & synopsis',0],['Shooting location',170],['Pages',74,'r'],['Cast',190],['BG',56,'r'],['Script pg',80,'r'],['Story day',96],['Scheduled',96]];
+  cell=sc=>{const s=S[sc],d=dayOf(BOARD,sc);return [`${sc}`,sel(sc,'ie',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM']),sel(sc,'dn',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS']),`<input class="ci set" style="width:100%" value="${s.set}" onchange="setS('${sc}','set',this.value)"><div class="ci" contenteditable="true" onblur="setS('${sc}','syn',this.innerText)">${s.syn}</div>`,tin(sc,'loc'),e8in(sc),`<span style="cursor:pointer" onclick="castPop(event,'${sc}')" title="Click to edit cast">${castStr(s)}</span>`,`<input class="ci" style="text-align:right" value="${s.bg}" onchange="setS('${sc}','bg',+this.value)">`,tin(sc,'pg'),tin(sc,'story'),d?'Day '+d:'Boneyard']}}
+ if(cs==='Shoot time'){cols=[['Scene',64],['Set',0],['Pages',70,'r'],['Est. setups',96,'r'],['Est. shots',92,'r'],['Block & Rehearse',128,'r'],['Camera reh.',128],['Run',138],['Pace',138],['Reset',118],['Adjust',84,'r'],['Duration',90,'r']];
+  cell=sc=>{const s=S[sc],e=est(sc);return [`${sc}`,`<div class="set">${s.set}</div>`,pages(s.e8),nin(sc,'setups'),nin(sc,'shots'),`<span style="display:flex;align-items:center;justify-content:flex-end">${SG(sc,'block')}<input class="ci" style="width:56px;text-align:right" value="${hm(e.used.block)}" onchange="setBlock('${sc}',this.value)"></span>`,sel(sc,'reh',['Static','Movement','Complex','Through once']),`<span style="display:flex;align-items:center">${SG(sc,'run')}${sel(sc,'run',Object.keys(P.run))}</span>`,sel(sc,'pace',Object.keys(P.pace)),sel(sc,'reset',Object.keys(P.reset)),`<button class="adjb" onclick="openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button>`,`<b>${hm(e.total)}</b>`]}}
+ if(cs==='Departments'){cols=[['Scene',64],['Set',220],['Departments in use',0],['Special elements',150,'r']];
+  cell=sc=>{const s=S[sc],e=est(sc),used=DEPTS.filter(k=>s.d[k]);return [`${sc}`,`<div class="set">${s.set}</div>`,used.length?used.map(k=>`<span class="dchip" style="border-color:${CATCOL[k]}"><b>${k}</b> · ${s.d[k]}</span>`).join(''):'<span>None yet. Open the breakdown sheet to add.</span>',e.els.length?e.els.join(', ')+' · '+hm(e.calc.elements):'—']}}
+ if(cs==='Notes'){cols=[['Scene',64],['Set',220],['Script notes',0],['Schedule notes',0]];
+  cell=sc=>{const s=S[sc];return [`${sc}`,`<div class="set">${s.set}</div>`,`<textarea class="nin" rows="2" onchange="setS('${sc}','notes',this.value)">${s.notes}</textarea>`,`<textarea class="nin" rows="2" onchange="setS('${sc}','snote',this.value)">${s.snote}</textarea>`]}}
+ let t=`<table class="sdt"><colgroup>${cols.map(c=>c[1]?`<col style="width:${c[1]}px">`:'<col>').join('')}</colgroup><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>`;
+ for(const sc of ids){const s=S[sc],bg=stripColor(s),cl=cell(sc);t+=`<tr>${cl.map((v,i)=>`<td class="${i===0?'scn':''} ${cols[i][2]||''}" style="background:${bg}" ${i===0?`onclick="sdView='sheet';sdSel='${sc}';render()" title="Open breakdown sheet"`:''}>${v}</td>`).join('')}</tr>`}
+ if(cs==='Scene')t+=`<tr class="newr"><td colspan="${cols.length}" class="newrow"><div style="display:grid;grid-template-columns:64px 1.3fr 1.6fr 1fr 74px 150px 56px auto;gap:8px;align-items:center">
+  <input class="nin" id="nsN" placeholder="Sc #" onkeydown="nsKey(event)" onpaste="nsPaste(event)"><input class="nin" id="nsSlug" placeholder="INT. KITCHEN - MORNING" onkeydown="nsKey(event)"><input class="nin" id="nsSyn" placeholder="Synopsis" onkeydown="nsKey(event)"><input class="nin" id="nsLoc" placeholder="Shooting location" onkeydown="nsKey(event)"><input class="nin" id="nsPg" placeholder="Pages" onkeydown="nsKey(event)"><input class="nin" id="nsCast" placeholder="Cast IDs: 1, 2" oninput="nsCastHint()" onkeydown="nsKey(event)"><input class="nin" id="nsBg" placeholder="BG" onkeydown="nsKey(event)"><button class="btn or" onclick="addScene()">Add scene ⏎</button></div><div id="nsHint" style="font-size:11.5px;margin-top:5px">New scene: Tab between fields, Enter to add. It lands in the boneyard, ready to schedule. To bring in many at once, paste rows from a spreadsheet into Sc #.</div></td></tr>`;
+ return t+'</tbody></table>'}
+function nsCastHint(){const v=nsCast.value.split(/[,\s]+/).filter(Boolean);nsHint.innerHTML=v.length?'Cast: '+v.map(k=>CAST[k]?`${k} - ${CAST[k].ch}`:`<b style="color:#b00012">${k} - new cast ID</b>`).join(', '):'New scene: Tab between fields, Enter to add.'}
+let PASTE=[];
+function parseRow(c){const n=(c[0]||'').trim().toUpperCase(),m=(c[1]||'').trim().toUpperCase().match(/^(INT\.?\/EXT\.?|INT\.?|EXT\.?)\s*(.*?)\s*[-–]\s*([A-Z ]+)$/),e8=parsePages(c[4]||'1/8');
+ const ids=(c[5]||'').split(/[,\s]+/).filter(Boolean);return {n,ie:m?m[1].replace(/\./g,''):'INT',dn:m?m[3].trim():'DAY',set:m?m[2]:(c[1]||'').trim().toUpperCase(),syn:(c[2]||'').trim(),loc:(c[3]||'').trim(),e8:e8==null?1:e8,cast:ids.map(Number).filter(k=>CAST[k]),newIds:ids.filter(k=>!CAST[k]),bg:+c[6]||0,dup:!!S[n]||!n,bad:!m}}
+function nsPaste(ev){const t=(ev.clipboardData||window.clipboardData).getData('text');if(!t.includes('\n')&&!t.includes('\t'))return;ev.preventDefault();
+ PASTE=t.trim().split(/\r?\n/).map(l=>parseRow(l.split('\t')));showPaste()}
+function showPaste(){let o=document.getElementById('pasteov');if(!o){o=document.createElement('div');o.id='pasteov';document.body.appendChild(o)}
+ const ok=PASTE.filter(r=>!r.dup).length;
+ o.innerHTML=`<div class="pbox"><h2 style="margin:0 0 4px;font-family:'EB Garamond',serif">Paste ${PASTE.length} scene${PASTE.length>1?'s':''}</h2><div style="font-size:12.5px;margin-bottom:10px">Columns read as: Scene · Slugline · Synopsis · Shooting location · Pages · Cast IDs · BG. Check them before adding.</div>
+ <table class="sdt"><thead><tr><th>Scene</th><th>I/E</th><th>D/N</th><th>Set</th><th>Synopsis</th><th>Location</th><th class="r">Pages</th><th>Cast</th><th class="r">BG</th><th></th></tr></thead><tbody>${PASTE.map(r=>`<tr><td><b>${r.n}</b></td><td>${r.ie}</td><td>${r.dn}</td><td><b>${r.set}</b></td><td>${r.syn}</td><td>${r.loc}</td><td class="r">${pages(r.e8)}</td><td>${r.cast.map(k=>k+' - '+CAST[k].ch).concat(r.newIds.map(k=>`<b style="color:#b00012">${k} - new</b>`)).join(', ')}</td><td class="r">${r.bg}</td><td>${r.dup?'<b style="color:#b00012">Already exists, skipped</b>':r.bad?'<span style="color:#bd5103">Slugline not recognised, check I/E and D/N</span>':'✓'}</td></tr>`).join('')}</tbody></table>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="pasteov.remove()">Cancel</button><button class="btn or" onclick="addPaste()">Add ${ok} to the boneyard</button></div></div>`}
+function addPaste(){let n=0;for(const r of PASTE){if(r.dup)continue;S[r.n]=mk({src:'manual',ie:r.ie,dn:r.dn,set:r.set,syn:r.syn,loc:r.loc,e8:r.e8,cast:r.cast,bg:r.bg});BONE.push(r.n);n++}pasteov.remove();toast(n+' scene'+(n===1?'':'s')+' added to the boneyard');render()}
+function nsKey(e){if(e.key==='Enter'){e.preventDefault();addScene()}}
+function addScene(){const n=nsN.value.trim().toUpperCase();if(!n){toast('Type a scene number');return}if(S[n]){toast('Scene '+n+' already exists');return}
+ const m=nsSlug.value.trim().toUpperCase().match(/^(INT\.?\/EXT\.?|INT\.?|EXT\.?)\s*(.*?)\s*[-–]\s*([A-Z ]+)$/);const e8=parsePages(nsPg.value||'1/8');
+ const cast=nsCast.value.split(/[,\s]+/).filter(Boolean).map(Number).filter(k=>CAST[k]);
+ S[n]=mk({src:'manual',ie:m?m[1].replace(/\./g,''):'INT',dn:m?m[3].trim():'DAY',set:m?m[2]:nsSlug.value.trim().toUpperCase(),syn:nsSyn.value.trim(),loc:nsLoc.value.trim(),e8:e8==null?1:e8,cast,bg:+nsBg.value||0,block:null,setups:null,shots:null});
+ BONE.push(n);toast('Scene '+n+' added to the boneyard');render();setTimeout(()=>{const i=document.getElementById('nsN');i&&i.focus()},0)}
+function fmtScript(txt){const L=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').split('\n');let out='',dlg=false,first=true;
+ for(const raw of L){const l=raw.trim();if(!l){dlg=false;continue}
+  if(first){out+=`<p class="slg">${l}</p>`;first=false;continue}
+  if(/^[A-Z][A-Z .'()]+$/.test(l)&&l.length<30){out+=`<p class="chr" style="margin-bottom:0">${l}</p>`;dlg=true;continue}
+  if(dlg){out+=`<p class="dlg">${l}</p>`;dlg=false;continue}
+  out+=`<p>${l}</p>`}
+ return out}
+function sheetTabs(sc){const t=['Breakdown','Shoot time','Notes'].concat(S[sc].src==='sd'?['Script']:[]).concat(['Rules']);return `<div class="shtabs">${t.map(x=>`<button class="${curTab(sc)===x?'on':''}" onclick="sdTab='${x}';render()">${x}</button>`).join('')}</div>`}
+function curTab(sc){return sdTab==='Script'&&S[sc].src!=='sd'?'Breakdown':sdTab}
+function sheetTab(sc,E){const s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc),tab=curTab(sc);let h='';
+ const lsel=(k,l,o)=>`<label>${l} ${SG(sc,k)}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===V(sc,k)?'selected':''}>${x}</option>`).join('')}</select>`;
+ const lnum=(k,l)=>`<label>${l} ${SG(sc,k)}</label><span style="display:flex;gap:4px"><input type="number" min="0" value="${V(sc,k)}" onchange="setS('${sc}','${k}',+this.value)">${s[k]!=null&&g?`<button class="rs" title="Use the suggestion" onclick="setS('${sc}','${k}',null)">↺</button>`:''}</span>`;
+ if(tab==='Breakdown'){const used=DEPTS.filter(k=>s.d[k]!=null&&s.d[k]!==''||(window._showD||{})[sc+k]);
+  h+=`<div class="shsec"><h3>Set and synopsis</h3><div class="f"><input value="${s.set}" style="font-weight:900" onchange="setS('${sc}','set',this.value)"></div><div class="f" style="margin-top:6px"><textarea rows="3" onchange="setS('${sc}','syn',this.value)">${s.syn}</textarea></div></div>
+  <div class="shsec"><h3>Cast and background</h3><div class="dgrid"><div class="dbox wide" style="border-top-color:${CATCOL.Cast}"><label>Cast</label><div class="castsel">${Object.keys(CAST).map(k=>`<span class="${s.cast.includes(+k)?'on':''}" onclick="togCast('${sc}','${k}')">${k} - ${CAST[k].ch}</span>`).join('')}</div></div><div class="dbox" style="border-top-color:${CATCOL.Background}"><label>Background · count</label><input type="number" min="0" value="${s.bg}" style="width:70px;border:1px solid #ddd;padding:2px 5px" onchange="setS('${sc}','bg',+this.value)"><textarea placeholder="Who" onchange="S[${sc}].d['Background']=this.value;render()">${s.d.Background||''}</textarea></div></div></div>
+  <div class="shsec"><h3>Departments</h3><div class="dgrid">${used.filter(k=>k!=='Background').map(k=>`<div class="dbox" style="border-top-color:${CATCOL[k]}"><label>${k}</label><textarea onchange="S[${sc}].d['${k}']=this.value;render()">${s.d[k]||''}</textarea></div>`).join('')}</div>
+  <select class="adddept" onchange="if(this.value){(window._showD=window._showD||{})['${sc}'+this.value]=1;render()}"><option value="">+ Add department</option>${DEPTS.filter(k=>k!=='Background'&&!used.includes(k)).map(k=>`<option>${k}</option>`).join('')}</select></div>`}
+ if(tab==='Shoot time'){
+  h+=(g?`<div class="sugbox"><b>Suggested from the script</b>${['setups','shots','block','run'].map(k=>`<div>${isSug(sc,k)?'<span class="sgm">✦</span>':'<span style="margin-right:3px">·</span>'}${{setups:'Est. setups',shots:'Est. shots',block:'Block & Rehearse',run:'Run'}[k]}: <b>${k==='block'?hm(g[k]):g[k]}</b> · ${g.why[k]}${isSug(sc,k)?'':` · you changed this <button class="rs" onclick="setS('${sc}','${k}',null)">↺ Use suggestion</button>`}</div>`).join('')}</div>`:'');
+ h+=`<div>`;
+ h+=lineBox(sc,'block','Block & Rehearse '+SG(sc,'block'),'Your estimate for the scene','',e);
+ h+=lineBox(sc,'setups','Setups',`Move, light, frame, adjust and camera rehearsal${e.credit?'':''}`,`<div class="li">${lnum('setups','Est. setups')}${lsel('reh','Camera rehearsal',['Static','Movement','Complex','Through once'])}</div>${e.credit?`<div class="credit">Same set and light as Sc ${e.pv}: first setup counted as already lit. <button class="rs" style="color:#1f6b2a" onclick="setS('${sc}','nocredit',true)">Undo</button></div>`:(s.nocredit?`<div class="credit" style="background:#f6f1e7;border-color:#999">Already-lit credit turned off. <button class="rs" onclick="setS('${sc}','nocredit',false)">Turn back on</button></div>`:'')}`,e);
+ h+=lineBox(sc,'reframes','Reframes','Lens or frame changes within a setup, plus any rig changes',`<div class="li">${lnum('shots','Est. shots')}</div><div style="margin-top:6px"><div style="font-size:11px;font-weight:700">Rig changes (optional, only if known)</div><div class="rigs">${(s.rigs||[]).map((k,j)=>`<span>${k} · ${P.rig[k]} min<button onclick="S[${sc}].rigs.splice(${j},1);render()">✕</button></span>`).join('')||'<span style="border:0;font-weight:400">None</span>'}</div><select onchange="if(this.value){S[${sc}].rigs.push(this.value);render()}"><option value="">+ Add a rig change</option>${Object.keys(P.rig).map(k=>`<option value="${k}">${k} · ${P.rig[k]} min</option>`).join('')}</select></div>`,e);
+ h+=lineBox(sc,'shooting','Shooting','Rolling takes',`<div class="li">${lsel('run','Run',Object.keys(P.run))}${lsel('pace','Pace',Object.keys(P.pace))}${lsel('reset','Reset',Object.keys(P.reset))}${film()?`<label>Takes / shot</label><input value="${s.takes}" placeholder="${P.takes.Film}" onchange="setS('${sc}','takes',this.value)">`:''}</div>`,e);
+ h+=lineBox(sc,'elements','Special elements',e.els.length?'From the breakdown: '+e.els.join(', '):'None in the breakdown','',e);
+ h+=`<div class="tot" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Adjust</b><div class="lt"><button class="adjb big" onclick="openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'None'}</button></div></div>
+ <div class="why" style="margin-top:4px">For when the estimate is clearly under or over: add or subtract any amount of time, or scale the whole scene by any multiplier.</div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;border-top:1px solid #e0cbb6;padding-top:8px"><b style="font-size:14px">Duration</b><span style="font-size:18px;font-weight:900">${hm(e.total)}</span></div>
+ ${s.adj?`<div class="why">Estimate ${hm(e.sum)} · adjusted ${fmtAdj(s.adj)}</div>`:''}</div>`;
+ h+=`<details ${openHow?'open':''} ontoggle="openHow=this.open"><summary>How each line is worked out</summary><div class="how">
+ <div><b>Blocking & rehearsal ${hm(e.used.block)}:</b> your estimate.</div>
+ <div><b>Setups ${hm(e.calc.setups)}:</b> ${e.n} setup${e.n>1?'s':''}: first ${e.firstMin} min${e.credit?' (already lit)':''}${e.n>1?` + ${e.n-1} × ${P.more}`:''}, plus ${P.adjust}-min adjust each (built in), plus camera rehearsal ${s.reh==='Through once'?`once for the scene (${P.through} min)`:`${s.reh.toLowerCase()} ${P.reh[s.reh]} min × ${e.n}`}${e.crew!==1?`, × crew pace ${e.crew}`:''}.</div>
+ <div><b>Reframes ${hm(e.calc.reframes)}:</b> ${e.shots} shots − ${e.n} setups = ${e.shots-e.n} × ${P.reframe} min${e.rigMin?` + rig changes ${e.rigMin} min`:''}${e.crew!==1?`, × crew pace ${e.crew}`:''}.</div>
+ <div><b>Shooting ${hm(e.calc.shooting)}:</b> ${e.takes} takes × [${pages(s.e8)} pg × 1 min × run ${P.run[s.run]} × standard overlap ${P.overlap} + ${e.shots} shots × (${P.roll[P.sound]} roll + ${P.reset[s.reset]} reset${e.crew!==1?`) × crew ${e.crew}`:')'}] × pace ${P.pace[s.pace]}.</div>
+ <div><b>Special elements ${hm(e.calc.elements)}:</b> ${e.els.length?e.els.map(k=>`${k} ${P.elem[k]}`).join(' + ')+' min':'none'}.</div>
+ <div>Values come from the Setup page.</div></div></details></div>`;
+}
+ if(tab==='Notes')h+=`<div class="dgrid two"><div class="f"><label>Script notes</label><textarea rows="4" onchange="setS('${sc}','notes',this.value)">${s.notes}</textarea></div><div class="f"><label>Schedule notes</label><textarea rows="4" onchange="setS('${sc}','snote',this.value)">${s.snote}</textarea></div></div>
+  <div class="shsec" style="margin-top:16px"><h3>Role notes · personalized schedules only</h3><div class="dgrid two">${ROLES.map(k=>`<div class="f"><label>${k}</label><textarea rows="2" onchange="S[${sc}].r['${k}']=this.value">${s.r[k]||''}</textarea></div>`).join('')}</div></div>`;
+ if(tab==='Script'){let t=fmtScript(SCRIPTS[sc].text);for(const [w,c] of SCRIPTS[sc].tags)t=t.replace(new RegExp('(?<![\\w])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\w])','i'),`<span class="hl" style="border-color:${CATCOL[c]};background:${CATCOL[c]}22" title="${c}">$1</span>`);
+  for(const k of s.cast){if(!CAST[k])continue;const nm=CAST[k].ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('\\b('+nm+')\\b','g'),`<span class="hl" style="border-color:${CATCOL.Cast};background:${CATCOL.Cast}22" title="Cast">$1</span>`)}
+  h+=`<div style="font-size:12px;margin-bottom:10px">Scene ${sc} as it reads in Script Desk, current revision. Tags are underlined in their Script Desk colors. Read-only here; edit the script in Script Desk.</div><div class="page">${t}</div>`}
+ if(tab==='Rules'){E=E||evaluate(BOARD);const rules=E.res.filter(r=>r.sc==sc||(r.rule&&(r.rule.subj==sc||r.rule.val==sc||(r.rule.type.startsWith('Cast')&&s.cast.includes(+r.rule.subj)&&r.rule.day==d)||(r.rule.type.startsWith('Location')&&r.rule.subj===s.loc))));
+h+=`<div>${rules.length?rules.map(r=>`<div class="rl"><span class="st ${r.st}">${lab(r.st)}</span><div>${r.text}${r.reason?`<div class="why">${r.reason}</div>`:''}</div></div>`).join(''):'<div class="why">No rules touch this scene.</div>'}</div>`;
+}
+ return h}
+function sdSheet(ids){if(!S[sdSel])sdSel=ids[0];const sc=sdSel,s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc);
+ let h=`<div class="sheetv"><div class="slist">${ids.map(k=>{const x=S[k],dd=dayOf(BOARD,k);return `<div class="it ${k==sc?'on':''}" onclick="sdSel='${k}';render()"><b>${k}</b><div class="sl2"><b style="font-size:11.5px">${x.ie} ${x.set}</b><br>${x.dn} · ${pages(x.e8)} · ${dd?'Day '+dd:'Boneyard'}</div><span>${hm(est(k).total)}</span></div>`}).join('')}</div>`;
+ const mf=(lbl,k,o)=>o?`<div class="f"><label>${lbl}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select></div>`:`<div class="f"><label>${lbl}</label><input value="${String(s[k]??'').replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)"></div>`;
+ h+=`<div class="sheet"><div class="shh" style="border-top:6px solid ${stripColor(s)}"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="n">Scene ${sc}</span><span>${s.src==='sd'?'From Script Desk':'Entered by hand'} · ${d?`Day ${d} · ${clock(layout(BOARD)[d].rows.find(r=>r.sc==sc).start)}`:'Boneyard'} · <b>${hm(e.total)}</b></span></div>
+ <div class="sl">${s.ie}. ${s.set} – ${s.dn}</div>
+ <div class="shmeta">${mf('I/E','ie',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${mf('D/N','dn',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${mf('Script page','pg')}${mf('Story day','story')}${mf('Shooting location','loc')}</div></div>
+ `+sheetTabs(sc)+`<div class="shb">`+sheetTab(sc);
+ return h+`</div></div></div>`}
+// ===== strip colors page =====
+let scSel=[],scMode='bg',scMenu=null;
+const PAL=['#ffffff','#fff8e7','#fff4d6','#faebcb','#ffe599','#e3b778','#f2c4a2','#f7dcd0','#ddebf7','#c7ddee','#9dc3ea','#6a9bd1','#d9d2e9','#b4a7d6','#b6d7a8','#f4b6b6','#e6b8af','#eeece1','#e7e6e6','#efede6','#3c4650','#1a1a1a','#111111','#b00012'];
+function scKeys(){return scSel.map(k=>k.startsWith('ban:')?SC.ban[k.slice(4)]:SC.cell[k]).filter(Boolean)}
+function scHTML(){const cols=SC.cols.concat('Other'),rows=SC.rows.concat('Other');
+ const missC=[...new Set(Object.values(S).map(x=>x.ie))].filter(v=>colOf(v)==='Other'),missR=[...new Set(Object.values(S).map(x=>x.dn))].filter(v=>rowOf(v)==='Other'&&!(SC.cont&&CONT.includes(v)));
+ let h=`<div class="ph1"><h1>Strip Colors</h1></div><div style="font-size:12.5px;margin:-4px 0 14px">Columns are what's in a scene's I/E, rows are what's in its D/N. A label like DREAM can go in either. Click a cell to color it; Shift-click or ⌘-click to select several.</div>`;
+ if(missC.length||missR.length)h+=`<div class="scnote"><b>Found in Scene Data but not in the grid</b>, using Other for now: ${missC.map(v=>`${v} (I/E) <button class="btn" onclick="scAdd('col','${v}')">Add column</button>`).concat(missR.map(v=>`${v} (D/N) <button class="btn" onclick="scAdd('row','${v}')">Add row</button>`)).join(' &nbsp; ')}</div>`;
+ h+=`<div class="scwrap"><div style="overflow:auto"><table class="scg"><thead><tr><th></th>${cols.map((c,i)=>`<th class="col ${c==='Other'?'oth':''}" ${c==='Other'?'':`onclick="scHead(event,'col',${i})"`}>${c}</th>`).join('')}<td class="add"><input placeholder="+ Add column" onkeydown="if(event.key==='Enter')scAdd('col',this.value)"></td></tr></thead><tbody>`;
+ rows.forEach((r,ri)=>{h+=`<tr><th class="rowh ${r==='Other'?'oth':''}" ${r==='Other'?'':`onclick="scHead(event,'row',${ri})"`}>${r}</th>${cols.map(c=>{const k=c+'|'+r,v=SC.cell[k]||{bg:'#ffffff',fg:'#111111'};return `<td class="c ${scSel.includes(k)?'on':''}" style="background:${v.bg};color:${v.fg}" onclick="scPick(event,'${k}')">${c==='Other'?'':c} ${r==='Other'?'':r}<span class="hx">${v.bg}</span></td>`}).join('')}</tr>`});
+ h+=`<tr><td class="add" style="min-width:140px"><input placeholder="+ Add row" onkeydown="if(event.key==='Enter')scAdd('row',this.value)"></td></tr></tbody></table>
+ <label style="display:flex;gap:8px;align-items:center;margin:12px 0 18px;font-size:12.5px"><input type="checkbox" ${SC.cont?'checked':''} onchange="SC.cont=this.checked;render()"> CONTINUOUS, LATER and MOMENTS LATER take the time of day of the scene before</label>
+ <h3 style="font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:0">Banners and bands</h3><div class="banl">${Object.entries(SC.ban).map(([k,v])=>`<div class="${scSel.includes('ban:'+k)?'on':''}" style="background:${v.bg};color:${v.fg}" onclick="scPick(event,'ban:${k}')">${k}<span style="display:block;font-weight:400;font-family:ui-monospace,Menlo,monospace;font-size:10px">${v.bg}</span></div>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:20px"><button class="btn" onclick="SC_DEFAULT=JSON.parse(JSON.stringify(SC));try{localStorage.setItem('bb.colorsDefault',JSON.stringify(SC_DEFAULT))}catch(e){};toast('Saved as your default for new productions')">Save as my default</button><button class="btn" onclick="SC=JSON.parse(JSON.stringify(SC_DEFAULT));scSel=[];render();toast('Reset to your default')">Reset to my default</button></div></div>`;
+ const sel=scKeys(),one=sel[0];
+ h+=`<div class="scside"><h3>${scSel.length?scSel.length+' selected':'Nothing selected'}</h3>`;
+ if(one){const nm=scSel.length===1?scSel[0].replace('ban:','').replace('|',' · '):'Several';h+=`<div class="scprev" style="background:${one.bg};color:${one.fg}"><b>${scSel.length===1&&!scSel[0].startsWith('ban:')?'12 · '+nm:nm}</b><br>Sample strip text</div>
+  <span class="seg"><button class="${scMode==='bg'?'on':''}" onclick="scMode='bg';render()">Background</button><button class="${scMode==='fg'?'on':''}" onclick="scMode='fg';render()">Text</button></span>
+  <div class="pal">${PAL.map(c=>`<button style="background:${c}" title="${c}" onclick="scSet('${c}')"></button>`).join('')}</div>
+  <div class="f"><label>Custom color</label><span style="display:flex;gap:6px;align-items:center"><input type="color" style="width:44px;height:30px;padding:0;border:1px solid #bdb5a6" value="${scMode==='bg'?one.bg:one.fg}" oninput="scSet(this.value,1)" onchange="render()"><input value="${scMode==='bg'?one.bg:one.fg}" style="width:100px" onchange="scSet(this.value)"></span></div>
+  <div style="font-size:12px;margin-top:12px">The palette will be your final palette once you send it. Any color you pick is kept for this production.</div>`}
+ else h+=`<div style="font-size:12.5px">Click a cell or banner to change its background or text color.</div>`;
+ return h+`</div></div>`}
+function scPick(ev,k){if(ev.shiftKey||ev.metaKey){scSel=scSel.includes(k)?scSel.filter(x=>x!==k):scSel.concat(k)}else scSel=[k];render()}
+function scSet(c,live){if(!/^#[0-9a-f]{6}$/i.test(c)){toast('Use a hex color like #ffe599');return}for(const v of scKeys())v[scMode]=c.toLowerCase();if(live){document.querySelectorAll('.scg td.c.on,.banl div.on,.scprev').forEach(e=>e.style[scMode==='bg'?'background':'color']=c)}else render()}
+function scAdd(t,v){v=(v||'').trim().toUpperCase();if(!v)return;const L=t==='col'?SC.cols:SC.rows;if(L.includes(v)||v==='OTHER'){toast(v+' is already in the grid');return}L.push(v);
+ for(const o of (t==='col'?SC.rows.concat('Other'):SC.cols.concat('Other'))){const k=t==='col'?v+'|'+o:o+'|'+v,src=t==='col'?'Other|'+o:o+'|Other';SC.cell[k]={...(SC.cell[src]||{bg:'#ffffff',fg:'#111111'})}}
+ render();toast(v+' added. It starts as the Other color.')}
+function scHead(ev,t,i){ev.stopPropagation();const L=t==='col'?SC.cols:SC.rows,v=L[i];document.querySelectorAll('.hmenu').forEach(e=>e.remove());const m=document.createElement('div');m.className='hmenu';
+ const r=ev.target.getBoundingClientRect();m.style.left=(r.left+scrollX)+'px';m.style.top=(r.bottom+scrollY+4)+'px';
+ m.innerHTML=`<b style="font-size:11.5px">${t==='col'?'Column':'Row'}: ${v}</b><input value="${v}" id="hmR"><button class="btn" onclick="scRen('${t}',${i},hmR.value)">Rename</button><span style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="scMove('${t}',${i},-1)">${t==='col'?'← Left':'↑ Up'}</button><button class="btn" style="flex:1" onclick="scMove('${t}',${i},1)">${t==='col'?'Right →':'Down ↓'}</button></span><button class="btn" style="color:#b00012" onclick="scDel('${t}',${i})">Delete</button>`;
+ document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',function c(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('click',c)}}),0)}
+function scRen(t,i,nv){nv=nv.trim().toUpperCase();const L=t==='col'?SC.cols:SC.rows,ov=L[i];if(!nv||nv===ov)return;if(L.includes(nv)){toast(nv+' already exists');return}L[i]=nv;
+ for(const k of Object.keys(SC.cell)){const [c,r]=k.split('|');if(t==='col'&&c===ov){SC.cell[nv+'|'+r]=SC.cell[k];delete SC.cell[k]}if(t==='row'&&r===ov){SC.cell[c+'|'+nv]=SC.cell[k];delete SC.cell[k]}}
+ scSel=[];document.querySelectorAll('.hmenu').forEach(e=>e.remove());render()}
+function scMove(t,i,d){const L=t==='col'?SC.cols:SC.rows,j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];document.querySelectorAll('.hmenu').forEach(e=>e.remove());render()}
+function scDel(t,i){const L=t==='col'?SC.cols:SC.rows,v=L[i];L.splice(i,1);for(const k of Object.keys(SC.cell)){const [c,r]=k.split('|');if((t==='col'&&c===v)||(t==='row'&&r===v))delete SC.cell[k]}scSel=[];document.querySelectorAll('.hmenu').forEach(e=>e.remove());render();toast(v+' removed. Scenes with it now use Other.')}
+// ===== setup page =====
+function setupHTML(){
+ const fld=(lbl,val,on,unit,help)=>`<label class="sf"><span class="sl">${lbl}</span><span class="si"><input value="${val}" onchange="${on}">${unit?`<em>${unit}</em>`:''}</span>${help?`<span class="sh">${help}</span>`:''}</label>`;
+ const num=(lbl,path,unit,help)=>{const ks=path.split('.');let v=P;for(const k of ks)v=v[k];return fld(lbl,v,`setP('${path}',this.value)`,unit,help)};
+ const map=(obj,unit,objName)=>Object.keys(obj).map(k=>fld(k,obj[k],`${objName}['${k}']=+this.value;render()`,unit)).join('');
+ const sel=(lbl,cur,opts,on)=>`<label class="sf"><span class="sl">${lbl}</span><span class="si"><select onchange="${on}">${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select></span></label>`;
+ const sec=(id,title,desc,body,cols=3)=>`<section class="ss" id="s-${id}"><div class="sh2"><h2>${title}</h2><p>${desc}</p></div><div class="sg c${cols}">${body}</div></section>`;
+ const toc=[['prod','Production'],['crew','Crew pace'],['shoot','Shoot time'],['pace','Pace and run'],['reset','Resets'],['elem','Special elements'],['rig','Rig changes'],['ban','Banners'],['rules','Day rules and cast']];
+ return `<div class="setupwrap"><nav class="stoc">${toc.map(([i,t])=>`<a onclick="document.getElementById('s-${i}').scrollIntoView({behavior:'smooth',block:'start'})">${t}</a>`).join('')}</nav><div class="sbody">
+ <div class="ph1"><h1>Setup</h1><span class="hint">Production defaults. Every change retimes the whole board.</span></div>
+ ${sec('prod','Production','Format and sound set takes and roll time. Overlap is the standard coverage for every scene.',
+  sel('Format',P.format,['Digital','Film'],"P.format=this.value;render()")+sel('Sound',P.sound,['Sync','MOS'],"P.sound=this.value;render()")+num('Standard coverage overlap','overlap','×')+
+  num('Takes per shot · digital','takes.Digital','takes')+num('Takes per shot · film','takes.Film','takes','Shown as a stripboard column on film')+'<span></span>'+
+  num('Roll per take · sync','roll.Sync','min')+num('Roll per take · MOS','roll.MOS','min'))}
+ ${sec('crew','Crew pace','How fast this crew lights, moves camera, reframes and resets. Not applied to blocking, takes or special elements.',
+  `<div class="presets">${Object.entries(P.crewPresets).map(([k,v])=>`<button class="${P.crewName===k?'on':''}" onclick="P.crew=${v};P.crewName='${k}';render()"><b>${k}</b><span>${v.toFixed(2)}</span></button>`).join('')}</div>`+
+  fld('Production crew pace',P.crew,"P.crew=+this.value;P.crewName='';render()",'×')+Object.keys(DAYS).map(d=>fld(`Day ${d} override`,DAYS[d].crew??'',`DAYS[${d}].crew=this.value===''?null:+this.value;render()`,'×','Blank uses the production pace')).join(''))}
+ ${sec('shoot','Shoot time','Defaults behind the Setups and Reframes lines. A 5-minute adjust after blocking is built into each setup.',
+  num('First setup of a scene','first','min')+num('Each further setup','more','min')+num('Reframe','reframe','min')+
+  num('Camera rehearsal · static','reh.Static','min / setup')+num('Camera rehearsal · movement','reh.Movement','min / setup')+num('Camera rehearsal · complex','reh.Complex','min / setup')+
+  num('Camera rehearsal · through once','through','min / scene'))}
+ ${sec('pace','Pace and run','Pace scales the Shooting line for how hard the material is to perform. Run sets how long the scene plays.',
+  `<div class="subh">Pace options</div>`+map(P.pace,'×','P.pace')+`<div class="subh">Run options</div>`+map(P.run,'×','P.run'),3)}
+ ${sec('reset','Resets between takes','Picked per scene.',map(P.reset,'min','P.reset'))}
+ ${sec('elem','Special elements','Added once per scene when that department has an entry in the breakdown. They stack.',map(P.elem,'min','P.elem'))}
+ ${sec('rig','Rig changes','From your Shotlist Sequencer rig list. Added to a scene only when you pick one.',map(P.rig,'min','P.rig'),4)}
+ ${sec('ban','Banners','Default length when a banner is added. Each banner can be changed on the board.',Object.keys(P.rows).filter(k=>k!=='NOTE').map(k=>fld(k,P.rows[k],`P.rows['${k}']=+this.value;render()`,'min')).join(''),3)}
+ ${sec('rules','Day rules and cast','Agreement limits checked on Validation, and the cast call rule.',
+  num('Max production day','maxDay','hours')+num('Meal interval','meal','hours','From call, and meal to wrap')+'<span></span>'+
+  num('Cast prep before first scene','prep','min','Call = first scene − prep, rounded down to 5 min')+num('Cast release after last scene','release','min'))}
+ </div></div>`}
+function setP(path,v){const ks=path.split('.');let o=P;while(ks.length>1)o=o[ks.shift()];o[ks[0]]=+v;render()}
+
+// ===== rules / validation =====
+function rulesHTML(E){const mine=E.res.filter(r=>r.rule),other=E.res.filter(r=>!r.rule);
+ return `<div class="rules"><div class="ph1"><h1>Rules</h1><span class="hint">Must = hard rule. Avoid = a preference. Rules apply to every version.</span></div>
+ <div class="builder"><b>Add a rule</b><select id="bt" onchange="render2()">${['Cast released by','Before (same day)','Scene on day','Location on day','Day wraps by'].map(t=>`<option>${t}</option>`).join('')}</select><span id="bsub"></span>
+ <select id="bm"><option value="1">Must</option><option value="0">Avoid</option></select><input id="bw" placeholder="Why (optional)" style="width:170px"><button class="btn or" onclick="addRule()">Add</button></div>
+ <div class="rgrp">Your scheduling rules</div>${mine.map(r=>rrow(r,true)).join('')}<div class="rgrp">From Setup and Cast</div>${other.map(r=>rrow(r,false)).join('')}</div>`}
+function rrow(r,mine){const R=r.rule;return `<div class="rrow"><span class="st ${r.st}">${lab(r.st)}</span><div><div class="src">${r.src}${R?' · '+(R.must?'Must':'Avoid'):''}</div><div class="s">${r.text}</div>${r.reason?`<div class="reason">${r.reason}</div>`:''}${R&&R.why?`<div class="reason"><i>Why:</i> ${R.why}</div>`:''}</div>
+ <div class="ctl">${mine?`<label class="sw"><input type="checkbox" ${R.on?'checked':''} onchange="tog(${R.id},'on')"> On in v3</label>${['FAIL','WARN','ACC'].includes(r.st)?`<label class="sw"><input type="checkbox" ${R.acc?'checked':''} onchange="tog(${R.id},'acc')"> Accept in v3</label>`:''}<button class="btn" onclick="delRule(${R.id})">Delete</button>`:''}${r.sc?`<button class="btn" onclick="jump('${r.sc}')">Show strip</button>`:''}</div></div>`}
+function render2(){const t=document.getElementById('bt');if(!t)return;const v=t.value,sc=Object.keys(S),days=Object.keys(DAYS),opt=(a,f=x=>x)=>a.map(x=>`<option value="${x}">${f(x)}</option>`).join('');let h='';
+ if(v==='Cast released by')h=`<select id="b1">${opt(Object.keys(CAST),c=>c+' · '+CAST[c].ch)}</select> by <input id="b2" value="12:00 PM" style="width:76px"> on <select id="b3">${opt(days,d=>'Day '+d)}</select>`;
+ if(v==='Before (same day)')h=`<select id="b1">${opt(sc,s=>'Sc '+s)}</select> before <select id="b2">${opt(sc,s=>'Sc '+s)}</select>`;
+ if(v==='Scene on day')h=`<select id="b1">${opt(sc,s=>'Sc '+s)}</select> on <select id="b2">${opt(days,d=>'Day '+d)}</select>`;
+ if(v==='Location on day')h=`<select id="b1">${opt([...new Set(Object.values(S).map(s=>s.loc))])}</select> on <select id="b2">${opt(days,d=>'Day '+d)}</select>`;
+ if(v==='Day wraps by')h=`<select id="b1">${opt(days,d=>'Day '+d)}</select> by <select id="b2"><option>SUNSET</option><option>DUSK</option></select>`;
+ bsub.innerHTML=h}
+function addRule(){const t=bt.value,id=Math.max(0,...RULES.map(r=>r.id))+1,r={id,type:t,subj:b1.value,must:bm.value==='1',why:bw.value,on:true,acc:false};
+ if(t==='Cast released by'){r.val=toClock(b2.value);r.day=+b3.value;if(r.val==null){toast('Type a time like 1:30 PM');return}}else if(t==='Before (same day)'||t==='Day wraps by')r.val=b2.value;else r.val=+b2.value;
+ RULES.push(r);toast('Rule added and checked');render()}
+function tog(id,k){const r=RULES.find(x=>x.id===id);r[k]=!r[k];render()}
+function delRule(id){RULES=RULES.filter(r=>r.id!==id);render()}
+function valHTML(E){const g={};for(const r of E.res)(g[r.src]=g[r.src]||[]).push(r);
+ return `<div class="rules"><div class="ph1"><h1>Validation</h1><span class="hint">${E.res.filter(r=>r.st==='PASS').length} pass · ${E.res.filter(r=>r.st==='FAIL').length} fail · ${E.res.filter(r=>r.st==='WARN').length} avoid · ${E.res.filter(r=>r.st==='ACC').length} accepted</span></div>`+Object.entries(g).map(([k,a])=>`<div class="rgrp">${k}</div>`+a.map(r=>rrow(r,false)).join('')).join('')+'</div>'}
+
+// ===== actions =====
+function go(p){page=p;render()}function pick(sc){selSc=sc;selDay=null;selB=null;render()}function jump(sc){page='Schedule';selSc=sc;render()}
+function setS(sc,k,v){S[sc][k]=v;render()}
+function setPages(sc,v){const e=parsePages(v);if(e==null){toast('Type pages like 1 3/8 or 4/8');render();return}S[sc].e8=e;render()}
+function togCast(sc,k){const a=S[sc].cast;S[sc].cast=a.includes(k)?a.filter(x=>x!==k):[...a,k].sort();render()}
+function fmtAdj(v){const A=parseAdj(v);if(!A.ok)return v;if(A.mult!==1)return '×'+A.mult;return (A.add<0?'−':'+')+hm(Math.abs(A.add))}
+function openAdj(ev,sc){closeAdj();const s=S[sc],A=parseAdj(s.adj),mode=A.mult!==1?'x':A.add<0?'-':'+',val=A.mult!==1?A.mult:(A.add?hm(Math.abs(A.add)):'');
+ const p=document.createElement('div');p.id='adjpop';const r=ev.target.getBoundingClientRect();
+ p.style.cssText=`position:fixed;z-index:60;left:${Math.min(r.left-150,innerWidth-300)}px;top:${r.bottom+6}px;width:280px;background:#fff;border:1.5px solid #111;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:12px;font:12.5px Lato`;
+ p.innerHTML=`<div style="font-weight:900;margin-bottom:8px">Adjust Sc ${sc} · estimate ${hm(est(sc).sum)}</div>
+ <div style="display:flex;gap:4px;margin-bottom:8px">${[['+','Add time'],['-','Subtract time'],['x','Scale']].map(([m,l])=>`<button class="am ${m===mode?'on':''}" data-m="${m}" onclick="document.querySelectorAll('.am').forEach(b=>b.classList.remove('on'));this.classList.add('on');adjHint()">${l}</button>`).join('')}</div>
+ <input id="adjv" value="${val}" style="width:100%;font:900 15px Lato;padding:4px 8px;border:1.5px solid #111" onkeydown="if(event.key==='Enter')applyAdj('${sc}')" oninput="adjHint()">
+ <div id="adjh" style="font-size:11.5px;margin:6px 0 8px"></div>
+ <div style="display:flex;gap:6px;justify-content:space-between"><button class="btn" onclick="S[${sc}].adj='';closeAdj();render()">Clear</button><button class="btn or" onclick="applyAdj('${sc}')">Apply</button></div>`;
+ document.body.appendChild(p);window._adjSc=sc;adjHint();setTimeout(()=>{const i=document.getElementById('adjv');i.focus();i.select()},0)}
+function adjHint(){const m=(document.querySelector('.am.on')||{}).dataset?.m||'+',v=document.getElementById('adjv').value.trim(),h=document.getElementById('adjh'),sum=est(window._adjSc).sum;
+ const str=m==='x'?'x'+v:m+v,A=parseAdj(str);
+ h.innerHTML=!v?(m==='x'?'Any multiplier, e.g. 1.15 or 0.8':'Any time, e.g. 0:05, 0:45, 1:30, or minutes like 25'):A.ok?`New duration <b>${hm(Math.max(0,sum*A.mult+A.add))}</b>`:'<span style="color:#b00012">Not a valid value</span>'}
+function applyAdj(sc){const m=document.querySelector('.am.on').dataset.m,v=document.getElementById('adjv').value.trim();if(!v){S[sc].adj='';closeAdj();render();return}
+ const str=m==='x'?'x'+v:m+v;if(!parseAdj(str).ok){adjHint();return}S[sc].adj=str;closeAdj();render()}
+function castPop(ev,sc){closeAdj();const p=document.createElement('div');p.id='adjpop';const r=ev.currentTarget.getBoundingClientRect();
+ p.style.cssText=`position:fixed;z-index:60;left:${r.left}px;top:${r.bottom+4}px;width:220px;background:#fff;border:1.5px solid #111;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px 12px;font:12.5px Lato`;
+ p.innerHTML=`<div style="font-weight:900;margin-bottom:6px">Cast in Sc ${sc}</div>`+Object.keys(CAST).map(k=>`<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" ${S[sc].cast.includes(+k)?'checked':''} onchange="togCast('${sc}','${k}')"> ${k} - ${CAST[k].ch}</label>`).join('');
+ document.body.appendChild(p)}
+function closeAdj(){const p=document.getElementById('adjpop');p&&p.remove()}
+document.addEventListener('mousedown',e=>{const p=document.getElementById('adjpop');if(p&&!p.contains(e.target)&&!e.target.classList.contains('adjb'))closeAdj()});
+function setBlock(sc,v){const m=toDur(v);if(m==null){render();return}S[sc].block=m;delete S[sc].ov.block;render()}
+function setAdj(sc,v){const A=parseAdj(v);if(!A.ok){toast('Type +0:20, -0:15 or x1.2');render();return}S[sc].adj=String(v).trim();render()}
+function setOv(sc,k,v){const m=toDur(v);if(m==null){render();return}const e=est(sc);const base=k==='total'?e.sum:e.calc[k];if(Math.round(m)===Math.round(base))delete S[sc].ov[k];else S[sc].ov[k]=m;render()}
+function clrOv(sc,k){delete S[sc].ov[k];render()}
+function setCall(d,v){const m=toClock(v);if(m!=null)DAYS[d].call=m;render()}
+function setHold(d,i,v){const m=toClock(v);if(m!=null)BOARD[d][i].until=m;render()}
+function setBanner(d,i,v){const m=toDur(v);if(m!=null)BOARD[d][i].ovr=m;render()}
+function dstart(ev,d,i,sc){drag={d,i,sc:sc||null};ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text','x');setTimeout(markDays,0)}
+function dend(){document.querySelectorAll('tr.dh th').forEach(e=>e.style.boxShadow='')}
+function take(){if(drag.d)return BOARD[drag.d].splice(drag.i,1)[0];BONE=BONE.filter(x=>x!=drag.sc);return {t:'STRIP',sc:drag.sc}}
+function markDays(){if(!drag||!drag.sc)return;for(const d in BOARD){const B=JSON.parse(JSON.stringify(BOARD));let item=drag.d?B[drag.d].splice(drag.i,1)[0]:{t:'STRIP',sc:drag.sc};
+ B[d].splice(B[d].findIndex(r=>r.t==='WRAP'),0,item);const sv=BONE;BONE=BONE.filter(x=>x!=drag.sc);const E=evaluate(B);BONE=sv;
+ if(E.res.some(r=>r.st==='FAIL'&&r.rule&&r.rule.must&&r.rule.on&&!r.rule.acc)){const tr=document.querySelector(`tr.dh[data-day="${d}"] th`);tr&&(tr.style.boxShadow='inset 0 -4px 0 #ff4d4d')}}}
+function drop(d,i){if(!drag)return;const same=drag.d==d,from=drag.i;const item=take();if(same&&from<i)i--;const rows=BOARD[d];
+ i=Math.max(1,Math.min(i,rows.findIndex(r=>r.t==='END')));if(rows[i-1]&&rows[i-1].t==='WRAP')i--;rows.splice(i,0,item);drag=null;dend();render()}
+function dropBone(){if(!drag||!drag.d||!drag.sc)return;take();BONE.push(drag.sc);drag=null;dend();render()}
+let justDragged=false,dg=null;
+function startDrag(ev,d,i,sc){if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();
+ const row=ev.target.closest('tr');const lab=sc?`Sc ${sc} · ${S[sc].set}`:(BOARD[d][i].t+' · '+(BOARD[d][i].label||''));
+ const g=document.createElement('div');g.textContent=lab;g.style.cssText='position:fixed;z-index:99;pointer-events:none;background:#111;color:#fff;font:700 12px Lato;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';document.body.appendChild(g);
+ row.style.opacity='.35';dg={d,i,sc,g,row,target:null,startY:ev.clientY,moved:false};
+ if(sc)markDays();moveDrag(ev);
+ document.addEventListener('mousemove',moveDrag);document.addEventListener('mouseup',endDrag);}
+function clearInd(){document.querySelectorAll('.dropline').forEach(e=>e.classList.remove('dropline','dropafter'));const b=document.getElementById('bonebox');b&&(b.style.outline='')}
+function moveDrag(ev){if(!dg)return;if(Math.abs(ev.clientY-dg.startY)>4)dg.moved=true;dg.g.style.left=(ev.clientX+14)+'px';dg.g.style.top=(ev.clientY+10)+'px';
+ const m=document.getElementById('main'),r=m.getBoundingClientRect();
+ dg.vy=ev.clientY<r.top+70?-1:ev.clientY>r.bottom-70?1:0;if(dg.vy&&!dg.timer)dg.timer=setInterval(()=>{if(dg&&dg.vy)m.scrollTop+=dg.vy*16},16);if(!dg.vy&&dg.timer){clearInterval(dg.timer);dg.timer=null}
+ clearInd();const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el){dg.target=null;return}
+ if(el.closest('#bonebox')&&dg.sc){document.getElementById('bonebox').style.outline='3px solid #bd5103';dg.target={bone:true};return}
+ const tr=el.closest('tr[data-d]');if(!tr||tr.dataset.d==='0'){dg.target=null;return}
+ const d=+tr.dataset.d,i=+tr.dataset.i,rect=tr.getBoundingClientRect(),after=ev.clientY>rect.top+rect.height/2&&!tr.classList.contains('end');
+ tr.classList.add('dropline');if(after)tr.classList.add('dropafter');dg.target={d,i:after?i+1:i};}
+function endDrag(){document.removeEventListener('mousemove',moveDrag);document.removeEventListener('mouseup',endDrag);if(!dg)return;
+ clearInterval(dg.timer);dg.g.remove();dg.row.style.opacity='';clearInd();dend();const t=dg.target,moved=dg.moved;
+ if(moved&&t){let item;if(dg.d){item=BOARD[dg.d].splice(dg.i,1)[0]}else{BONE=BONE.filter(x=>x!=dg.sc);item={t:'STRIP',sc:dg.sc}}
+  if(t.bone){if(item.t==='STRIP')BONE.push(item.sc)}
+  else{let i=t.i;if(dg.d==t.d&&dg.i<i)i--;const rows=BOARD[t.d];i=Math.max(1,Math.min(i,rows.findIndex(r=>r.t==='END')));if(rows[i-1]&&rows[i-1].t==='WRAP')i--;if(i<2&&rows[1]&&rows[1].t==='PREP')i=2;rows.splice(i,0,item)}
+  selB=null;justDragged=true;setTimeout(()=>justDragged=false,50)}
+ dg=null;render()}
+function moveToBone(sc){const from=dayOf(BOARD,sc);if(!from)return;BOARD[from].splice(BOARD[from].findIndex(r=>r.sc==sc),1);BONE.push(sc);render()}
+function moveTo(sc,d,pos){const from=dayOf(BOARD,sc);let item;if(from){const k=BOARD[from].findIndex(r=>r.sc==sc);item=BOARD[from].splice(k,1)[0]}else{BONE=BONE.filter(x=>x!=sc);item={t:'STRIP',sc}}
+ const rows=BOARD[d];let i=pos==='first'?2:rows.findIndex(r=>r.t==='WRAP');rows.splice(i,0,item);render()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',1800)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selSc&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){selSc=null;render()}});
+
+// ===== productions: saving, opening, Script Desk =====
+const BASEP=JSON.parse(JSON.stringify(P));
+let PROD=null,ACCT=null,lastSaved='',saveT=0,acctT=0;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const snapState=()=>({v:1,P,CAST,DAYS,S,SCRIPTS,BOARD,BONE,RULES,SC,sd:PROD&&PROD.sd||null});
+const SAMPLE=clone(snapState());
+const LSget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('This browser is out of space for saving');return false}};
+const freshDay=()=>[{t:'DAY'},{t:'PREP',label:'Crew call → first shot'},{t:'MEAL',label:'MEAL'},{t:'WRAP',label:'Last shot → wrap'},{t:'END'}];
+function emptyState(){return {v:1,P:clone(BASEP),CAST:{},DAYS:{1:{date:'',call:420,sunset:1020,crew:null}},S:{},SCRIPTS:{},BOARD:{1:freshDay()},BONE:[],RULES:[],SC:clone(SC_DEFAULT),sd:null}}
+function loadState(o){P=Object.assign(clone(BASEP),o.P||{});CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);
+ selSc=null;selDay=null;selB=null;sdSel=null;scSel=[];for(const k in SUGC)delete SUGC[k]}
+const list=()=>LSget('bb.list',[]);
+function touchList(){const L=list().filter(x=>x.id!==PROD.id);L.unshift({id:PROD.id,title:PROD.title,updated:PROD.updated,sd:PROD.sd?PROD.sd.title:''});LSset('bb.list',L)}
+function saveSoon(){if(!PROD)return;clearTimeout(saveT);saveT=setTimeout(saveNow,500)}
+function saveNow(){if(!PROD)return;const st=snapState();const str=JSON.stringify({prod:PROD,st});if(str===lastSaved)return;PROD.updated=Date.now();
+ const full=JSON.stringify({prod:PROD,st});lastSaved=JSON.stringify({prod:PROD,st});if(LSset('bb.p.'+PROD.id,JSON.parse(full))){touchList();setSave('Saved on this device')}
+ if(ACCT){setSave('Saving to your account…');clearTimeout(acctT);acctT=setTimeout(()=>pushAcct(PROD.id,full),1500)}}
+async function pushAcct(id,full){try{const col=CFAccount.collection('board');if(!col)return;const n=Math.ceil(full.length/180000);const ps=[];
+  for(let k=0;k<n;k++)ps.push(col.doc('p_'+id+'_'+k).set({kind:'p',i:k,json:full.slice(k*180000,(k+1)*180000)}));await Promise.all(ps);
+  const o=JSON.parse(full).prod;await col.doc('m_'+id).set({kind:'m',title:o.title,updated:o.updated,n,deleted:false});if(PROD&&PROD.id===id)setSave('Saved to your account')}
+ catch(e){setSave('Saved on this device · account save failed')}}
+async function acctList(){try{const col=CFAccount.collection('board');if(!col)return [];const q=await col.where('kind','==','m').get();return q.docs.map(d=>Object.assign({id:d.id.slice(2)},d.data())).filter(x=>!x.deleted)}catch(e){return []}}
+async function acctGet(id){const col=CFAccount.collection('board');const m=await col.doc('m_'+id).get();if(!m.exists)return null;let j='';for(let k=0;k<(m.data().n||0);k++){const c=await col.doc('p_'+id+'_'+k).get();if(!c.exists)return null;j+=c.data().json}return JSON.parse(j)}
+function setSave(t){const e=document.getElementById('saveSt');if(e)e.textContent=t}
+function openProd(rec){PROD=rec.prod;loadState(rec.st);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
+async function openById(id){let loc=LSget('bb.p.'+id,null);if(ACCT){try{const a=await acctGet(id);if(a&&(!loc||a.prod.updated>loc.prod.updated))loc=a}catch(e){}}
+ if(!loc){toast('That production could not be opened');return}openProd(loc)}
+function newProd(title,st){const prod={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title||'Untitled production',created:Date.now(),updated:Date.now(),sd:null};openProd({prod,st:st||emptyState()});saveNow();return prod}
+function goHome(){if(PROD)saveNow();PROD=null;closeAdj&&closeAdj();document.querySelector('.wrap').hidden=true;home.hidden=false;LSset('bb.last',null);chrome();renderHome()}
+async function renderHome(){const loc=list();let acc=ACCT?await acctList():[];const m=new Map();loc.forEach(x=>m.set(x.id,Object.assign({where:'device'},x)));acc.forEach(x=>{const l=m.get(x.id);m.set(x.id,Object.assign({},l||{},x,{where:l?'both':'account'}))});
+ const rows=[...m.values()].sort((a,b)=>(b.updated||0)-(a.updated||0));
+ home.innerHTML=`<div class="hwrap"><h1>Productions</h1><div class="hsub">${ACCT?'Saved to your Clementine Films account and on this device.':'Saved on this device. Sign in to keep them in your account and open them anywhere.'}</div>
+ <div class="hnew"><input id="npT" placeholder="New production title" onkeydown="if(event.key==='Enter')mkProd()"><button class="btn or" onclick="mkProd()">Create</button><button class="btn" onclick="openSDImport(true)">From a Script Desk script</button><button class="btn" onclick="newProd('Sample · Half Light',clone(SAMPLE))">Open the sample</button></div>
+ <div class="hlist">${rows.map(r=>`<div class="hrow"><button class="hopen" onclick="openById('${r.id}')"><b>${esc(r.title||'Untitled')}</b><span>${r.sd?'Linked to Script Desk · '+esc(r.sd)+' · ':''}${r.updated?new Date(r.updated).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):''}${r.where==='account'?' · in your account':''}</span></button><button class="btn sm" onclick="delProd(this,'${r.id}')">Delete</button></div>`).join('')||'<div class="hempty">No productions yet. Create one, start from a Script Desk script, or open the sample to try things out.</div>'}</div></div>`}
+function mkProd(){const t=(document.getElementById('npT').value||'').trim();if(!t){toast('Type a title first');return}newProd(t)}
+async function delProd(b,id){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Delete';b.classList.remove('danger')}},4000);return}
+ try{localStorage.removeItem('bb.p.'+id)}catch(e){}LSset('bb.list',list().filter(x=>x.id!==id));if(ACCT){try{await CFAccount.collection('board').doc('m_'+id).set({kind:'m',deleted:true,updated:Date.now()},{merge:true})}catch(e){}}toast('Production deleted');renderHome()}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function chrome(){const t=document.getElementById('prodTitle');if(t)t.textContent=PROD?PROD.title:'';const pb=document.getElementById('prodBtn');if(pb)pb.hidden=!PROD;
+ const sb=document.getElementById('sdBtn');if(sb){sb.hidden=!PROD;sb.textContent=PROD&&PROD.sd?'Script Desk · update':'Script Desk'}
+ const ab=document.getElementById('acctBtn');if(ab)ab.textContent=ACCT?(ACCT.displayName||ACCT.email||'Account'):'Sign in'}
+// ---- modal
+function modal(html){closeModal();const m=document.createElement('div');m.id='mdl';m.className='mdl';m.innerHTML=`<div class="mbox">${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m);return m.firstChild}
+function closeModal(){const m=document.getElementById('mdl');if(m)m.remove()}
+// ---- account
+function openAcct(){if(ACCT){modal(`<h2>Your account</h2><p>Signed in as <b>${esc(ACCT.email||'')}</b>. Productions save to your Clementine Films account and on this device.</p><div class="mf"><button class="btn" onclick="closeModal()">Close</button><button class="btn" onclick="CFAccount.signOut();closeModal()">Sign out</button></div>`);return}
+ modal(`<h2>Sign in</h2><p>The same account as Script Desk and Shot Plot.</p><div class="f"><label>Email</label><input id="aE" type="email" autocomplete="email"></div><div class="f"><label>Password</label><input id="aP" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSign()"></div><div class="aerr" id="aErr"></div>
+ <div class="mf"><button class="btn" onclick="CFAccount.google().then(closeModal).catch(e=>aErr.textContent=CFAccount.friendly(e))">Continue with Google</button><button class="btn or" onclick="doSign()">Sign in</button></div>`)}
+async function doSign(){try{await CFAccount.signIn(aE.value,aP.value);closeModal()}catch(e){aErr.textContent=CFAccount.friendly(e)}}
+// ---- Script Desk link
+function openSDImport(fresh){const box=modal(`<h2>${fresh||!PROD?'Start from a Script Desk script':'Update from Script Desk'}</h2>
+ <p>Scenes come in with their heading, pages, cast, synopsis, breakdown and script text. Scenes already here are updated, and anything you've set on the Board (estimates, adjustments, notes, where it's scheduled) is kept. New scenes go to the boneyard.</p>
+ <div id="sdList">${ACCT?'Loading your scripts…':'<b>Sign in</b> to pick a script from your account, or use a file below.'}</div>
+ <div class="f" style="margin-top:14px"><label>Or choose a file from Script Desk's “Send to the Shot Plot”</label><input type="file" accept=".json,application/json" onchange="sdFile(this.files[0],${fresh?1:0})"></div>
+ <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button>${ACCT?'':'<button class="btn or" onclick="openAcct()">Sign in</button>'}</div>`);
+ if(ACCT)sdListAcct(fresh)}
+async function sdListAcct(fresh){const host=document.getElementById('sdList');try{const col=CFAccount.collection('scriptdesk');const [a,b]=await Promise.all([col.where('kind','==','m').get(),col.where('kind','==','lm').get()]);const ls={};b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());
+  const ms=a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).sort((x,y)=>(y.updated||0)-(x.updated||0));if(!document.getElementById('sdList'))return;
+  host.innerHTML=ms.length?`<div class="sdl">${ms.map(m=>{const l=ls[m.id];return `<button class="sdrow" ${l?`onclick="sdPick('${m.id}',${fresh?1:0},this)"`:'disabled'}><b>${esc(m.title||'Untitled')}</b><span>${l?l.scenes+' scenes':'Open it once in Script Desk to make it available here'}</span></button>`}).join('')}</div>`:'No scripts in your Script Desk account yet.'}
+ catch(e){host.textContent='Couldn’t load your scripts. Check your connection.'}}
+async function sdPick(id,fresh,b){b.querySelector('span').textContent='Loading…';try{const col=CFAccount.collection('scriptdesk');const lm=await col.doc('l_'+id).get();let j='';for(let k=0;k<(lm.data().n||0);k++){const c=await col.doc('l_'+id+'_'+k).get();j+=c.data().json}const o=JSON.parse(j);o.id=id;sdApply(o,fresh)}catch(e){toast('That script couldn’t be loaded. Open it in Script Desk, then try again.')}}
+function sdFile(f,fresh){if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t)}catch(e){toast('That file isn’t a Script Desk file');return}if(o.kind!=='scriptdesk-link'||!Array.isArray(o.scenes)){toast('That file isn’t a Script Desk file');return}sdApply(o,fresh)})}
+function sdApply(o,fresh){if(fresh||!PROD)newProd(o.title||'Untitled');const added=[],upd=[],names={};for(const k in CAST)names[CAST[k].ch.toUpperCase()]=+k;
+ const nextId=()=>Object.keys(CAST).length?Math.max(...Object.keys(CAST).map(Number))+1:1;const seen=new Set();
+ for(const x of o.scenes){const n=String(x.num||'').trim().toUpperCase();if(!n)continue;seen.add(n);
+  const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
+  const cast=[...new Set((x.cast||[]).map(nm=>{const k=String(nm).toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();if(!k)return null;if(!names[k]){const id=nextId();CAST[id]={ch:k,actor:''};names[k]=id}return names[k]}).filter(Boolean))].sort((a,b)=>a-b);
+  const d={};for(const [cat,items] of (x.bd||[])){if(!items||!items.length)continue;const c=DEPTS.includes(cat)?cat:'Production notes';d[c]=(d[c]?d[c]+'; ':'')+(c===cat?'':cat+': ')+items.join(', ')}
+  const base={src:'sd',ie,dn:String(x.tod||'DAY').toUpperCase(),set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:parsePages(String(x.pages||''))||1,cast};
+  if(S[n]){const s=S[n];Object.assign(s,base);Object.assign(s.d,d);upd.push(n)}else{S[n]=mk(Object.assign(base,{loc:'',d}));BONE.push(n);added.push(n)}
+  SCRIPTS[n]={text:x.text||'',tags:(x.bd||[]).flatMap(([cat,items])=>(items||[]).map(it=>[it,DEPTS.includes(cat)?cat:'Production notes']))}}
+ for(const k in SUGC)delete SUGC[k];
+ const gone=Object.keys(S).filter(k=>S[k].src==='sd'&&!seen.has(k));PROD.sd={id:o.id||'',title:o.title||'',draft:o.draft||'',at:Date.now()};
+ if(!Object.keys(S).length)page='Scene Data';render();saveNow();
+ modal(`<h2>Script Desk · ${esc(o.title||'')}${o.draft?' · '+esc(o.draft):''}</h2><p><b>${added.length}</b> new scene${added.length===1?'':'s'} in the boneyard${added.length?': '+added.join(', '):''}.<br><b>${upd.length}</b> scene${upd.length===1?'':'s'} updated.</p>${gone.length?`<p>Not in Script Desk any more: <b>${gone.join(', ')}</b>. They're kept here; delete them yourself if they were cut.</p>`:''}<div class="mf"><button class="btn or" onclick="closeModal()">Done</button></div>`)}
+// ---- days
+function addDay(){const ks=Object.keys(DAYS).map(Number);const n=(ks.length?Math.max(...ks):0)+1;const pr=DAYS[n-1];DAYS[n]={date:'',call:pr?pr.call:420,sunset:pr?pr.sunset:1020,crew:null};BOARD[n]=freshDay();render();toast('Day '+n+' added')}
+function delDay(d){d=+d;for(const r of BOARD[d]||[])if(r.t==='STRIP')BONE.push(r.sc);const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b).filter(k=>k!==d);const nb={},nd={},map={};
+ ks.forEach((k,i)=>{map[k]=i+1;nb[i+1]=BOARD[k];nd[i+1]=DAYS[k]});map[d]=null;
+ for(const r of RULES){if(r.type==='Cast released by'){if(map[r.day]===null)r.on=false;else if(map[r.day])r.day=map[r.day]}
+  if(r.type==='Day wraps by'){if(map[r.subj]===null)r.on=false;else if(map[r.subj])r.subj=String(map[r.subj])}
+  if((r.type==='Location on day'||r.type==='Scene on day')&&typeof r.val==='number'){if(map[r.val]===null)r.on=false;else if(map[r.val])r.val=map[r.val]}}
+ BOARD=nb;DAYS=nd;if(!Object.keys(DAYS).length){DAYS={1:{date:'',call:420,sunset:1020,crew:null}};BOARD={1:freshDay()}}selDay=null;render();toast('Day deleted. Its scenes are in the boneyard.')}
+{const _sh=schedHTML;schedHTML=function(E){return _sh(E)+`<div class="adddayrow"><button class="btn" onclick="addDay()">+ Add day</button></div>`}}
+{const _dp=dayPanel;dayPanel=function(E,d){return _dp(E,d)+`<div class="sec"><button class="btn danger" onclick="if(this.dataset.ok){delDay(${d})}else{this.dataset.ok=1;this.textContent='Confirm: delete Day ${d}'}">Delete this day</button><div class="why" style="margin-top:6px">Its scenes go to the boneyard; later days move up.</div></div>`}}
+{const _ss=sdSheet;sdSheet=function(ids){if(!ids.length)return `<div class="hempty">No scenes yet. Add them in the Table view, or bring them in from Script Desk.</div>`;return _ss(ids)}}
+// ---- start
+async function boot(){chrome();document.querySelector('.wrap').hidden=true;
+ const last=LSget('bb.last',null);if(last&&LSget('bb.p.'+last,null))openProd(LSget('bb.p.'+last));else{home.hidden=false;renderHome()}
+ try{await CFAccount.onChange(u=>{ACCT=u||null;chrome();if(!PROD)renderHome();else saveSoon()})}catch(e){}
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+boot();
+</script></body></html>
