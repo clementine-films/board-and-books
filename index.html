@@ -328,10 +328,24 @@ input,select,textarea{color:#111!important}
 .bonebox,.dayblock{min-width:1352px}.bonebox table.bd,.dayblock table.bd{width:100%}
 .bonehd{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}.bonehd .tw{font-size:12px;width:12px}.bcount{margin-left:12px;text-transform:none;letter-spacing:0;font-weight:600}
 .bonebox.shut .bonehd{border-bottom:0}
+
+.tb.ur{font-size:15px;padding:3px 9px;margin-right:2px}.tb.ur:disabled{opacity:.35;cursor:default}
+.vlist{background:#fff;border:1px solid #d9d2c4}.vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #eee7da}.vsub{font-size:12px;margin-top:2px}.vauto{font-size:11px;border:1px solid #bdb5a6;padding:0 6px;margin-left:6px}
+.cmph{font-family:"EB Garamond",serif;font-size:26px;margin:10px 0 10px}.cmps{font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:22px 0 8px}
+.cmpt td b.up{color:#b00012}.cmpt td b.dn{color:#1f6b2a}.dz{font-size:12px}
+.mvlist{display:flex;flex-wrap:wrap;gap:8px}.mvlist span{background:#fff;border:1px solid #d9d2c4;padding:5px 9px;font-size:12.5px}
+.sbs{display:flex;flex-direction:column;gap:12px}.sbd{background:#fff;border:1px solid #d9d2c4}.sbt{background:#1a1a1a;color:#fff;font-weight:700;padding:6px 12px}.sbp{display:grid;grid-template-columns:1fr 1fr}.sbc{padding:8px 12px}.sbc+.sbc{border-left:1px solid #e4ddd0}
+.sbh{font-size:12px;font-weight:700;margin-bottom:6px}.sbr{font-size:12.5px;padding:3px 6px;margin-bottom:2px}.sbr.chg{background:#fdf0e3;border-left:3px solid #bd5103}
+.bd td.hd{position:relative}.errbar{position:absolute;left:0;top:0;bottom:0;width:9px;background:#b00012;cursor:pointer}.errbar:hover{width:12px}
+.rowbad td:first-child{box-shadow:none!important}.flag2{cursor:pointer}
+.errpop{position:fixed;z-index:300;width:360px;background:#fff;border:1.5px solid #111;box-shadow:0 10px 28px rgba(0,0,0,.18);font-size:13px;color:#111}
+.eph{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-bottom:1px solid #e4ddd0;border-top:5px solid #b00012}.eph span{font-size:12px;flex:1}.eph button{border:0;background:none;cursor:pointer;font-size:13px;color:#111}
+.epi{padding:10px 12px;border-bottom:1px solid #eee7da}.eps{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;font-weight:700;color:#b00012;margin-bottom:3px}.ept{font-weight:700;line-height:1.35}.epr{margin-top:3px;line-height:1.4}
+.epf{display:flex;gap:6px;padding:10px 12px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
-<div class="r"><span class="savest" id="saveSt"></span><button class="tb" id="sdBtn" onclick="openSDImport()">Script Desk</button><button class="tb" id="acctBtn" onclick="openAcct()">Sign in</button></div></div>
+<div class="r"><button class="tb ur" id="undoB" title="Undo (⌘Z)" onclick="undo()">↶</button><button class="tb ur" id="redoB" title="Redo (⇧⌘Z)" onclick="redo()">↷</button><span class="savest" id="saveSt"></span><button class="tb" id="sdBtn" onclick="openSDImport()">Script Desk</button><button class="tb" id="acctBtn" onclick="openAcct()">Sign in</button></div></div>
 <div id="home" class="home" hidden></div>
 <div class="wrap"><nav class="side" id="side"></nav><main class="main" id="main"></main><aside class="panel" id="panel"><div class="pp" id="pp"></div></aside></div>
 <div class="toast" id="toast"></div>
@@ -558,7 +572,7 @@ function ruleText(r){const subj=r.type.startsWith('Cast')?`${r.subj} · ${CAST[r
  return `${r.type} · ${subj} · ${val}${r.type==='Cast released by'?' · only Day '+r.day:''}`}
 
 // ===== render =====
-const NAV=[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule']],['Check',['Rules & Validation']],['Design',['Strip Colors']]];
+const NAV=[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Design',['Strip Colors']]];
 // ===== strip colors (Design) =====
 const T={'INT':{DAY:'#fff8e7',NIGHT:'#ffe599',MORNING:'#fff4d6',AFTERNOON:'#faebcb','LATE AFTERNOON':'#e3b778',SUNRISE:'#f7dcd0',DAWN:'#f7dcd0',SUNSET:'#f2c4a2',DUSK:'#f2c4a2','MAGIC HOUR':'#f2c4a2'},
  'EXT':{DAY:'#c7ddee',NIGHT:'#b6d7a8',MORNING:'#ddebf7',AFTERNOON:'#9dc3ea','LATE AFTERNOON':'#6a9bd1',SUNRISE:'#d9d2e9',DAWN:'#d9d2e9',SUNSET:'#b4a7d6',DUSK:'#b4a7d6','MAGIC HOUR':'#b4a7d6'}};
@@ -576,9 +590,9 @@ function stripColor(s){return scCell(s).bg}
 function stripFg(s){return scCell(s).fg}
 function applyBanVars(){const r=document.documentElement.style;for(const [k,v] of Object.entries(SC.ban)){const id=k.replace(/\s/g,'');r.setProperty('--b-'+id,v.bg);r.setProperty('--f-'+id,v.fg)}}
 const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'AVOID',OFF:'OFF',ACC:'ACCEPTED',NS:'—'}[s]);
-function render(){if(!PROD)return;applyBanVars();const E=evaluate(BOARD),fails=E.res.filter(r=>r.st==='FAIL').length;
+function render(){if(!PROD)return;recordUndo();applyBanVars();closeErr();const E=window._E=evaluate(BOARD),fails=E.res.filter(r=>r.st==='FAIL').length;
  side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" onclick="go('${i}')">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
- main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E)+valHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Elements'?elHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
+ main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E)+valHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
  renderPanel(E);if(page==='Rules & Validation')render2();chrome();saveSoon();}
 const film=()=>P.format==='Film';
 const COLS=[['hd',28,''],['sc',52,'Scene'],['ie',46,'I/E'],['dn',92,'D/N'],['syn',0,'Set & synopsis'],['loc',130,'Shooting location'],['pg',56,'Pages','r'],['cast',58,'Cast'],['bg',40,'BG','r'],['es',62,'Setups','r ga'],['esh',52,'Shots','r'],['blk',122,'Block & Rehearse','r gb'],['adj',68,'Adjust','r'],['dur',78,'Duration','r'],['st',80,'Start','r'],['en',80,'End','r']];
@@ -603,8 +617,8 @@ function schedHTML(E){const L=E.L,fails={},rowFail={};window._why={};for(const r
  return h}
 function stripRow(r,d,fails,i){const why=(window._why||{})[r.sc];const sc=r.sc,s=S[sc],e=est(sc),bg=stripColor(s),st=`style="background:${bg};color:${stripFg(s)}"`;
  const cin=(fn,val,cls,bold,mk)=>`<td class="r ${cls||''}" ${st}><span class="cbw">${mk||''}<input class="cb" style="width:${String(val).length+1.6}ch;${bold?'font-weight:900':''}" value="${val}" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" onchange="${fn}"></span></td>`;
- return `<tr class="strip ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" title="${why?why.join(' · ').replace(/"/g,'&quot;'):''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
- <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${sc}${fails[sc]?'<span class="flag2" title="Breaks a rule or limit"></span>':''}</td><td ${st}>${s.ie}</td><td ${st}>${s.dn}</td>
+ return `<tr class="strip ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
+ <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">${fails[sc]?`<span class="errbar" title="Show the problem" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${sc}${fails[sc]?`<span class="flag2" title="Show the problem" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}</td><td ${st}>${s.ie}</td><td ${st}>${s.dn}</td>
  <td ${st}><div class="set">${s.set}</div><div class="syn2">${s.syn}</div></td><td ${st}>${s.loc}</td><td class="r" ${st}>${pages(s.e8)}</td><td ${st}>${s.cast.join(', ')}</td><td class="r" ${st}>${s.bg||'—'}</td>
  ${cin(`setS('${sc}','setups',this.value===''?null:+this.value)`,V(sc,'setups'),'ga',0,SG(sc,'setups'))}${cin(`setS('${sc}','shots',this.value===''?null:+this.value)`,V(sc,'shots'),'',0,SG(sc,'shots'))}${cin(`setBlock('${sc}',this.value)`,hm(e.used.block),'gb',0,SG(sc,'block'))}<td class="r adjc" ${st}><button class="adjb" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button></td><td class="r dur" ${st}><b>${hm(e.total)}</b></td>
  <td class="r" ${st}>${d?clock(r.start):''}</td><td class="r" ${st}>${d?clock(r.end):''}</td></tr>`}
@@ -1040,6 +1054,68 @@ function rmEl(sc,id){S[sc].els=S[sc].els.filter(x=>x!==id);syncD(sc);render()}
 function qAdd(sc){const nm=qa.value.trim();if(!nm)return;const ex=Object.values(EL).find(x=>x.name.toLowerCase()===nm.toLowerCase());const e=ex||elFind(qac.value,nm,true);const made=!ex;
  elAttach(sc,e);syncD(sc);elMerges=null;render();toast((made?'Created and added ':'Added ')+e.name+((e.links||[]).length?' · linked: '+e.links.map(l=>l.name).join(', '):''));setTimeout(()=>{const q=document.getElementById('qa');q&&q.focus()},0)}
 
+
+// ===== UNDO / REDO =====
+const DATAKEYS=['P','CAST','DAYS','S','SCRIPTS','BOARD','BONE','RULES','SC','ECATS','EL','LOCS'];
+let UNDO=[],REDO=[],curSnap=null,undoBusy=false;
+const dataSnap=()=>JSON.stringify({P,CAST,DAYS,S,SCRIPTS,BOARD,BONE,RULES,SC,ECATS,EL,LOCS});
+function resetUndo(){UNDO=[];REDO=[];curSnap=dataSnap();urBtns()}
+function recordUndo(){if(undoBusy)return;const now=dataSnap();if(curSnap&&now!==curSnap){UNDO.push(curSnap);if(UNDO.length>150)UNDO.shift();REDO=[]}curSnap=now;urBtns()}
+function setData(o){P=Object.assign(clone(BASEP),o.P);CAST=o.CAST;DAYS=o.DAYS;S={};for(const k in o.S)S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS;BOARD=o.BOARD;BONE=o.BONE;RULES=o.RULES;SC=o.SC;ECATS=o.ECATS;EL=o.EL;LOCS=o.LOCS;applyCats();for(const k in SUGC)delete SUGC[k];elMerges=null;
+ if(selSc&&!S[selSc])selSc=null;if(elSel&&!EL[elSel])elSel=null;if(selDay&&!DAYS[selDay])selDay=null;selB=null}
+function undo(){if(!UNDO.length){toast('Nothing to undo');return}const prev=UNDO.pop();REDO.push(dataSnap());undoBusy=true;setData(JSON.parse(prev));curSnap=prev;render();undoBusy=false;urBtns();toast('Undone')}
+function redo(){if(!REDO.length){toast('Nothing to redo');return}const nx=REDO.pop();UNDO.push(dataSnap());undoBusy=true;setData(JSON.parse(nx));curSnap=nx;render();undoBusy=false;urBtns();toast('Redone')}
+function urBtns(){const u=document.getElementById('undoB'),r=document.getElementById('redoB');if(u){u.hidden=!PROD;u.disabled=!UNDO.length}if(r){r.hidden=!PROD;r.disabled=!REDO.length}}
+document.addEventListener('keydown',e=>{if(!PROD||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z')return;const a=document.activeElement;if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)||a&&a.isContentEditable)return;e.preventDefault();e.shiftKey?redo():undo()});
+// ===== VERSIONS & HISTORY =====
+let cmpA='current',cmpB=null;
+function versions(){return PROD.versions=PROD.versions||[]}
+function saveVersion(name,auto){const v={id:'v'+Date.now().toString(36),name:name||('Version '+(versions().filter(x=>!x.auto).length+1)),at:Date.now(),auto:!!auto,st:JSON.parse(dataSnap())};versions().unshift(v);if(!auto){toast('Saved as “'+v.name+'”');cmpA=v.id;cmpB='current'}saveNow();return v}
+function metrics(st){const keep=dataSnap();undoBusy=true;setData(clone(st));let m;try{const L=layout(BOARD),ct=castTimes(L),E=evaluate(BOARD);
+  const days={};for(const d in L){const l=L[d];days[d]={call:l.call,wrap:l.wrap,len:l.wrap-l.call,scenes:l.rows.filter(r=>r.t==='STRIP').map(r=>String(r.sc)),moves:l.rows.filter(r=>r.t==='MOVE').length,cast:ct[d]||{}}}
+  const castDays={};for(const d in ct)for(const c in ct[d])castDays[c]=(castDays[c]||0)+1;
+  m={days,ndays:Object.keys(days).length,total:Object.values(days).reduce((a,x)=>a+x.len,0),moves:Object.values(days).reduce((a,x)=>a+x.moves,0),bone:BONE.length,fails:E.res.filter(r=>r.st==='FAIL').length,castDays,cast:clone(CAST),set:Object.fromEntries(Object.keys(S).map(k=>[k,S[k].set]))}}
+ finally{setData(JSON.parse(keep));undoBusy=false}return m}
+function stOf(id){if(id==='current')return JSON.parse(dataSnap());const v=versions().find(x=>x.id===id);return v?v.st:null}
+const vName=id=>id==='current'?'Current board':(versions().find(x=>x.id===id)||{}).name||'';
+function verHTML(){const V=versions();const ok=id=>id==='current'||V.some(v=>v.id===id);if(!ok(cmpA))cmpA='current';if(!cmpB||!ok(cmpB))cmpB='current';if(V.length&&cmpA===cmpB){cmpA=V[0].id;cmpB='current'}
+ let h=`<div class="ph1"><h1>Versions &amp; History</h1></div><div class="hnew"><input id="vN" placeholder="Name this version, e.g. Locations locked" onkeydown="if(event.key==='Enter'){saveVersion(this.value.trim());render()}"><button class="btn or" onclick="saveVersion(vN.value.trim());render()">Save current board as a version</button></div>
+ <div class="vlist">${V.map(v=>`<div class="vrow"><div><b>${esc(v.name)}</b>${v.auto?' <span class="vauto">automatic</span>':''}<div class="vsub">${new Date(v.at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})} · ${Object.keys(v.st.DAYS).length} days · ${Object.keys(v.st.S).length} scenes</div></div>
+  <span><button class="btn sm" onclick="cmpA='${v.id}';cmpB='current';render()">Compare with current</button> <button class="btn sm" onclick="restoreVer('${v.id}',this)">Restore</button> <button class="btn sm" onclick="renVer('${v.id}')">Rename</button> <button class="btn sm danger" onclick="delVer('${v.id}',this)">Delete</button></span></div>`).join('')||'<div class="hempty">No versions yet. Save one before a big change, like locking locations or a cast change, so you can compare and go back.</div>'}</div>
+ <div class="hint" style="margin:6px 0 22px">Restoring keeps a copy of the board you're replacing, and every Script Desk update saves one automatically, so nothing is lost.</div>`;
+ if(V.length){const opts=sel=>['current'].concat(V.map(v=>v.id)).map(id=>`<option value="${id}" ${id===sel?'selected':''}>${esc(vName(id))}</option>`).join('');
+  h+=`<h2 class="cmph">Compare</h2><div class="hnew"><select onchange="cmpA=this.value;render()">${opts(cmpA)}</select><span style="align-self:center">with</span><select onchange="cmpB=this.value;render()">${opts(cmpB)}</select></div>`;
+  const a=stOf(cmpA),b=stOf(cmpB);if(a&&b&&cmpA!==cmpB)h+=cmpHTML(metrics(a),metrics(b))}
+ return h}
+function cmpHTML(A,B){const d=(x,y,f)=>{const v=y-x;return v===0?'<span class="dz">no change</span>':`<b class="${v>0?'up':'dn'}">${v>0?'+':'−'}${f?f(Math.abs(v)):Math.abs(v)}</b>`};
+ const dayOfIn=(M,sc)=>{for(const k in M.days)if(M.days[k].scenes.includes(sc))return +k;return null};const all=[...new Set(Object.keys(A.set).concat(Object.keys(B.set)))].sort((x,y)=>parseFloat(x)-parseFloat(y));
+ const moved=all.filter(sc=>dayOfIn(A,sc)!==dayOfIn(B,sc));const cks=[...new Set(Object.keys(A.cast).concat(Object.keys(B.cast)))].sort((x,y)=>x-y);
+ const t=[['Shoot days',A.ndays,B.ndays],['Total day length',A.total,B.total,hm],['Company moves',A.moves,B.moves],['Unscheduled scenes',A.bone,B.bone],['Rule problems',A.fails,B.fails]];
+ let h=`<table class="sdt cmpt"><colgroup><col style="width:220px"><col style="width:180px"><col style="width:180px"><col style="width:140px"></colgroup><thead><tr><th></th><th>${esc(vName(cmpA))}</th><th>${esc(vName(cmpB))}</th><th>Change</th></tr></thead><tbody>${t.map(([l,x,y,f])=>`<tr><td><b>${l}</b></td><td>${f?f(x):x}</td><td>${f?f(y):y}</td><td>${d(x,y,f)}</td></tr>`).join('')}</tbody></table>`;
+ h+=`<h3 class="cmps">Scenes that moved · ${moved.length}</h3>${moved.length?`<div class="mvlist">${moved.map(sc=>{const x=dayOfIn(A,sc),y=dayOfIn(B,sc);return `<span><b>Sc ${sc}</b> ${x?'Day '+x:'Boneyard'} → ${y?'Day '+y:'Boneyard'}</span>`}).join('')}</div>`:'<div class="why">None.</div>'}`;
+ h+=`<h3 class="cmps">Cast days</h3><table class="sdt cmpt"><colgroup><col style="width:220px"><col style="width:180px"><col style="width:180px"><col style="width:140px"><col style="width:420px"></colgroup><thead><tr><th>Cast</th><th>${esc(vName(cmpA))}</th><th>${esc(vName(cmpB))}</th><th>Change</th><th>Call and release times that moved</th></tr></thead><tbody>${cks.map(c=>{const nm=(B.cast[c]||A.cast[c]).ch,x=A.castDays[c]||0,y=B.castDays[c]||0;
+   const tm=[];for(const k of new Set(Object.keys(A.days).concat(Object.keys(B.days)))){const p=(A.days[k]||{cast:{}}).cast[c],q=(B.days[k]||{cast:{}}).cast[c];if(p&&q&&(p.call!==q.call||p.out!==q.out))tm.push(`Day ${k}: ${clock(p.call)}–${clock(p.out)} → ${clock(q.call)}–${clock(q.out)}`);else if(p&&!q)tm.push(`Day ${k}: no longer working`);else if(!p&&q)tm.push(`Day ${k}: now working ${clock(q.call)}–${clock(q.out)}`)}
+   return `<tr><td><b>${c} · ${esc(nm)}</b></td><td>${x}</td><td>${y}</td><td>${d(x,y)}</td><td>${tm.join('<br>')||'—'}</td></tr>`}).join('')}</tbody></table>`;
+ const ks=[...new Set(Object.keys(A.days).concat(Object.keys(B.days)))].sort((x,y)=>x-y);
+ h+=`<h3 class="cmps">Side by side</h3><div class="sbs">${ks.map(k=>{const p=A.days[k],q=B.days[k];const col=(M,o,other)=>M?`<div class="sbc"><div class="sbh">${M===A?esc(vName(cmpA)):esc(vName(cmpB))} · ${clock(M.call)}–${clock(M.wrap)} · ${hm(M.len)}</div>${M.scenes.map(sc=>`<div class="sbr ${other&&!other.scenes.includes(sc)?'chg':''}">Sc ${sc} · ${esc((M===A?A:B).set[sc]||'')}</div>`).join('')||'<div class="sbr">No scenes</div>'}</div>`:'<div class="sbc"><div class="sbh">No Day '+k+'</div></div>';
+   return `<div class="sbd"><div class="sbt">Day ${k}</div><div class="sbp">${col(p,0,q)}${col(q,1,p)}</div></div>`}).join('')}</div><div class="hint">Highlighted scenes aren't on that day in the other board.</div>`;
+ return h}
+function restoreVer(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm restore';return}const v=versions().find(x=>x.id===id);saveVersion('Before restoring “'+v.name+'”',true);setData(clone(v.st));render();toast('Restored “'+v.name+'”. The board it replaced is saved as a version.')}
+function renVer(id){const v=versions().find(x=>x.id===id);modal(`<h2>Rename version</h2><div class="f"><input id="rvN" value="${esc(v.name)}"></div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="versions().find(x=>x.id==='${id}').name=rvN.value.trim()||'Untitled';closeModal();saveNow();render()">Save</button></div>`)}
+function delVer(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm delete';return}PROD.versions=versions().filter(x=>x.id!==id);if(cmpA===id)cmpA='current';if(cmpB===id)cmpB=null;saveNow();render()}
+
+
+// ===== problem pop-up on a strip
+function closeErr(){const p=document.getElementById('errpop');if(p)p.remove()}
+function errPop(ev,sc){closeErr();const E=window._E;if(!E)return;const rs=E.res.filter(r=>r.st==='FAIL'&&r.sc==sc);const s=S[sc];
+ const p=document.createElement('div');p.id='errpop';p.className='errpop';
+ p.innerHTML=`<div class="eph"><b>Scene ${sc}</b><span>${esc(s.set)}</span><button onclick="closeErr()" aria-label="Close">✕</button></div>${rs.map(r=>`<div class="epi"><div class="eps">${esc(r.src||'Check')}</div><div class="ept">${esc(r.text)}</div>${r.reason?`<div class="epr">${esc(r.reason)}</div>`:''}</div>`).join('')||'<div class="epi">No problems now.</div>'}
+ <div class="epf"><button class="btn sm" onclick="closeErr();pick('${sc}')">Open the scene</button><button class="btn sm" onclick="closeErr();go('Rules & Validation')">See all checks</button></div>`;
+ document.body.appendChild(p);const r=ev.target.getBoundingClientRect();const w=360;let x=r.right+10,y=r.top-8;if(x+w>innerWidth-10)x=Math.max(10,r.left-w-10);p.style.left=x+'px';p.style.top=Math.min(y,innerHeight-p.offsetHeight-10)+'px';
+ setTimeout(()=>document.addEventListener('mousedown',function f(e){if(!p.contains(e.target)){closeErr();document.removeEventListener('mousedown',f)}}),0)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeErr()});
+document.addEventListener('scroll',closeErr,true);
+
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
 let PROD=null,ACCT=null,lastSaved='',saveT=0,acctT=0;
@@ -1065,7 +1141,7 @@ async function pushAcct(id,full){try{const col=CFAccount.collection('board');if(
 async function acctList(){try{const col=CFAccount.collection('board');if(!col)return [];const q=await col.where('kind','==','m').get();return q.docs.map(d=>Object.assign({id:d.id.slice(2)},d.data())).filter(x=>!x.deleted)}catch(e){return []}}
 async function acctGet(id){const col=CFAccount.collection('board');const m=await col.doc('m_'+id).get();if(!m.exists)return null;let j='';for(let k=0;k<(m.data().n||0);k++){const c=await col.doc('p_'+id+'_'+k).get();if(!c.exists)return null;j+=c.data().json}return JSON.parse(j)}
 function setSave(t){const e=document.getElementById('saveSt');if(e)e.textContent=t}
-function openProd(rec){PROD=rec.prod;loadState(rec.st);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
+function openProd(rec){PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
 async function openById(id){let loc=LSget('bb.p.'+id,null);if(ACCT){try{const a=await acctGet(id);if(a&&(!loc||a.prod.updated>loc.prod.updated))loc=a}catch(e){}}
  if(!loc){toast('That production could not be opened');return}openProd(loc)}
 function newProd(title,st){const prod={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title||'Untitled production',created:Date.now(),updated:Date.now(),sd:null};openProd({prod,st:st||emptyState()});saveNow();return prod}
@@ -1081,7 +1157,7 @@ async function delProd(b,id){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Con
 function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function chrome(){const t=document.getElementById('prodTitle');if(t)t.textContent=PROD?PROD.title:'';const pb=document.getElementById('prodBtn');if(pb)pb.hidden=!PROD;
  const sb=document.getElementById('sdBtn');if(sb){sb.hidden=!PROD;sb.textContent=PROD&&PROD.sd?'Script Desk · update':'Script Desk'}
- const ab=document.getElementById('acctBtn');if(ab)ab.textContent=ACCT?(ACCT.displayName||ACCT.email||'Account'):'Sign in'}
+ urBtns();const ab=document.getElementById('acctBtn');if(ab)ab.textContent=ACCT?(ACCT.displayName||ACCT.email||'Account'):'Sign in'}
 // ---- modal
 function modal(html){closeModal();const m=document.createElement('div');m.id='mdl';m.className='mdl';m.innerHTML=`<div class="mbox">${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m);return m.firstChild}
 function closeModal(){const m=document.getElementById('mdl');if(m)m.remove()}
@@ -1103,7 +1179,7 @@ async function sdListAcct(fresh){const host=document.getElementById('sdList');tr
  catch(e){host.textContent='Couldn’t load your scripts. Check your connection.'}}
 async function sdPick(id,fresh,b){b.querySelector('span').textContent='Loading…';try{const col=CFAccount.collection('scriptdesk');const lm=await col.doc('l_'+id).get();let j='';for(let k=0;k<(lm.data().n||0);k++){const c=await col.doc('l_'+id+'_'+k).get();j+=c.data().json}const o=JSON.parse(j);o.id=id;sdApply(o,fresh)}catch(e){toast('That script couldn’t be loaded. Open it in Script Desk, then try again.')}}
 function sdFile(f,fresh){if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t)}catch(e){toast('That file isn’t a Script Desk file');return}if(o.kind!=='scriptdesk-link'||!Array.isArray(o.scenes)){toast('That file isn’t a Script Desk file');return}sdApply(o,fresh)})}
-function sdApply(o,fresh){if(fresh||!PROD)newProd(o.title||'Untitled');const added=[],upd=[],names={};for(const k in CAST)names[CAST[k].ch.toUpperCase()]=+k;
+function sdApply(o,fresh){if(fresh||!PROD)newProd(o.title||'Untitled');else if(Object.keys(S).length)saveVersion('Before Script Desk update',true);const added=[],upd=[],names={};for(const k in CAST)names[CAST[k].ch.toUpperCase()]=+k;
  const nextId=()=>Object.keys(CAST).length?Math.max(...Object.keys(CAST).map(Number))+1:1;const seen=new Set();
  for(const x of o.scenes){const n=String(x.num||'').trim().toUpperCase();if(!n)continue;seen.add(n);
   const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
