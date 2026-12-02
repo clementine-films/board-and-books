@@ -149,7 +149,7 @@ body{background:#f4f1ea}
 .ph1 h1{font-size:30px}
 .boardbar{margin:2px 0 18px;color:#111}
 .dayblock{background:#fff;border:1px solid #d9d2c4;margin:0 0 40px;box-shadow:0 1px 0 #e6e0d4}
-table.bd{width:100%;min-width:1270px}
+table.bd{width:max(100%,1350px);min-width:0}
 .bd thead tr.dh th{top:-18px;height:52px;background:#141414;padding:0 18px}
 .dhin{gap:0}
 .dhin .t{font-size:22px;margin-right:16px}.dhin .t small{font-size:14px;font-weight:600;opacity:.75;margin-left:2px}
@@ -222,7 +222,7 @@ table.bd{width:100%;min-width:1270px}
 .seg{display:inline-flex;border:1.5px solid #111}.seg button{border:0;background:#fff;padding:5px 12px;font-weight:700;font-size:12px}.seg button.on{background:#111;color:#fff}
 .seg button+button{border-left:1.5px solid #111}
 .sdsearch{border:1px solid #bdb5a6;padding:5px 9px;font:inherit;width:220px;background:#fff}
-table.sdt{border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #d9d2c4;width:100%;table-layout:fixed}
+table.sdt{border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #d9d2c4;width:max-content;min-width:100%;table-layout:fixed}
 .sdt th{position:sticky;top:-18px;z-index:4;background:#3c4650;color:#fff;font-size:11.5px;font-weight:700;padding:9px 10px;text-align:left;white-space:nowrap}
 .sdt th.r,.sdt td.r{text-align:right}
 .sdt td{padding:9px 10px;border-bottom:1px solid rgba(0,0,0,.09);vertical-align:top;font-size:12.5px;white-space:normal;line-height:1.4}
@@ -307,6 +307,7 @@ input,select,textarea{color:#111!important}
 .mbox .f input{width:100%}.sdl{border:1px solid #d9d2c4;max-height:300px;overflow:auto}.sdrow{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #eee7da;background:#fff;padding:10px 12px;cursor:pointer;font:inherit;color:#111;text-align:left}.sdrow:hover{background:#faf6ef}.sdrow:disabled{cursor:default}
 .adddayrow{margin:10px 0 40px}
 [hidden]{display:none!important}
+.sdscroll{overflow-x:auto;max-width:100%}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -642,19 +643,19 @@ function sdTable(ids){const cs=sdSet;let cols,cell;
  const tin=(sc,k,w)=>`<input class="ci" value="${String(S[sc][k]??'').replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)">`;
  const sel=(sc,k,o)=>`<select class="ci" onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===V(sc,k)?'selected':''}>${x}</option>`).join('')}</select>`;
  const nin=(sc,k)=>`<span style="display:flex;align-items:center;justify-content:flex-end">${SG(sc,k)}<input class="ci" style="width:56px;text-align:right" value="${V(sc,k)}" onchange="setS('${sc}','${k}',this.value===''?null:+this.value)"></span>`;
- if(cs==='Scene'){cols=[['Scene',64],['I/E',86],['D/N',130],['Set & synopsis',0],['Shooting location',170],['Pages',74,'r'],['Cast',190],['BG',56,'r'],['Script pg',80,'r'],['Story day',96],['Scheduled',96]];
+ if(cs==='Scene'){cols=[['Scene',64],['I/E',86],['D/N',130],['Set & synopsis',340],['Shooting location',170],['Pages',74,'r'],['Cast',190],['BG',56,'r'],['Script pg',80,'r'],['Story day',96],['Scheduled',96]];
   cell=sc=>{const s=S[sc],d=dayOf(BOARD,sc);return [`${sc}`,sel(sc,'ie',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM']),sel(sc,'dn',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS']),`<input class="ci set" style="width:100%" value="${s.set}" onchange="setS('${sc}','set',this.value)"><div class="ci" contenteditable="true" onblur="setS('${sc}','syn',this.innerText)">${s.syn}</div>`,tin(sc,'loc'),e8in(sc),`<span style="cursor:pointer" onclick="castPop(event,'${sc}')" title="Click to edit cast">${castStr(s)}</span>`,`<input class="ci" style="text-align:right" value="${s.bg}" onchange="setS('${sc}','bg',+this.value)">`,tin(sc,'pg'),tin(sc,'story'),d?'Day '+d:'Boneyard']}}
- if(cs==='Shoot time'){cols=[['Scene',64],['Set',0],['Pages',70,'r'],['Est. setups',96,'r'],['Est. shots',92,'r'],['Block & Rehearse',128,'r'],['Camera reh.',128],['Run',138],['Pace',138],['Reset',118],['Adjust',84,'r'],['Duration',90,'r']];
+ if(cs==='Shoot time'){cols=[['Scene',64],['Set',230],['Pages',70,'r'],['Est. setups',96,'r'],['Est. shots',92,'r'],['Block & Rehearse',128,'r'],['Camera reh.',128],['Run',138],['Pace',138],['Reset',118],['Adjust',84,'r'],['Duration',90,'r']];
   cell=sc=>{const s=S[sc],e=est(sc);return [`${sc}`,`<div class="set">${s.set}</div>`,pages(s.e8),nin(sc,'setups'),nin(sc,'shots'),`<span style="display:flex;align-items:center;justify-content:flex-end">${SG(sc,'block')}<input class="ci" style="width:56px;text-align:right" value="${hm(e.used.block)}" onchange="setBlock('${sc}',this.value)"></span>`,sel(sc,'reh',['Static','Movement','Complex','Through once']),`<span style="display:flex;align-items:center">${SG(sc,'run')}${sel(sc,'run',Object.keys(P.run))}</span>`,sel(sc,'pace',Object.keys(P.pace)),sel(sc,'reset',Object.keys(P.reset)),`<button class="adjb" onclick="openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button>`,`<b>${hm(e.total)}</b>`]}}
- if(cs==='Departments'){cols=[['Scene',64],['Set',220],['Departments in use',0],['Special elements',150,'r']];
+ if(cs==='Departments'){cols=[['Scene',64],['Set',220],['Departments in use',480],['Special elements',150,'r']];
   cell=sc=>{const s=S[sc],e=est(sc),used=DEPTS.filter(k=>s.d[k]);return [`${sc}`,`<div class="set">${s.set}</div>`,used.length?used.map(k=>`<span class="dchip" style="border-color:${CATCOL[k]}"><b>${k}</b> · ${s.d[k]}</span>`).join(''):'<span>None yet. Open the breakdown sheet to add.</span>',e.els.length?e.els.join(', ')+' · '+hm(e.calc.elements):'—']}}
- if(cs==='Notes'){cols=[['Scene',64],['Set',220],['Script notes',0],['Schedule notes',0]];
+ if(cs==='Notes'){cols=[['Scene',64],['Set',220],['Script notes',400],['Schedule notes',400]];
   cell=sc=>{const s=S[sc];return [`${sc}`,`<div class="set">${s.set}</div>`,`<textarea class="nin" rows="2" onchange="setS('${sc}','notes',this.value)">${s.notes}</textarea>`,`<textarea class="nin" rows="2" onchange="setS('${sc}','snote',this.value)">${s.snote}</textarea>`]}}
- let t=`<table class="sdt"><colgroup>${cols.map(c=>c[1]?`<col style="width:${c[1]}px">`:'<col>').join('')}</colgroup><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>`;
+ let t=`<div class="sdscroll"><table class="sdt"><colgroup>${cols.map(c=>c[1]?`<col style="width:${c[1]}px">`:'<col>').join('')}</colgroup><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>`;
  for(const sc of ids){const s=S[sc],bg=stripColor(s),cl=cell(sc);t+=`<tr>${cl.map((v,i)=>`<td class="${i===0?'scn':''} ${cols[i][2]||''}" style="background:${bg}" ${i===0?`onclick="sdView='sheet';sdSel='${sc}';render()" title="Open breakdown sheet"`:''}>${v}</td>`).join('')}</tr>`}
  if(cs==='Scene')t+=`<tr class="newr"><td colspan="${cols.length}" class="newrow"><div style="display:grid;grid-template-columns:64px 1.3fr 1.6fr 1fr 74px 150px 56px auto;gap:8px;align-items:center">
   <input class="nin" id="nsN" placeholder="Sc #" onkeydown="nsKey(event)" onpaste="nsPaste(event)"><input class="nin" id="nsSlug" placeholder="INT. KITCHEN - MORNING" onkeydown="nsKey(event)"><input class="nin" id="nsSyn" placeholder="Synopsis" onkeydown="nsKey(event)"><input class="nin" id="nsLoc" placeholder="Shooting location" onkeydown="nsKey(event)"><input class="nin" id="nsPg" placeholder="Pages" onkeydown="nsKey(event)"><input class="nin" id="nsCast" placeholder="Cast IDs: 1, 2" oninput="nsCastHint()" onkeydown="nsKey(event)"><input class="nin" id="nsBg" placeholder="BG" onkeydown="nsKey(event)"><button class="btn or" onclick="addScene()">Add scene ⏎</button></div><div id="nsHint" style="font-size:11.5px;margin-top:5px">New scene: Tab between fields, Enter to add. It lands in the boneyard, ready to schedule. To bring in many at once, paste rows from a spreadsheet into Sc #.</div></td></tr>`;
- return t+'</tbody></table>'}
+ return t+'</tbody></table></div>'}
 function nsCastHint(){const v=nsCast.value.split(/[,\s]+/).filter(Boolean);nsHint.innerHTML=v.length?'Cast: '+v.map(k=>CAST[k]?`${k} - ${CAST[k].ch}`:`<b style="color:#b00012">${k} - new cast ID</b>`).join(', '):'New scene: Tab between fields, Enter to add.'}
 let PASTE=[];
 function parseRow(c){const n=(c[0]||'').trim().toUpperCase(),m=(c[1]||'').trim().toUpperCase().match(/^(INT\.?\/EXT\.?|INT\.?|EXT\.?)\s*(.*?)\s*[-–]\s*([A-Z ]+)$/),e8=parsePages(c[4]||'1/8');
