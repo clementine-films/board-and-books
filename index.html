@@ -349,6 +349,15 @@ input,select,textarea{color:#111!important}
 .cr{display:grid;grid-template-columns:136px 1fr;gap:10px;padding:9px 14px;border-bottom:1px solid #f0eadf;font-size:13px;line-height:1.45;align-items:start}.cm s{text-decoration-thickness:1.5px}.cmean{margin-top:3px;font-size:12.5px;font-style:italic}
 .ctag{white-space:nowrap;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 6px;text-align:center;border:1.5px solid}.ctag.add{color:#1f6b2a;border-color:#1f6b2a}.ctag.rm{color:#b00012;border-color:#b00012}.ctag.chg{color:#bd5103;border-color:#bd5103}
 .cperson{border-bottom:1px solid #e4ddd0}.cpw{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 2px}.cpw span{font-size:12.5px}.cnone{padding:12px 14px;font-size:13px}.was{font-size:12.5px}
+
+.scbtn{margin-left:auto}.ph1{display:flex;align-items:baseline;gap:14px}
+#scnband{position:sticky;top:0;z-index:40;background:#bd5103;color:#fff;display:flex;align-items:center;gap:14px;padding:7px 16px;font-size:13px;flex-wrap:wrap}#scnband b{font-size:14px}
+#scnband .sctabs{display:flex;gap:4px;margin-left:auto}#scnband .sctabs button,#scnband .bk{border:1.5px solid #fff;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:3px 9px;cursor:pointer}#scnband .sctabs button.on{background:#fff;color:#bd5103}
+body.inscn .wrap{outline:4px solid #bd5103;outline-offset:-4px}
+#scndrawer{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:3px solid #bd5103;box-shadow:0 -8px 24px rgba(0,0,0,.12)}#scndrawer.open{top:30vh;overflow:auto}
+.sdh{display:flex;align-items:center;gap:14px;padding:8px 16px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid #e4ddd0;flex-wrap:wrap}.sdh .tw{border:0;background:none;font:inherit;font-weight:700;cursor:pointer;font-size:13px;color:#111}
+.sds{flex:1;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sds select{font:inherit;font-size:12px}.sdb{display:flex;gap:6px}.sdbody{padding:12px 16px 30px;background:#f6f1e7}
+body.inscn .main{padding-bottom:90px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -604,10 +613,10 @@ function stripColor(s){return scCell(s).bg}
 function stripFg(s){return scCell(s).fg}
 function applyBanVars(){const r=document.documentElement.style;for(const [k,v] of Object.entries(SC.ban)){const id=k.replace(/\s/g,'');r.setProperty('--b-'+id,v.bg);r.setProperty('--f-'+id,v.fg)}}
 const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'AVOID',OFF:'OFF',ACC:'ACCEPTED',NS:'—'}[s]);
-function render(){if(!PROD)return;recordUndo();applyBanVars();closeErr();const E=window._E=evaluate(BOARD),fails=E.res.filter(r=>r.st==='FAIL').length;
+function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();const E=window._E=evaluate(BOARD),fails=E.res.filter(r=>r.st==='FAIL').length;
  side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" onclick="go('${i}')">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
  main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E)+valHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
- renderPanel(E);if(page==='Rules & Validation')render2();chrome();saveSoon();}
+ renderPanel(E);if(page==='Rules & Validation')render2();chrome();scnChrome();saveSoon();}
 const film=()=>P.format==='Film';
 const COLS=[['hd',28,''],['sc',52,'Scene'],['ie',46,'I/E'],['dn',92,'D/N'],['syn',0,'Set & synopsis'],['loc',130,'Shooting location'],['pg',56,'Pages','r'],['cast',58,'Cast'],['bg',40,'BG','r'],['es',62,'Setups','r ga'],['esh',52,'Shots','r'],['blk',122,'Block & Rehearse','r gb'],['adj',68,'Adjust','r'],['dur',78,'Duration','r'],['st',80,'Start','r'],['en',80,'End','r']];
 const colgroup=()=>`<colgroup>${COLS.map(c=>c[1]?`<col style="width:${c[1]}px">`:'<col>').join('')}</colgroup>`;
@@ -615,7 +624,7 @@ const NCOL=COLS.length;
 function colHead(){return `<tr class="gh"><th colspan="9"></th><th colspan="3" class="grp">Estimate</th><th colspan="4"></th></tr><tr class="ch">${COLS.map(c=>`<th class="${c[3]||''}">${c[2]}</th>`).join('')}</tr>`}
 function schedHTML(E){const L=E.L,fails={},rowFail={};window._why={};for(const r of E.res)if(r.st==='FAIL'){if(r.sc){fails[r.sc]=1;(window._why[r.sc]=window._why[r.sc]||[]).push(r.reason||r.text)}if(r.row)(rowFail[r.day+r.row]=rowFail[r.day+r.row]||[]).push(r.reason)}
  const nd=Object.keys(DAYS).length;
- let h=`<div class="ph1"><h1>Schedule</h1></div><div class="boardbar"><span class="castkey">${Object.keys(CAST).length?'<b>Cast</b>':''}${Object.keys(CAST).map(c=>`${c} ${CAST[c].ch[0]+CAST[c].ch.slice(1).toLowerCase()}`).join(' · ')}</span><span class="hint">Click a strip, banner or day header to open it · drag by ⋮⋮ · hover a row and click + to add a banner below</span></div>`;
+ let h=`<div class="ph1"><h1>Schedule</h1>${SCN?'':`<button class="btn or scbtn" onclick="newScenario()">Try a scenario</button>`}</div><div class="boardbar"><span class="castkey">${Object.keys(CAST).length?'<b>Cast</b>':''}${Object.keys(CAST).map(c=>`${c} ${CAST[c].ch[0]+CAST[c].ch.slice(1).toLowerCase()}`).join(' · ')}</span><span class="hint">Click a strip, banner or day header to open it · drag by ⋮⋮ · hover a row and click + to add a banner below</span></div>`;
  const bo=!P.boneClosed;h+=`<div class="bonebox ${bo?'':'shut'}" id="bonebox"><h3 class="bonehd" onclick="P.boneClosed=!P.boneClosed;render()" title="${bo?'Collapse':'Expand'} the boneyard"><span class="tw">${bo?'▾':'▸'}</span>Boneyard · unscheduled<span class="bcount">${BONE.length} scene${BONE.length===1?'':'s'}${BONE.length?' · '+pages(BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0))+' pgs':''}</span></h3>${!bo?'':BONE.length?`<table class="bd">${colgroup()}<tbody>${BONE.map(sc=>stripRow({t:'STRIP',sc},null,fails,-1)).join('')}</tbody></table>`:'<div class="why" style="padding:10px 12px">Empty. Drag a strip here to unschedule it.</div>'}</div>`;
  for(const d in L){const l=L[d],len=l.wrap-l.call,ok=len/60<=P.maxDay;
   h+=`<div class="dayblock"><table class="bd">${colgroup()}<thead><tr class="dh" onclick="pickDay(${d})" data-day="${d}"><th colspan="${NCOL}"><div class="dhin"><span class="t">Day ${d}<small> of ${nd}</small></span><span class="dt">${DAYS[d].date}</span><span class="m"><span class="k">Crew call</span>${clock(l.call)}</span><span class="m"><span class="k">Wrap</span>${clock(l.wrap)}</span><span class="m"><span class="k">Length</span>${hm(len)}</span></div></th></tr>${colHead()}</thead><tbody>`;
@@ -1103,7 +1112,7 @@ function verHTML(){const V=versions();const ok=id=>id==='current'||V.some(v=>v.i
   h+=`<h2 class="cmph">Compare</h2><div class="hnew"><select onchange="cmpA=this.value;render()">${opts(cmpA)}</select><span style="align-self:center">with</span><select onchange="cmpB=this.value;render()">${opts(cmpB)}</select></div>`;
   const a=stOf(cmpA),b=stOf(cmpB);if(a&&b&&cmpA!==cmpB)h+=cmpHTML(metrics(a),metrics(b))}
  return h}
-function cmpHTML(A,B){const nA=esc(vName(cmpA)),nB=esc(vName(cmpB));
+function cmpHTML(A,B,nA,nB){nA=nA||esc(vName(cmpA));nB=nB||esc(vName(cmpB));
  const dayIn=(M,sc)=>{for(const k in M.days)if(M.days[k].scenes.includes(sc))return +k;return null};
  const scs=[...new Set(Object.keys(A.set).concat(Object.keys(B.set)))].sort((x,y)=>parseFloat(x)-parseFloat(y));
  const moved=scs.filter(sc=>A.set[sc]!=null&&B.set[sc]!=null&&dayIn(A,sc)!==dayIn(B,sc));
@@ -1126,7 +1135,7 @@ function cmpHTML(A,B){const nA=esc(vName(cmpA)),nB=esc(vName(cmpB));
  // summary
  const bits=[];if(B.ndays!==A.ndays)bits.push(`${B.ndays>A.ndays?'+':'−'}${Math.abs(B.ndays-A.ndays)} shoot day${Math.abs(B.ndays-A.ndays)===1?'':'s'}`);else bits.push(`same ${B.ndays} shoot days`);
  bits.push(`${moved.length} scene${moved.length===1?'':'s'} moved`);if(newP.length)bits.push(`${newP.length} new problem${newP.length===1?'':'s'}`);if(fixed.length)bits.push(`${fixed.length} problem${fixed.length===1?'':'s'} fixed`);bits.push(`${people.length} cast member${people.length===1?'':'s'} to tell`);
- let h=`<div class="csum"><span class="csl">${nB} compared with ${nA}</span><b>${bits.join(' · ')}</b></div>`;
+ let h=`<div class="csum"><span class="csl">${nB} compared with ${nA}</span><b>${bits.join(' · ')}</b></div>`;window._cmpBits=bits;
  h+=cmpBoards(A,B,moved,nA,nB);
  const card=(title,count,body)=>`<section class="cc"><div class="cch"><h3>${title}</h3><span>${count}</span></div>${body}</section>`;
  const row=(tag,cls,main,mean)=>`<div class="cr"><span class="ctag ${cls}">${tag}</span><div class="cm">${main}${mean?`<div class="cmean">${mean}</div>`:''}</div></div>`;
@@ -1169,11 +1178,36 @@ function errPop(ev,sc){closeErr();const E=window._E;if(!E)return;const rs=E.res.
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeErr()});
 document.addEventListener('scroll',closeErr,true);
 
+
+// ===== SCENARIOS =====
+let SCN=null,WORK=null,scnCmp='work',scnOpen=false,workM=null,workMKey='';
+const scens=()=>PROD.scen=PROD.scen||[];
+const scnName=()=>{const used=new Set(scens().map(x=>x.name));for(const L of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(!used.has('Scenario '+L))return 'Scenario '+L}return 'Scenario '+(scens().length+1)};
+function newScenario(fromWork){if(SCN){scnSync();setData(JSON.parse(WORK))}else WORK=dataSnap();const sc={id:'s'+Date.now().toString(36),name:scnName(),at:Date.now(),st:JSON.parse(WORK)};scens().push(sc);SCN=sc.id;setData(clone(sc.st));resetUndo();scnOpen=false;if(page!=='Schedule')page='Schedule';render();toast(sc.name+' started. Your working board is untouched.')}
+function scnSync(){const sc=scens().find(x=>x.id===SCN);if(sc){sc.st=JSON.parse(dataSnap());sc.at=Date.now()}}
+function openScenario(id){if(SCN===id)return;if(SCN)scnSync();else WORK=dataSnap();const sc=scens().find(x=>x.id===id);if(!sc)return;SCN=id;setData(clone(sc.st));resetUndo();render()}
+function backToWork(){if(!SCN)return;scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;resetUndo();render();toast('Back on your working board. Your scenarios are kept.')}
+function applyScenario(){const sc=scens().find(x=>x.id===SCN);if(!sc)return;scnSync();const before=WORK;SCN=null;WORK=null;setData(clone(sc.st));PROD.scen=scens().filter(x=>x.id!==sc.id);curSnap=before;UNDO=[];REDO=[];render();toast(sc.name+' is now your working board. ⌘Z undoes it.')}
+function discardScenario(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm discard';return}const id=SCN;setData(JSON.parse(WORK));SCN=null;WORK=null;PROD.scen=scens().filter(x=>x.id!==id);resetUndo();render();toast('Scenario discarded')}
+function saveScenarioVersion(){const sc=scens().find(x=>x.id===SCN);saveVersion(sc.name);render()}
+function renameScenario(){const sc=scens().find(x=>x.id===SCN);modal(`<h2>Rename scenario</h2><div class="f"><input id="snN" value="${esc(sc.name)}"></div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="scens().find(x=>x.id===SCN).name=snN.value.trim()||'Scenario';closeModal();render()">Save</button></div>`)}
+function scnChrome(){let band=document.getElementById('scnband'),dr=document.getElementById('scndrawer');document.body.classList.toggle('inscn',!!SCN);
+ if(!SCN){band&&band.remove();dr&&dr.remove();return}const sc=scens().find(x=>x.id===SCN);if(!sc){SCN=null;return}
+ if(!band){band=document.createElement('div');band.id='scnband';document.querySelector('.wrap').before(band)}
+ band.innerHTML=`<b>${esc(sc.name)}</b><span>Not your working board. Changes here don't touch it.</span><span class="sctabs">${scens().map(x=>`<button class="${x.id===SCN?'on':''}" onclick="openScenario('${x.id}')">${esc(x.name)}</button>`).join('')}<button onclick="newScenario()">+ New</button></span><button class="bk" onclick="renameScenario()">Rename</button><button class="bk" onclick="backToWork()">Back to working board</button>`;
+ if(!dr){dr=document.createElement('div');dr.id='scndrawer';document.body.appendChild(dr)}
+ const other=scnCmp==='work'||!scens().some(x=>x.id===scnCmp&&x.id!==SCN)?'work':scnCmp;
+ let A;if(other==='work'){if(workMKey!==WORK){workM=metrics(JSON.parse(WORK));workMKey=WORK}A=workM}else A=metrics(scens().find(x=>x.id===other).st);
+ const B=metrics(JSON.parse(dataSnap()));const nA=other==='work'?'Working board':esc(scens().find(x=>x.id===other).name);
+ const body=cmpHTML(A,B,nA,esc(sc.name));const bits=window._cmpBits||[];
+ dr.className=scnOpen?'open':'';dr.innerHTML=`<div class="sdh"><button class="tw" onclick="scnOpen=!scnOpen;scnChrome()">${scnOpen?'▾':'▴'} Changes</button><span class="sds"><b>${bits.join(' · ')}</b> <span>vs</span> <select onchange="scnCmp=this.value;scnChrome()"><option value="work">Working board</option>${scens().filter(x=>x.id!==SCN).map(x=>`<option value="${x.id}" ${x.id===other?'selected':''}>${esc(x.name)}</option>`).join('')}</select></span>
+  <span class="sdb"><button class="btn sm" onclick="saveScenarioVersion()">Save as a version</button><button class="btn sm danger" onclick="discardScenario(this)">Discard</button><button class="btn sm or" onclick="applyScenario()">Apply to working board</button></span></div>${scnOpen?`<div class="sdbody">${body}</div>`:''}`}
+
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
 let PROD=null,ACCT=null,lastSaved='',saveT=0,acctT=0;
 const clone=o=>JSON.parse(JSON.stringify(o));
-const snapState=()=>({v:1,P,CAST,DAYS,S,SCRIPTS,BOARD,BONE,RULES,SC,ECATS,EL,LOCS,sd:PROD&&PROD.sd||null});
+const snapState=()=>SCN?Object.assign(JSON.parse(WORK),{v:1,sd:PROD&&PROD.sd||null}):({v:1,P,CAST,DAYS,S,SCRIPTS,BOARD,BONE,RULES,SC,ECATS,EL,LOCS,sd:PROD&&PROD.sd||null});
 const SAMPLE=clone(snapState());
 const LSget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('This browser is out of space for saving');return false}};
@@ -1194,11 +1228,11 @@ async function pushAcct(id,full){try{const col=CFAccount.collection('board');if(
 async function acctList(){try{const col=CFAccount.collection('board');if(!col)return [];const q=await col.where('kind','==','m').get();return q.docs.map(d=>Object.assign({id:d.id.slice(2)},d.data())).filter(x=>!x.deleted)}catch(e){return []}}
 async function acctGet(id){const col=CFAccount.collection('board');const m=await col.doc('m_'+id).get();if(!m.exists)return null;let j='';for(let k=0;k<(m.data().n||0);k++){const c=await col.doc('p_'+id+'_'+k).get();if(!c.exists)return null;j+=c.data().json}return JSON.parse(j)}
 function setSave(t){const e=document.getElementById('saveSt');if(e)e.textContent=t}
-function openProd(rec){PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
+function openProd(rec){SCN=null;WORK=null;PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
 async function openById(id){let loc=LSget('bb.p.'+id,null);if(ACCT){try{const a=await acctGet(id);if(a&&(!loc||a.prod.updated>loc.prod.updated))loc=a}catch(e){}}
  if(!loc){toast('That production could not be opened');return}openProd(loc)}
 function newProd(title,st){const prod={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title||'Untitled production',created:Date.now(),updated:Date.now(),sd:null};openProd({prod,st:st||emptyState()});saveNow();return prod}
-function goHome(){if(PROD)saveNow();PROD=null;closeAdj&&closeAdj();document.querySelector('.wrap').hidden=true;home.hidden=false;LSset('bb.last',null);chrome();renderHome()}
+function goHome(){if(SCN){scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;scnChrome()}if(PROD)saveNow();PROD=null;closeAdj&&closeAdj();document.querySelector('.wrap').hidden=true;home.hidden=false;LSset('bb.last',null);chrome();renderHome()}
 async function renderHome(){const loc=list();let acc=ACCT?await acctList():[];const m=new Map();loc.forEach(x=>m.set(x.id,Object.assign({where:'device'},x)));acc.forEach(x=>{const l=m.get(x.id);m.set(x.id,Object.assign({},l||{},x,{where:l?'both':'account'}))});
  const rows=[...m.values()].sort((a,b)=>(b.updated||0)-(a.updated||0));
  home.innerHTML=`<div class="hwrap"><h1>Productions</h1><div class="hsub">${ACCT?'Saved to your Clementine Films account and on this device.':'Saved on this device. Sign in to keep them in your account and open them anywhere.'}</div>
