@@ -325,6 +325,9 @@ input,select,textarea{color:#111!important}
 .csug{display:flex;align-items:center;gap:6px;border:1.5px dotted #bd5103;background:#fdf6ef;padding:4px 6px;margin-bottom:5px}.cacc{flex:1;text-align:left;border:0;background:none;font:inherit;font-size:12.5px;color:#111;cursor:pointer;padding:0}.crej{border:0;background:none;cursor:pointer;font-size:12px;color:#111}
 .lkadd{display:flex;gap:6px;margin:8px 0 6px}.lkadd input{flex:1}.chk{display:flex;gap:6px;align-items:center;font-size:12.5px}
 .page{position:relative;margin-bottom:16px}.pgn{position:absolute;top:22px;right:30px;font:12.5px "Courier New",Courier,monospace}
+.bonebox,.dayblock{min-width:1352px}.bonebox table.bd,.dayblock table.bd{width:100%}
+.bonehd{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}.bonehd .tw{font-size:12px;width:12px}.bcount{margin-left:12px;text-transform:none;letter-spacing:0;font-weight:600}
+.bonebox.shut .bonehd{border-bottom:0}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -585,7 +588,7 @@ function colHead(){return `<tr class="gh"><th colspan="9"></th><th colspan="3" c
 function schedHTML(E){const L=E.L,fails={},rowFail={};window._why={};for(const r of E.res)if(r.st==='FAIL'){if(r.sc){fails[r.sc]=1;(window._why[r.sc]=window._why[r.sc]||[]).push(r.reason||r.text)}if(r.row)(rowFail[r.day+r.row]=rowFail[r.day+r.row]||[]).push(r.reason)}
  const nd=Object.keys(DAYS).length;
  let h=`<div class="ph1"><h1>Schedule</h1></div><div class="boardbar"><span class="castkey">${Object.keys(CAST).length?'<b>Cast</b>':''}${Object.keys(CAST).map(c=>`${c} ${CAST[c].ch[0]+CAST[c].ch.slice(1).toLowerCase()}`).join(' · ')}</span><span class="hint">Click a strip, banner or day header to open it · drag by ⋮⋮ · hover a row and click + to add a banner below</span></div>`;
- h+=`<div class="bonebox" id="bonebox"><h3>Boneyard · unscheduled</h3>${BONE.length?`<table class="bd">${colgroup()}<tbody>${BONE.map(sc=>stripRow({t:'STRIP',sc},null,fails,-1)).join('')}</tbody></table>`:'<div class="why" style="padding:10px 12px">Empty. Drag a strip here to unschedule it.</div>'}</div>`;
+ const bo=!P.boneClosed;h+=`<div class="bonebox ${bo?'':'shut'}" id="bonebox"><h3 class="bonehd" onclick="P.boneClosed=!P.boneClosed;render()" title="${bo?'Collapse':'Expand'} the boneyard"><span class="tw">${bo?'▾':'▸'}</span>Boneyard · unscheduled<span class="bcount">${BONE.length} scene${BONE.length===1?'':'s'}${BONE.length?' · '+pages(BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0))+' pgs':''}</span></h3>${!bo?'':BONE.length?`<table class="bd">${colgroup()}<tbody>${BONE.map(sc=>stripRow({t:'STRIP',sc},null,fails,-1)).join('')}</tbody></table>`:'<div class="why" style="padding:10px 12px">Empty. Drag a strip here to unschedule it.</div>'}</div>`;
  for(const d in L){const l=L[d],len=l.wrap-l.call,ok=len/60<=P.maxDay;
   h+=`<div class="dayblock"><table class="bd">${colgroup()}<thead><tr class="dh" onclick="pickDay(${d})" data-day="${d}"><th colspan="${NCOL}"><div class="dhin"><span class="t">Day ${d}<small> of ${nd}</small></span><span class="dt">${DAYS[d].date}</span><span class="m"><span class="k">Crew call</span>${clock(l.call)}</span><span class="m"><span class="k">Wrap</span>${clock(l.wrap)}</span><span class="m"><span class="k">Length</span>${hm(len)}</span></div></th></tr>${colHead()}</thead><tbody>`;
   l.rows.forEach((r,i)=>{
