@@ -119,7 +119,7 @@ table.bd th,table.bd td{position:static;box-shadow:none}
 .dhin{display:flex;justify-content:flex-start;gap:48px;align-items:center}
 .dhin .t{font-family:"EB Garamond",serif;font-size:18px;font-weight:600}
 .dhin .m{font-size:12px;font-weight:700;display:flex;gap:22px}.dhin .m span{font-weight:400;opacity:.85;margin-right:6px}
-.bd td{padding:9px 8px;border-bottom:1px solid rgba(0,0,0,.08);font-size:12.5px;vertical-align:top;white-space:normal;line-height:1.35}
+.bd td{padding:9px 8px;border-bottom:1px solid rgba(0,0,0,.08);font-size:12.5px;vertical-align:middle;white-space:normal;line-height:1.35}
 .bd .r{text-align:right;font-variant-numeric:tabular-nums}.bd th.r{text-align:right}
 .bd .ctr{text-align:center}
 .bd tr.strip td{border-bottom:1px solid rgba(0,0,0,.12)}
@@ -308,6 +308,8 @@ input,select,textarea{color:#111!important}
 .adddayrow{margin:10px 0 40px}
 [hidden]{display:none!important}
 .sdscroll{overflow-x:auto;max-width:100%}
+.ngrp{border:1px solid #e0d9cc;margin-top:14px;padding:0 12px 12px}.ngrp summary{cursor:pointer;padding:10px 0;font-size:13px;list-style-position:outside}.ngrp summary span{margin-left:10px;font-size:12px}
+.nadd{display:flex;gap:8px;margin-top:10px}.nadd select,.nadd input{border:1px solid #bdb5a6;padding:5px 8px;font:inherit;color:#111;background:#fff}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -331,7 +333,7 @@ let CAST={1:{ch:'NORA',actor:'R. Vance'},2:{ch:'THEO',actor:'J. Ortiz'},3:{ch:'A
 let DAYS={1:{date:'Saturday Jan 16',call:420,sunset:1012,crew:null},2:{date:'Sunday Jan 17',call:420,sunset:1013,crew:null}};
 const SDCATS=[['Background','#2f9e44'],['Stunts','#f08c00'],['Props','#7048e8'],['Wardrobe','#0c8599'],['Makeup & hair','#c2255c'],['Set dressing','#8a6d3b'],['Vehicles','#e64980'],['Animals','#5c940d'],['Special effects','#1971c2'],['Visual effects','#12b886'],['Sound & music','#a0522d'],['Special equipment','#495057'],['Production notes','#868e96'],['Intimacy','#9c36b5'],['Minors','#e8590c'],['Safety / NYU level','#c92a2a'],['Permit / insurance','#364fc7'],['Light / weather','#e0a800']];
 const DEPTS=SDCATS.map(c=>c[0]);const CATCOL=Object.fromEntries(SDCATS);CATCOL.Cast='#d92d20';
-const ROLES=['Director','DP','1st AC / Camera','AD / Producers'];
+const ROLES=['Director','Producer','1st AD','2nd AD','Script Supervisor','DP','1st AC / Camera','Gaffer','Key Grip','Sound Mixer','Production Designer','Art Director','Props','Set Dresser','Costume Designer','Hair & Makeup','Location Manager','Stunt Coordinator','Intimacy Coordinator','VFX Supervisor','Transportation','Catering / Craft'];
 const mk=(o)=>Object.assign({src:'sd',bg:0,story:'',pg:'',block:null,setups:null,shots:null,reh:'Movement',run:null,pace:'D · Standard',reset:'Normal',takes:'',ov:{},adj:'',rigs:[],nocredit:false,d:{},r:{},notes:'',snote:''},o);
 let S={
  12:mk({ie:'INT',dn:'MORNING',set:'APARTMENT – KITCHEN',syn:'Nora comes down for coffee and finds the unopened letter from her mother propped against the kettle. Theo watches her read it.',loc:'Apartment',e8:14,cast:[1,2],story:'Day 4',pg:'14',block:null,setups:null,shots:null,reh:'Movement',d:{'Props':'Letter, kettle, two mugs','Wardrobe':'Nora robe (ch. 3)','Makeup & hair':'Morning, no makeup look','Set dressing':'Breakfast dishes'},r:{'Director':'Hold on the read; no cutaways until she folds it.'},notes:'Letter must be readable in the insert.'}),
@@ -711,8 +713,14 @@ function sheetTab(sc,E){const s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc),tab
  <div><b>Special elements ${hm(e.calc.elements)}:</b> ${e.els.length?e.els.map(k=>`${k} ${P.elem[k]}`).join(' + ')+' min':'none'}.</div>
  <div>Values come from the Setup page.</div></div></details></div>`;
 }
- if(tab==='Notes')h+=`<div class="dgrid two"><div class="f"><label>Script notes</label><textarea rows="4" onchange="setS('${sc}','notes',this.value)">${s.notes}</textarea></div><div class="f"><label>Schedule notes</label><textarea rows="4" onchange="setS('${sc}','snote',this.value)">${s.snote}</textarea></div></div>
-  <div class="shsec" style="margin-top:16px"><h3>Role notes · personalized schedules only</h3><div class="dgrid two">${ROLES.map(k=>`<div class="f"><label>${k}</label><textarea rows="2" onchange="S['${sc}'].r['${k}']=this.value">${s.r[k]||''}</textarea></div>`).join('')}</div></div>`;
+ if(tab==='Notes'){s.dnote=s.dnote||{};window._nShow=window._nShow||{};const allRoles=ROLES.concat(P.xroles||[]);const shown=(obj,key,opts)=>[...new Set(opts.concat(Object.keys(obj)))].filter(k=>obj[k]||(window._nShow[sc+key+k]));
+  const dk=shown(s.dnote,'d',DEPTS),rk=shown(s.r,'r',allRoles);
+  const grp=(id,title,sub,keys,obj,path,opts,addNew)=>`<details class="ngrp" ${window._nOpen?.[id]===false?'':'open'} ontoggle="(window._nOpen=window._nOpen||{})['${id}']=this.open"><summary><b>${title}</b> · ${keys.filter(k=>obj[k]).length} written<span>${sub}</span></summary>
+   <div class="dgrid two">${keys.map(k=>`<div class="f"><label>${esc(k)}</label><textarea rows="2" onchange="S['${sc}'].${path}['${k.replace(/'/g,"\\'")}']=this.value;render()">${esc(obj[k]||'')}</textarea></div>`).join('')}</div>
+   <div class="nadd"><select onchange="if(this.value){window._nShow['${sc}${id[0]}'+this.value]=1;render()}"><option value="">+ Add a ${id==='dept'?'department':'role'} note</option>${opts.filter(k=>!keys.includes(k)).map(k=>`<option>${esc(k)}</option>`).join('')}</select>${addNew}</div></details>`;
+  h+=`<div class="dgrid two"><div class="f"><label>Script notes</label><textarea rows="4" onchange="setS('${sc}','notes',this.value)">${s.notes}</textarea></div><div class="f"><label>Schedule notes</label><textarea rows="4" onchange="setS('${sc}','snote',this.value)">${s.snote}</textarea></div></div>`
+   +grp('dept','Department notes','Printed on the Day Print for each department',dk,s.dnote,'dnote',DEPTS,'')
+   +grp('role','Role notes','Only in personalized schedules',rk,s.r,'r',allRoles,`<input placeholder="New role" onkeydown="if(event.key==='Enter'&&this.value.trim()){P.xroles=(P.xroles||[]).concat(this.value.trim());window._nShow['${sc}r'+this.value.trim()]=1;render()}">`)}
  if(tab==='Script'){let t=fmtScript(SCRIPTS[sc].text);for(const [w,c] of SCRIPTS[sc].tags)t=t.replace(new RegExp('(?<![\\w])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\w])','i'),`<span class="hl" style="border-color:${CATCOL[c]};background:${CATCOL[c]}22" title="${c}">$1</span>`);
   for(const k of s.cast){if(!CAST[k])continue;const nm=CAST[k].ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('\\b('+nm+')\\b','g'),`<span class="hl" style="border-color:${CATCOL.Cast};background:${CATCOL.Cast}22" title="Cast">$1</span>`)}
   h+=`<div style="font-size:12px;margin-bottom:10px">Scene ${sc} as it reads in Script Desk, current revision. Tags are underlined in their Script Desk colors. Read-only here; edit the script in Script Desk.</div><div class="page">${t}</div>`}
