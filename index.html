@@ -324,6 +324,7 @@ input,select,textarea{color:#111!important}
 .cset{display:flex;flex-direction:column;gap:7px;margin:12px 0;font-size:13px}.cset input[type=checkbox]{margin-right:6px}
 .csug{display:flex;align-items:center;gap:6px;border:1.5px dotted #bd5103;background:#fdf6ef;padding:4px 6px;margin-bottom:5px}.cacc{flex:1;text-align:left;border:0;background:none;font:inherit;font-size:12.5px;color:#111;cursor:pointer;padding:0}.crej{border:0;background:none;cursor:pointer;font-size:12px;color:#111}
 .lkadd{display:flex;gap:6px;margin:8px 0 6px}.lkadd input{flex:1}.chk{display:flex;gap:6px;align-items:center;font-size:12.5px}
+.page{position:relative;margin-bottom:16px}.pgn{position:absolute;top:22px;right:30px;font:12.5px "Courier New",Courier,monospace}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -690,7 +691,7 @@ function addScene(){const n=nsN.value.trim().toUpperCase();if(!n){toast('Type a 
  const cast=nsCast.value.split(/[,\s]+/).filter(Boolean).map(Number).filter(k=>CAST[k]);
  S[n]=mk({src:'manual',ie:m?m[1].replace(/\./g,''):'INT',dn:m?m[3].trim():'DAY',set:m?m[2]:nsSlug.value.trim().toUpperCase(),syn:nsSyn.value.trim(),loc:nsLoc.value.trim(),e8:e8==null?1:e8,cast,bg:+nsBg.value||0,block:null,setups:null,shots:null});
  BONE.push(n);toast('Scene '+n+' added to the boneyard');render();setTimeout(()=>{const i=document.getElementById('nsN');i&&i.focus()},0)}
-function fmtScript(txt){const L=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').split('\n');let out='',dlg=false,first=true;
+function fmtScript(txt,cont){const L=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').split('\n');let out='',dlg=false,first=!cont;
  for(const raw of L){const l=raw.trim();if(!l){dlg=false;continue}
   if(first){out+=`<p class="slg">${l}</p>`;first=false;continue}
   if(/^[A-Z][A-Z .'()]+$/.test(l)&&l.length<30){out+=`<p class="chr" style="margin-bottom:0">${l}</p>`;dlg=true;continue}
@@ -736,9 +737,11 @@ function sheetTab(sc,E){const s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc),tab
   h+=`<div class="dgrid two"><div class="f"><label>Script notes</label><textarea rows="4" onchange="setS('${sc}','notes',this.value)">${s.notes}</textarea></div><div class="f"><label>Schedule notes</label><textarea rows="4" onchange="setS('${sc}','snote',this.value)">${s.snote}</textarea></div></div>`
    +grp('dept','Department notes','Printed on the Day Print for each department',dk,s.dnote,'dnote',DEPTS,'')
    +grp('role','Role notes','Only in personalized schedules',rk,s.r,'r',allRoles,`<input placeholder="New role" onkeydown="if(event.key==='Enter'&&this.value.trim()){P.xroles=(P.xroles||[]).concat(this.value.trim());window._nShow['${sc}r'+this.value.trim()]=1;render()}">`)}
- if(tab==='Script'){let t=fmtScript(SCRIPTS[sc].text);for(const [w,c] of SCRIPTS[sc].tags)t=t.replace(new RegExp('(?<![\\w])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\w])','i'),`<span class="hl" style="border-color:${CATCOL[c]};background:${CATCOL[c]}22" title="${c}">$1</span>`);
-  for(const k of s.cast){if(!CAST[k])continue;const nm=CAST[k].ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('\\b('+nm+')\\b','g'),`<span class="hl" style="border-color:${CATCOL.Cast};background:${CATCOL.Cast}22" title="Cast">$1</span>`)}
-  h+=`<div style="font-size:12px;margin-bottom:10px">Scene ${sc} as it reads in Script Desk, current revision. Tags are underlined in their Script Desk colors. Read-only here; edit the script in Script Desk.</div><div class="page">${t}</div>`}
+ if(tab==='Script'){const SR=SCRIPTS[sc],txt=SR.text||'';const br=(SR.brk&&SR.brk.length?SR.brk:[[0,String(s.pg||'').split('-')[0]]]).slice().sort((a,b)=>a[0]-b[0]);
+  const hl=t=>{for(const [w,c] of SR.tags||[])t=t.replace(new RegExp('(?<![\\w])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\w])','gi'),`<span class="hl" style="border-color:${CATCOL[c]||'#111'};background:${CATCOL[c]||'#111'}22" title="${c}">$1</span>`);
+   for(const k of s.cast){if(!CAST[k])continue;const nm=CAST[k].ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('\\b('+nm+')\\b','g'),`<span class="hl" style="border-color:${CATCOL.Cast};background:${CATCOL.Cast}22" title="Cast">$1</span>`)}return t};
+  const pages=br.map(([o,pg],i)=>({pg,t:txt.slice(i===0?0:o,i+1<br.length?br[i+1][0]:txt.length)}));
+  h+=`<div style="font-size:12px;margin-bottom:10px">Scene ${sc} as it reads in Script Desk, current revision${pages.length>1?`, across ${pages.length} pages`:''}. Tags are underlined in their Script Desk colors. Read-only here; edit the script in Script Desk.</div>`+pages.map((p,i)=>`<div class="page">${p.pg?`<div class="pgn">${esc(p.pg)}.</div>`:''}${hl(fmtScript(p.t,i>0))}</div>`).join('')}
  if(tab==='Rules'){E=E||evaluate(BOARD);const rules=E.res.filter(r=>r.sc==sc||(r.rule&&(r.rule.subj==sc||r.rule.val==sc||(r.rule.type.startsWith('Cast')&&s.cast.includes(+r.rule.subj)&&r.rule.day==d)||(r.rule.type.startsWith('Location')&&r.rule.subj===s.loc))));
 h+=`<div>${rules.length?rules.map(r=>`<div class="rl"><span class="st ${r.st}">${lab(r.st)}</span><div>${r.text}${r.reason?`<div class="why">${r.reason}</div>`:''}</div></div>`).join(''):'<div class="why">No rules touch this scene.</div>'}</div>`;
 }
@@ -1106,7 +1109,7 @@ function sdApply(o,fresh){if(fresh||!PROD)newProd(o.title||'Untitled');const add
   const pgS=String(x.pg||'').trim(),pgE=String(x.pgEnd||'').trim();const base={pg:pgS?(pgE&&pgE!==pgS?pgS+'-'+pgE:pgS):(S[n]?S[n].pg:''),src:'sd',ie,dn:String(x.tod||'DAY').toUpperCase(),set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:parsePages(String(x.pages||''))||1,cast};
   if(S[n]){const s=S[n];Object.assign(s,base);upd.push(n)}else{S[n]=mk(Object.assign(base,{loc:'',d:{}}));BONE.push(n);added.push(n)}
   for(const [cat,items] of (x.bd||[]))for(const it of (items||[]))elAttach(n,elFind(DEPTS.includes(cat)?cat:'Production notes',it,true));syncD(n);
-  SCRIPTS[n]={text:x.text||'',tags:(x.bd||[]).flatMap(([cat,items])=>(items||[]).map(it=>[it,DEPTS.includes(cat)?cat:'Production notes']))}}
+  SCRIPTS[n]={brk:x.pgBreaks||null,text:x.text||'',tags:(x.bd||[]).flatMap(([cat,items])=>(items||[]).map(it=>[it,DEPTS.includes(cat)?cat:'Production notes']))}}
  for(const k in SUGC)delete SUGC[k];
  const gone=Object.keys(S).filter(k=>S[k].src==='sd'&&!seen.has(k));PROD.sd={id:o.id||'',title:o.title||'',draft:o.draft||'',at:Date.now()};
  if(!Object.keys(S).length)page='Scene Data';render();saveNow();
