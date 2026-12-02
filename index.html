@@ -548,12 +548,12 @@ function castTimes(L){const ct={};
 // ===== checks =====
 function evaluate(B){const L=layout(B),ct=castTimes(L),res=[];
  for(const d in L){const l=L[d],len=(l.wrap-l.call)/60;
-  res.push({src:'Agreement',text:`Day ${d} ≤ ${P.maxDay}h (${hm(l.wrap-l.call)})`,st:len<=P.maxDay?'PASS':'FAIL',day:+d,row:'END',reason:`Day length ${hm(l.wrap-l.call)}`});
-  if(l.meal){const a=l.meal.start-l.call,b=l.wrap-l.meal.end;res.push({src:'Agreement',text:`Day ${d} meal within ${P.meal}h of call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${hm(a)} after call (limit ${P.meal}:00)`});
-   res.push({src:'Agreement',text:`Day ${d} meal → wrap within ${P.meal}h`,st:b/60<=P.meal?'PASS':'FAIL',day:+d,row:'WRAP',reason:`${hm(b)} from meal to wrap (limit ${P.meal}:00)`});}
+  res.push({src:'Agreement',text:`Day ${d} is no longer than ${P.maxDay} hours`,st:len<=P.maxDay?'PASS':'FAIL',day:+d,row:'END',reason:`Day length ${hm(l.wrap-l.call)}`});
+  if(l.meal){const a=l.meal.start-l.call,b=l.wrap-l.meal.end;res.push({src:'Agreement',text:`Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${hm(a)} after call (limit ${P.meal}:00)`});
+   res.push({src:'Agreement',text:`Day ${d}: wrap is within ${P.meal} hours of the meal`,st:b/60<=P.meal?'PASS':'FAIL',day:+d,row:'WRAP',reason:`${hm(b)} from meal to wrap (limit ${P.meal}:00)`});}
   else res.push({src:'Agreement',text:`Day ${d} has a meal`,st:(l.wrap-l.call)/60>P.meal?'FAIL':'PASS',day:+d,row:'END',reason:'No MEAL banner on this day'});
-  for(const r of l.rows)if(r.t==='STRIP'&&S[r.sc].ie.startsWith('EXT')&&S[r.sc].dn!=='NIGHT'&&r.end>DAYS[d].sunset)res.push({src:'Light check',text:`Sc ${r.sc} ends ${clock(r.end)}, past sunset ${clock(DAYS[d].sunset)}`,st:'FAIL',sc:r.sc,day:+d});}
- for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',text:`${c} · ${CAST[c].ch} unavailable Day ${off}`,st:w?'FAIL':'PASS',day:off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:''})}
+  for(const r of l.rows)if(r.t==='STRIP'&&S[r.sc].ie.startsWith('EXT')&&S[r.sc].dn!=='NIGHT'&&r.end>DAYS[d].sunset)res.push({src:'Light check',text:`Sc ${r.sc} is an exterior day scene and must finish before sunset`,reason:`It ends ${clock(r.end)}; sunset is ${clock(DAYS[d].sunset)}.`,st:'FAIL',sc:r.sc,day:+d});}
+ for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${off}`,st:w?'FAIL':'PASS',day:off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:''})}
  res.push({src:'Template',text:'Every scene scheduled exactly once',st:BONE.length?'FAIL':'PASS',reason:BONE.length?`Unscheduled: Sc ${BONE.join(', ')}`:''});
  for(const r of RULES){let st='PASS',reason='',sc=null,day=null;
   if(r.type==='Cast released by'){const x=ct[r.day]&&ct[r.day][r.subj];day=r.day;
@@ -567,9 +567,13 @@ function evaluate(B){const L=layout(B),ct=castTimes(L),res=[];
   if(st==='FAIL'&&!r.must)st='WARN';if(!r.on)st='OFF';else if(r.acc&&(st==='FAIL'||st==='WARN'))st='ACC';
   res.push({src:'Your rule',rule:r,text:ruleText(r),st,reason,sc,day});}
  return {res,L,ct};}
-function ruleText(r){const subj=r.type.startsWith('Cast')?`${r.subj} · ${CAST[r.subj].ch}`:r.type.startsWith('Location')?r.subj:r.type.startsWith('Day')?`Day ${r.subj}`:`Sc ${r.subj}`;
- const val=r.type==='Cast released by'?clock(r.val):r.type==='Before (same day)'?`Sc ${r.val}`:r.type.endsWith('on day')?`Day ${r.val}`:r.val;
- return `${r.type} · ${subj} · ${val}${r.type==='Cast released by'?' · only Day '+r.day:''}`}
+function ruleText(r){const who=k=>CAST[k]?`${CAST[k].ch} (cast #${k})`:`cast #${k}`;const pre=r.must===false?'Try to ':'';const low=t=>pre?t[0].toLowerCase()+t.slice(1):t;
+ let t;if(r.type==='Cast released by')t=`Release ${who(r.subj)} by ${clock(r.val)} on Day ${r.day}`;
+ else if(r.type==='Before (same day)')t=`Shoot Sc ${r.subj} before Sc ${r.val} when they're on the same day`;
+ else if(r.type==='Scene on day')t=`Shoot Sc ${r.subj} on Day ${r.val}`;
+ else if(r.type==='Location on day')t=`Shoot at ${r.subj} only on Day ${r.val}`;
+ else if(r.type==='Day wraps by')t=`Wrap Day ${r.subj} by ${String(r.val).toLowerCase()==='dusk'?'dusk':String(r.val).toLowerCase()==='sunset'?'sunset':r.val}`;
+ else t=`${r.type}: ${r.subj} ${r.val}`;return pre+low(t)}
 
 // ===== render =====
 const NAV=[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Design',['Strip Colors']]];
@@ -848,7 +852,7 @@ function rulesHTML(E){const mine=E.res.filter(r=>r.rule),other=E.res.filter(r=>!
  <select id="bm"><option value="1">Must</option><option value="0">Avoid</option></select><input id="bw" placeholder="Why (optional)" style="width:170px"><button class="btn or" onclick="addRule()">Add</button></div>
  <div class="rgrp">Your scheduling rules</div>${mine.map(r=>rrow(r,true)).join('')}<div class="rgrp">From Setup and Cast</div>${other.map(r=>rrow(r,false)).join('')}</div>`}
 function rrow(r,mine){const R=r.rule;return `<div class="rrow"><span class="st ${r.st}">${lab(r.st)}</span><div><div class="src">${r.src}${R?' · '+(R.must?'Must':'Avoid'):''}</div><div class="s">${r.text}</div>${r.reason?`<div class="reason">${r.reason}</div>`:''}${R&&R.why?`<div class="reason"><i>Why:</i> ${R.why}</div>`:''}</div>
- <div class="ctl">${mine?`<label class="sw"><input type="checkbox" ${R.on?'checked':''} onchange="tog(${R.id},'on')"> On in v3</label>${['FAIL','WARN','ACC'].includes(r.st)?`<label class="sw"><input type="checkbox" ${R.acc?'checked':''} onchange="tog(${R.id},'acc')"> Accept in v3</label>`:''}<button class="btn" onclick="delRule(${R.id})">Delete</button>`:''}${r.sc?`<button class="btn" onclick="jump('${r.sc}')">Show strip</button>`:''}</div></div>`}
+ <div class="ctl">${mine?`<label class="sw"><input type="checkbox" ${R.on?'checked':''} onchange="tog(${R.id},'on')"> On</label>${['FAIL','WARN','ACC'].includes(r.st)?`<label class="sw"><input type="checkbox" ${R.acc?'checked':''} onchange="tog(${R.id},'acc')"> Accept for now</label>`:''}<button class="btn" onclick="delRule(${R.id})">Delete</button>`:''}${r.sc?`<button class="btn" onclick="jump('${r.sc}')">Show strip</button>`:''}</div></div>`}
 function render2(){const t=document.getElementById('bt');if(!t)return;const v=t.value,sc=Object.keys(S),days=Object.keys(DAYS),opt=(a,f=x=>x)=>a.map(x=>`<option value="${x}">${f(x)}</option>`).join('');let h='';
  if(v==='Cast released by')h=`<select id="b1">${opt(Object.keys(CAST),c=>c+' · '+CAST[c].ch)}</select> by <input id="b2" value="12:00 PM" style="width:76px"> on <select id="b3">${opt(days,d=>'Day '+d)}</select>`;
  if(v==='Before (same day)')h=`<select id="b1">${opt(sc,s=>'Sc '+s)}</select> before <select id="b2">${opt(sc,s=>'Sc '+s)}</select>`;
