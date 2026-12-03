@@ -369,6 +369,17 @@ body.inscn .main{padding-bottom:90px}
 .mbe{background:#1a1a1a;color:#fff;font-size:11.5px;font-weight:700;padding:5px 10px}
 .mbwrap{position:relative}.mbwrap svg.leads{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;z-index:1}.mbwrap .mbcols{position:relative;z-index:0}.sdh{z-index:5!important}
 .mbs.ghost td{background:repeating-linear-gradient(135deg,#f7f4ee 0 6px,#efebe3 6px 12px);color:#111;opacity:.6;text-decoration:line-through;text-decoration-thickness:1.5px}.mbs.ghost .gn{display:inline-block;margin-left:8px;border:1.5px solid #111;font-size:10.5px;font-weight:700;padding:0 6px;text-decoration:none}
+.tsh{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;margin-right:6px;border:1.5px solid}.tsh.later{color:#b00012;border-color:#b00012;background:#fff}.tsh.earlier{color:#1f6b2a;border-color:#1f6b2a;background:#fff}
+.ptag{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:700;padding:1px 6px;text-transform:uppercase;letter-spacing:.5px}.ptag.new,.ptag.old{background:#b00012;color:#fff}.ptag.fixed{background:#1f6b2a;color:#fff}
+.mbcast{display:flex;gap:6px;margin-left:auto}.mbcast i{font-style:normal;font-weight:700;font-size:11px;padding:1px 6px;border:1.5px solid #fff}.mbcast i.pl{background:#fff;color:#1a1a1a}
+#lineup{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.4);overflow:auto;padding:28px}.lubox{background:#f6f1e7;border:1.5px solid #111;padding:20px 22px;min-width:min-content}
+.luh{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}.luh h2{font-family:"EB Garamond",serif;font-size:28px;margin:0}.luh span{font-size:13px;flex:1}
+.luinc{display:flex;gap:14px;font-size:13px;margin-bottom:12px;flex-wrap:wrap}.lut{border-collapse:collapse;background:#fff;border:1px solid #d9d2c4;width:100%;margin-bottom:18px}.lut th{background:#3c4650;color:#fff;text-align:left;padding:9px 12px;font-size:13px;vertical-align:top}.lut th.act{background:#bd5103}
+.lut td{padding:8px 12px;border-bottom:1px solid #eee7da;font-size:13px;white-space:nowrap}.lut td.isbest{background:#e9f4e6}.best{display:inline-block;margin-left:6px;font-size:10.5px;color:#fff;background:#1f6b2a;padding:1px 6px;letter-spacing:.5px;text-transform:uppercase}.lud{font-size:12px;margin-left:4px}
+.lulink{display:block;margin-top:5px;border:1.5px solid #fff;background:transparent;color:#fff;font:inherit;font-size:11.5px;font-weight:700;padding:2px 8px;cursor:pointer}
+.lucols{display:grid;gap:14px;align-items:start}.luc{background:#fff;border:1px solid #d9d2c4}.luch{background:#3c4650;color:#fff;font-weight:700;padding:8px 10px}.luch.act{background:#bd5103}
+.lud2{border-bottom:1px solid #e4ddd0;padding:6px 8px}.ludh{font-size:12px;font-weight:700;background:#1a1a1a;color:#fff;padding:3px 7px;margin-bottom:4px}.ludh.over{background:#b00012}.ludh.bone{background:#fff;color:#111;border:1px dashed #b9b0a0}
+.lus{font-size:11.5px;padding:3px 6px;margin-bottom:2px;border:1px solid rgba(0,0,0,.08)}.lus.mv{outline:2.5px solid #bd5103;outline-offset:-2px}.lus i{font-style:normal;font-weight:700;font-size:10px;background:#bd5103;color:#fff;padding:0 5px;margin-left:6px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -1110,7 +1121,7 @@ function metrics(st){const keep=dataSnap();undoBusy=true;setData(clone(st));let 
    rows:l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').map(r=>{const x=r.sc!=null?S[r.sc]:null;const b=r.t!=='STRIP'?(BOARD[d]||[]).find(q=>q===r.src)||null:null;return {t:r.t,sc:r.sc!=null?String(r.sc):null,start:r.start,end:r.end,color:r.t==='STRIP'?stripColor(x):'#d8d2c6',fg:r.t==='STRIP'?stripFg(x):'#111',ie:x?x.ie:'',dn:x?x.dn:'',set:x?x.set:'',pg:x?pages(x.e8):'',cast:x?x.cast.join(', '):'',label:r.t==='STRIP'?'':(r.label||r.t)}}),locs:[...new Set(l.rows.filter(r=>r.t==='STRIP'&&S[r.sc].loc).map(r=>S[r.sc].loc))]}}
   const castDays={};for(const d in ct)for(const c in ct[d])castDays[c]=(castDays[c]||0)+1;
   m={days,ndays:Object.keys(days).length,total:Object.values(days).reduce((a,x)=>a+x.len,0),moves:Object.values(days).reduce((a,x)=>a+x.moves,0),bone:BONE.map(String),fails:E.res.filter(r=>r.st==='FAIL').length,
-   res:E.res.filter(r=>r.st==='FAIL').map(r=>({text:r.text,reason:r.reason||'',src:r.src||''})),castDays,cast:clone(CAST),set:Object.fromEntries(Object.keys(S).map(k=>[k,S[k].set])),maxDay:P.maxDay}}
+   res:E.res.filter(r=>r.st==='FAIL').map(r=>({text:r.text,reason:r.reason||'',src:r.src||'',sc:r.sc!=null?String(r.sc):null})),castDays,cast:clone(CAST),set:Object.fromEntries(Object.keys(S).map(k=>[k,S[k].set])),maxDay:P.maxDay}}
  finally{setData(JSON.parse(keep));undoBusy=false}return m}
 function stOf(id){if(id==='current')return JSON.parse(dataSnap());const v=versions().find(x=>x.id===id);return v?v.st:null}
 const vName=id=>id==='current'?'Current board':(versions().find(x=>x.id===id)||{}).name||'';
@@ -1158,14 +1169,18 @@ function cmpHTML(A,B,nA,nB){nA=nA||esc(vName(cmpA));nB=nB||esc(vName(cmpB));
  h+='</div>';return h}
 function cmpBoards(A,B,moved,nA,nB){const ks=[...new Set(Object.keys(A.days).concat(Object.keys(B.days)))].map(Number).sort((a,b)=>a-b);if(!ks.length)return '';
  const dayIn=(M,sc)=>{for(const k in M.days)if(M.days[k].scenes.includes(sc))return +k;return null};
- const side=(M,O,k,isB)=>{const d=M.days[k];if(!d)return `<div class="mbd none"><div class="mbh"><b>Day ${k}</b><span>${isB?'Removed in this board':'Not in this board'}</span></div></div>`;const o=O.days[k];
+ const failSc=M=>new Set(M.res.filter(r=>r.sc).map(r=>r.sc));const fA=failSc(A),fB=failSc(B);
+ const side=(M,O,k,isB)=>{const d=M.days[k];const fM=isB?fB:fA,fO=isB?fA:fB;if(!d)return `<div class="mbd none"><div class="mbh"><b>Day ${k}</b><span>${isB?'Removed in this board':'Not in this board'}</span></div></div>`;const o=O.days[k];
   const over=d.len>M.maxDay*60;const ch=o?(d.len===o.len?'same length':`${hm(Math.abs(d.len-o.len))} ${d.len>o.len?'longer':'shorter'}`):(isB?'new day':'');
-  let h=`<div class="mbd"><div class="mbh ${over?'over':''}"><b>Day ${k}</b>${d.date?`<span>${esc(d.date)}</span>`:''}<span>${clock(d.call)} → ${clock(d.wrap)}</span><span><b>${hm(d.len)}</b>${isB&&ch?` · ${ch}`:''}${over?` · over ${M.maxDay}h`:''}</span></div><table class="mbt"><tbody>`;
+  const cs=x=>new Set(Object.keys(x?x.cast:{}));const cM=cs(d),cO=cs(o);const plus=isB&&o?[...cM].filter(c=>!cO.has(c)):[],minus=isB&&o?[...cO].filter(c=>!cM.has(c)):[];const cn=c=>esc((M.cast[c]||O.cast[c]||{ch:'#'+c}).ch);
+  let h=`<div class="mbd"><div class="mbh ${over?'over':''}"><b>Day ${k}</b>${d.date?`<span>${esc(d.date)}</span>`:''}<span>${clock(d.call)} → ${clock(d.wrap)}</span><span><b>${hm(d.len)}</b>${isB&&ch?` · ${ch}`:''}${over?` · over ${M.maxDay}h`:''}</span>${plus.length||minus.length?`<span class="mbcast">${plus.map(c=>`<i class="pl">+ ${cn(c)}</i>`).join('')}${minus.map(c=>`<i class="mi">− ${cn(c)}</i>`).join('')}</span>`:''}</div><table class="mbt"><tbody>`;
   let rows=d.rows.slice();if(isB&&o){const here=new Set(d.scenes);for(const r of o.rows)if(r.t==='STRIP'&&!here.has(r.sc)){const nd=dayIn(M,r.sc);rows.push(Object.assign({},r,{ghost:nd?'→ Day '+nd:M.set[r.sc]==null?'deleted':'→ boneyard'}))}rows.sort((x,y)=>x.start-y.start||(x.ghost?1:0)-(y.ghost?1:0))}
   for(const r of rows){if(r.ghost){h+=`<tr class="mbs ghost"><td class="sc">${esc(r.sc)}</td><td>${esc(r.ie)}</td><td>${esc(r.dn)}</td><td class="mbset"><b>${esc(r.set)}</b><span class="gn">${r.ghost}</span></td><td class="r">${r.pg}</td><td>${esc(r.cast)}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`;continue}
    if(r.t!=='STRIP'){h+=`<tr class="mbb"><td colspan="6"><span class="mbtag">${esc(r.t)}</span>${esc(r.label&&r.label!==r.t?r.label:'')}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`;continue}
    const mv=moved.includes(r.sc);const od=dayIn(O,r.sc);const note=mv?(isB?(od?`from Day ${od}`:'from the boneyard'):`→ ${od?'Day '+od:'boneyard'}`):'';
-   h+=`<tr class="mbs ${mv?'mv':''}" data-side="${isB?'b':'a'}" data-sc="${esc(r.sc)}" style="background:${r.color};color:${r.fg}"><td class="sc">${esc(r.sc)}</td><td>${esc(r.ie)}</td><td>${esc(r.dn)}</td><td class="mbset"><b>${esc(r.set)}</b>${note?`<span class="mvn">${note}</span>`:''}</td><td class="r">${r.pg}</td><td>${esc(r.cast)}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`}
+   let shift='';if(isB&&!mv&&o){const pr=o.rows.find(x=>x.sc===r.sc);if(pr&&Math.abs(pr.start-r.start)>=5){const v=r.start-pr.start;shift=`<span class="tsh ${v>0?'later':'earlier'}" title="Was ${clock(pr.start)}">${v>0?'+':'−'}${hm(Math.abs(v))}</span>`}}
+   const prob=fM.has(r.sc)&&!fO.has(r.sc)?`<span class="ptag ${isB?'new':'old'}">${isB?'new problem':'problem'}</span>`:(!fM.has(r.sc)&&fO.has(r.sc)&&isB?`<span class="ptag fixed">fixed</span>`:'');
+   h+=`<tr class="mbs ${mv?'mv':''}" data-side="${isB?'b':'a'}" data-sc="${esc(r.sc)}" style="background:${r.color};color:${r.fg}"><td class="sc">${esc(r.sc)}</td><td>${esc(r.ie)}</td><td>${esc(r.dn)}</td><td class="mbset"><b>${esc(r.set)}</b>${note?`<span class="mvn">${note}</span>`:''}${prob}</td><td class="r">${r.pg}</td><td>${esc(r.cast)}</td><td class="r">${shift}${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`}
   return h+`</tbody></table><div class="mbe">End of Day ${k} · ${d.scenes.length} scene${d.scenes.length===1?'':'s'} · wrap ${clock(d.wrap)}</div></div>`};
  const boneOf=(M,O,isB)=>{const b=M.bone;if(!b.length)return (O.bone.length?`<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>empty</span></div></div>`:'');return `<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>${b.length} unscheduled</span></div><table class="mbt"><tbody>${b.map(sc=>{const od=dayIn(O,sc);const mv=moved.includes(sc);return `<tr class="mbs ${mv?'mv':''}" data-side="${isB?'b':'a'}" data-sc="${esc(sc)}"><td class="sc">${esc(sc)}</td><td colspan="7"><b>${esc(M.set[sc]||'')}</b>${mv?`<span class="mvn">${isB?'from Day '+od:'→ Day '+od}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
  let h=`<div class="mbwrap"><div class="mbcols"><div class="mbcol"><div class="mbname">${nA}</div>${boneOf(A,B,false)}</div><div class="mbcol"><div class="mbname">${nB}</div>${boneOf(B,A,true)}</div></div>`;
@@ -1196,7 +1211,7 @@ const scnName=()=>{const used=new Set(scens().map(x=>x.name));for(const L of 'AB
 function newScenario(fromWork){if(SCN){scnSync();setData(JSON.parse(WORK))}else WORK=dataSnap();const sc={id:'s'+Date.now().toString(36),name:scnName(),at:Date.now(),st:JSON.parse(WORK)};scens().push(sc);SCN=sc.id;setData(clone(sc.st));resetUndo();scnOpen=false;if(page!=='Schedule')page='Schedule';render();toast(sc.name+' started. Your working board is untouched.')}
 function scnSync(){const sc=scens().find(x=>x.id===SCN);if(sc){sc.st=JSON.parse(dataSnap());sc.at=Date.now()}}
 function openScenario(id){if(SCN===id)return;if(SCN)scnSync();else WORK=dataSnap();const sc=scens().find(x=>x.id===id);if(!sc)return;SCN=id;setData(clone(sc.st));resetUndo();render()}
-function backToWork(){if(!SCN)return;scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;resetUndo();render();toast('Back on your working board. Your scenarios are kept.')}
+function backToWork(){closeLineup();if(!SCN)return;scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;resetUndo();render();toast('Back on your working board. Your scenarios are kept.')}
 function applyScenario(){const sc=scens().find(x=>x.id===SCN);if(!sc)return;scnSync();const before=WORK;SCN=null;WORK=null;setData(clone(sc.st));PROD.scen=scens().filter(x=>x.id!==sc.id);curSnap=before;UNDO=[];REDO=[];render();toast(sc.name+' is now your working board. ⌘Z undoes it.')}
 function discardScenario(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm discard';return}const id=SCN;setData(JSON.parse(WORK));SCN=null;WORK=null;PROD.scen=scens().filter(x=>x.id!==id);resetUndo();render();toast('Scenario discarded')}
 function saveScenarioVersion(){const sc=scens().find(x=>x.id===SCN);saveVersion(sc.name);render()}
@@ -1204,7 +1219,7 @@ function renameScenario(){const sc=scens().find(x=>x.id===SCN);modal(`<h2>Rename
 function scnChrome(){let band=document.getElementById('scnband'),dr=document.getElementById('scndrawer');document.body.classList.toggle('inscn',!!SCN);
  if(!SCN){band&&band.remove();dr&&dr.remove();return}const sc=scens().find(x=>x.id===SCN);if(!sc){SCN=null;return}
  if(!band){band=document.createElement('div');band.id='scnband';document.querySelector('.wrap').before(band)}
- band.innerHTML=`<b>${esc(sc.name)}</b><span>Not your working board. Changes here don't touch it.</span><span class="sctabs">${scens().map(x=>`<button class="${x.id===SCN?'on':''}" onclick="openScenario('${x.id}')">${esc(x.name)}</button>`).join('')}<button onclick="newScenario()">+ New</button></span><button class="bk" onclick="renameScenario()">Rename</button><button class="bk" onclick="backToWork()">Back to working board</button>`;
+ band.innerHTML=`<b>${esc(sc.name)}</b><span>Not your working board. Changes here don't touch it.</span><span class="sctabs">${scens().map(x=>`<button class="${x.id===SCN?'on':''}" onclick="openScenario('${x.id}')">${esc(x.name)}</button>`).join('')}<button onclick="newScenario()">+ New</button></span><button class="bk" onclick="lineup()">Line up all scenarios</button><button class="bk" onclick="renameScenario()">Rename</button><button class="bk" onclick="backToWork()">Back to working board</button>`;
  if(!dr){dr=document.createElement('div');dr.id='scndrawer';document.body.appendChild(dr)}
  const other=scnCmp==='work'||!scens().some(x=>x.id===scnCmp&&x.id!==SCN)?'work':scnCmp;
  let A;if(other==='work'){if(workMKey!==WORK){workM=metrics(JSON.parse(WORK));workMKey=WORK}A=workM}else A=metrics(scens().find(x=>x.id===other).st);
@@ -1221,6 +1236,28 @@ function drawLeads(){document.querySelectorAll('.mbwrap').forEach(w=>{const svg=
   g+=`<path d="M${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke="#bd5103" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="#bd5103"/><path d="M${x2-8} ${y2-5} L${x2} ${y2} L${x2-8} ${y2+5}" fill="none" stroke="#bd5103" stroke-width="2"/>`});
  svg.innerHTML=g})}
 window.addEventListener('resize',()=>requestAnimationFrame(drawLeads));
+
+
+// ===== LINE-UP of all scenarios
+let luOpen=false;
+function lineup(){luOpen=true;drawLineup()}
+function closeLineup(){luOpen=false;const e=document.getElementById('lineup');e&&e.remove()}
+function drawLineup(){if(!SCN)return closeLineup();scnSync();PROD.luHide=PROD.luHide||[];
+ const boards=[{id:'work',name:'Working board',st:JSON.parse(WORK)}].concat(scens().map(x=>({id:x.id,name:x.name,st:x.st})));
+ const ms=boards.map(b=>Object.assign(b,{m:metrics(b.st)}));const W=ms[0].m;const shown=ms.filter(b=>b.id==='work'||!PROD.luHide.includes(b.id));
+ const dayIn=(M,sc)=>{for(const k in M.days)if(M.days[k].scenes.includes(sc))return +k;return null};
+ const tell=M=>{let n=0;for(const c of new Set(Object.keys(W.cast).concat(Object.keys(M.cast)))){for(const k of new Set(Object.keys(W.days).concat(Object.keys(M.days)))){const p=(W.days[k]||{cast:{}}).cast[c],q=(M.days[k]||{cast:{}}).cast[c];if(!!p!==!!q||p&&q&&(p.call!==q.call||p.out!==q.out)){n++;break}}}return n};
+ const rows=[['Shoot days',M=>M.ndays,v=>v],['Total day length',M=>M.total,hm],['Longest day',M=>Math.max(0,...Object.values(M.days).map(d=>d.len)),hm],['Days over the limit',M=>Object.values(M.days).filter(d=>d.len>M.maxDay*60).length,v=>v],
+  ['Company moves',M=>M.moves,v=>v],['Rule and limit problems',M=>M.fails,v=>v],['Unscheduled scenes',M=>M.bone.length,v=>v],['Cast work days (all cast)',M=>Object.values(M.castDays).reduce((a,x)=>a+x,0),v=>v],['Cast to tell vs working board',M=>tell(M),v=>v]];
+ let h=`<div class="luh"><h2>Line-up · ${shown.length} boards</h2><span>Lower is better in every row. <b class="best">Best</b> marks the lowest; ties share it.</span><button class="btn" onclick="closeLineup()">Close</button></div>
+ <div class="luinc">Include: ${ms.filter(b=>b.id!=='work').map(b=>`<label><input type="checkbox" ${PROD.luHide.includes(b.id)?'':'checked'} onchange="PROD.luHide=this.checked?PROD.luHide.filter(x=>x!=='${b.id}'):PROD.luHide.concat('${b.id}');drawLineup()"> ${esc(b.name)}</label>`).join('')}</div>
+ <table class="lut"><thead><tr><th></th>${shown.map(b=>`<th class="${b.id===SCN?'act':''}">${esc(b.name)}${b.id!=='work'?`<button class="lulink" onclick="luOpenCmp('${b.id}')">Compare in full</button>`:''}</th>`).join('')}</tr></thead><tbody>
+ ${rows.map(([l,f,fmt])=>{const vals=shown.map(b=>f(b.m));const mn=Math.min(...vals);const allSame=vals.every(v=>v===vals[0]);return `<tr><td><b>${l}</b></td>${vals.map((v,i)=>{const w=f(W);const d=shown[i].id==='work'?'':v===w?'':`<span class="lud">${v>w?'+':'−'}${fmt(Math.abs(v-w))}</span>`;return `<td class="${!allSame&&v===mn?'isbest':''}">${fmt(v)} ${d}${!allSame&&v===mn?'<b class="best">Best</b>':''}</td>`}).join('')}</tr>`}).join('')}</tbody></table>
+ <div class="lucols" style="grid-template-columns:repeat(${shown.length},minmax(230px,1fr))">${shown.map(b=>{const M=b.m;const ks=Object.keys(M.days).map(Number).sort((x,y)=>x-y);
+  return `<div class="luc"><div class="luch ${b.id===SCN?'act':''}">${esc(b.name)}</div>${ks.map(k=>{const d=M.days[k];const over=d.len>M.maxDay*60;return `<div class="lud2"><div class="ludh ${over?'over':''}">Day ${k} · ${hm(d.len)}${over?' · over':''}</div>${d.rows.filter(r=>r.t==='STRIP').map(r=>{const mv=b.id!=='work'&&dayIn(W,r.sc)!==k;return `<div class="lus ${mv?'mv':''}" style="background:${r.color};color:${r.fg}"><b>${esc(r.sc)}</b> ${esc(r.set)}${mv?`<i>${dayIn(W,r.sc)?'from Day '+dayIn(W,r.sc):'from boneyard'}</i>`:''}</div>`}).join('')}</div>`}).join('')}${M.bone.length?`<div class="lud2"><div class="ludh bone">Boneyard · ${M.bone.length}</div>${M.bone.map(sc=>`<div class="lus">${esc(sc)} ${esc(M.set[sc]||'')}</div>`).join('')}</div>`:''}</div>`}).join('')}</div>
+ <div class="hint">Orange outlines are strips on a different day from the working board.</div>`;
+ let e=document.getElementById('lineup');if(!e){e=document.createElement('div');e.id='lineup';document.body.appendChild(e)}e.innerHTML=`<div class="lubox">${h}</div>`}
+function luOpenCmp(id){closeLineup();if(id!==SCN)openScenario(id);scnCmp='work';scnOpen=true;scnChrome()}
 
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
