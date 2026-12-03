@@ -35,22 +35,22 @@ def leaf(x, y, L, rot):
 def symbol():
     o = []
     # back pages
-    o.append(f'<rect x="104" y="48" width="208" height="304" rx="12" fill="{BG}" stroke="{CREAM}" stroke-width="13"/>')
+    o.append(f'<rect x="120" y="48" width="208" height="304" rx="12" fill="{BG}" stroke="{CREAM}" stroke-width="13"/>')
     # wedge tab between pages, plus leaf
-    o.append(leaf(312, 104, 74, -32))
-    o.append(wedge(310, 176, 74))
+    o.append(leaf(328, 104, 74, -32))
+    o.append(wedge(326, 176, 74))
     # cover
-    o.append(f'<rect x="80" y="34" width="226" height="324" rx="14" fill="{BG}" stroke="{CREAM}" stroke-width="15"/>')
+    o.append(f'<rect x="80" y="34" width="242" height="324" rx="14" fill="{BG}" stroke="{CREAM}" stroke-width="15"/>')
     o.append(f'<rect x="80" y="34" width="20" height="324" rx="10" fill="{CREAM}"/>')
     for y in (98, 196, 294):
         o.append(f'<rect x="87" y="{y-10}" width="40" height="20" rx="10" fill="{OR}" stroke="{BG}" stroke-width="6"/>')
     # label with CF
-    o.append(f'<rect x="132" y="128" width="148" height="118" rx="10" fill="{CREAM}"/>')
-    o.append(f'<text x="206" y="219" text-anchor="middle" font-family="EBG" font-weight="700" font-style="italic" font-size="96" fill="{OR}">CF</text>')
+    o.append(f'<rect x="130" y="128" width="170" height="118" rx="10" fill="{CREAM}"/>')
+    o.append(f'<text x="207.2" y="216" text-anchor="middle" font-family="EBG" font-weight="700" font-style="italic" font-size="90" fill="{OR}">CF</text>')
     return "".join(o)
 
 
-BOX = (73, 27, 384, 365)  # symbol bounds incl. leaf/wedge
+BOX = (73, 27, 400, 365)  # symbol bounds incl. leaf/wedge
 
 
 def place(size, cx, cy):
@@ -63,7 +63,7 @@ def tile(size):
             f'<rect width="512" height="512" fill="{BG}"/><g transform="{place(size, 256, 256)}">{symbol()}</g></svg>')
 
 
-T = {"app": tile(392), "web": tile(468), "mask": tile(300)}
+T = {"app": tile(392), "web": tile(446), "mask": tile(300)}
 h = ['<html><head><style>@font-face{font-family:EBG;src:url(eb-garamond-latin-700-italic.woff2);font-weight:700;font-style:italic}body{margin:0}div{width:512px;height:512px;display:inline-block}</style></head><body>']
 for k, v in T.items():
     h.append(f'<div id="g_{k}">{v}</div>'); open(f"grove_{k}.svg", "w").write(v)
