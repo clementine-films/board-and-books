@@ -405,6 +405,14 @@ body.inscn .main{padding-bottom:90px}
 .lysel{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700}.lysel select{font:inherit;font-weight:400;padding:3px 6px}
 .lywrap{display:grid;grid-template-columns:220px minmax(0,640px);gap:18px;align-items:start}.lylist{display:flex;flex-direction:column;background:#fff;border:1px solid #d9d2c4}.lylist button{border:0;border-bottom:1px solid #eee5d6;background:#fff;text-align:left;font:inherit;font-weight:700;font-size:13px;padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between}.lylist button.on{background:#1a1a1a;color:#fff}.lylist button span{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase}.lylist .add{font-weight:700}
 .lytop{display:flex;gap:8px;margin-bottom:10px}.lytop input{flex:1;font:inherit;font-size:15px;font-weight:700;border:1px solid #bdb5a6;padding:5px 8px}.lyt tr.off td{background:#f1ece3}.lyt tr.off b{text-decoration:line-through}.lyw{width:60px;font:inherit;border:1px solid #bdb5a6;padding:2px 5px}.lyk{font-size:11px;font-style:italic}.lyph{font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:24px 0 8px}
+tr.strip.msel td{box-shadow:inset 0 3px 0 #bd5103,inset 0 -3px 0 #bd5103}tr.strip.msel td:first-child{box-shadow:inset 0 3px 0 #bd5103,inset 0 -3px 0 #bd5103,inset 4px 0 0 #bd5103}
+#msbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:#111;color:#fff;display:flex;gap:10px;align-items:center;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;max-width:90vw}#msbar span{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#msbar select{font:inherit;padding:3px 6px}#msbar .btn{background:#fff;color:#111}#msbar .btn.or{background:#bd5103;color:#fff;border-color:#bd5103}
+.plusm{position:fixed;z-index:80;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;min-width:190px}.plusm button{border:0;border-bottom:1px solid #eee5d6;background:#fff;text-align:left;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;color:#111}.plusm button:hover{background:#f6f1e7}.plusm .hi{font-weight:700;background:#fdf0e3}
+.addov{position:fixed;inset:0;z-index:90;background:rgba(17,17,17,.45);display:flex;align-items:center;justify-content:center}.adbox{background:#fff;width:min(860px,94vw);max-height:86vh;display:flex;flex-direction:column;border-top:6px solid #bd5103}.adh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}.adh h2{margin:0;font-family:"EB Garamond",serif;font-size:26px}.adh .x{border:0;background:none;font-size:20px;cursor:pointer}
+.adt{display:flex;gap:12px;align-items:center;padding:6px 18px 10px}.adt input{flex:1;font:inherit;border:1px solid #bdb5a6;padding:7px 9px}.adl{overflow:auto;padding:0 18px 10px}.adl h3{font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:12px 0 6px}
+.adr{display:grid;grid-template-columns:22px 44px 120px 1fr 64px auto;gap:10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid #eee5d6;font-size:12.5px;cursor:pointer}.adr.on{background:#fdf0e3}.adr .ads{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adr em{font-style:normal;font-weight:700;font-size:11px}
+.adf{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid #d9d2c4}.adf span{flex:1;font-size:12.5px;font-weight:700}
+tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;border-bottom:1px dashed #bdb5a6}tr.emptyday span{font-weight:700;margin-right:14px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -688,7 +696,7 @@ function schedHTML(E){const L=E.L,fails={},rowFail={};window._why={};for(const r
  return h}
 function stripRow(r,d,fails,i){const why=(window._why||{})[r.sc];const sc=r.sc,s=S[sc],e=est(sc),bg=stripColor(s),st=`style="background:${bg};color:${stripFg(s)}"`;
  const cin=(fn,val,cls,bold,mk)=>`<td class="r ${cls||''}" ${st}><span class="cbw">${mk||''}<input class="cb" style="width:${String(val).length+1.6}ch;${bold?'font-weight:900':''}" value="${val}" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" onchange="${fn}"></span></td>`;
- return `<tr class="strip ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
+ return `<tr data-sc="${sc}" class="strip ${MSEL.includes(String(sc))?'msel':''} ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
  <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">${fails[sc]?`<span class="errbar" title="Show the problem" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${sc}${fails[sc]?`<span class="flag2" title="Show the problem" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}</td><td ${st}>${s.ie}</td><td ${st}>${s.dn}</td>
  <td ${st}><div class="set">${s.set}</div><div class="syn2">${s.syn}</div></td><td ${st}>${s.loc}</td><td class="r" ${st}>${pages(s.e8)}</td><td ${st}>${s.cast.join(', ')}</td><td class="r" ${st}>${s.bg||'—'}</td>
  ${cin(`setS('${sc}','setups',this.value===''?null:+this.value)`,V(sc,'setups'),'ga',0,SG(sc,'setups'))}${cin(`setS('${sc}','shots',this.value===''?null:+this.value)`,V(sc,'shots'),'',0,SG(sc,'shots'))}${cin(`setBlock('${sc}',this.value)`,hm(e.used.block),'gb',0,SG(sc,'block'))}<td class="r adjc" ${st}><button class="adjb" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button></td><td class="r dur" ${st}><b>${hm(e.total)}</b></td>
@@ -725,7 +733,8 @@ function addBanner(d){const t=nbT.value,x=nbX.value.trim()||t,v=nbL.value.trim()
  BOARD[d].splice(after+1,0,b);toast('Banner added');render()}
 let selDay=null,selB=null;function pickDay(d){selDay=d;selSc=null;selB=null;render()}
 function pickBan(d,i){selB={d,i};selSc=null;selDay=null;render()}
-function insBan(d,i){BOARD[d].splice(i+1,0,{t:'MOVE',label:'COMPANY MOVE'});selB={d,i:i+1};selSc=null;selDay=null;render();setTimeout(()=>{const x=document.getElementById('bnX');x&&x.focus()},0)}
+function insBanT(d,i,t){BOARD[d].splice(i+1,0,{t,label:t==='MOVE'?'COMPANY MOVE':t==='MEAL'?'MEAL':t==='HOLD'?'HOLD':t==='RESET'?'RESET':''});if(t==='HOLD')BOARD[d][i+1].until=null;selB={d,i:i+1};selSc=null;selDay=null;render()}
+function insBanOld(d,i){BOARD[d].splice(i+1,0,{t:'MOVE',label:'COMPANY MOVE'});selB={d,i:i+1};selSc=null;selDay=null;render();setTimeout(()=>{const x=document.getElementById('bnX');x&&x.focus()},0)}
 function banPanel(E,d,i){const r=E.L[d].rows[i],b=BOARD[d][i],bad=E.res.filter(x=>x.st==='FAIL'&&x.day==d&&x.row===b.t);
  return `<div class="phd" style="background:#efede6"><div class="k"><h2>${b.t} banner</h2><button class="x" onclick="selB=null;render()">✕</button></div><div>Day ${d} · ${clock(r.start)} – ${clock(r.end)}</div></div>
  <div class="sec"><h3>Banner</h3><div class="g2"><div class="f"><label>Type</label><select onchange="BOARD[${d}][${i}].t=this.value;if(this.value==='HOLD'&&!BOARD[${d}][${i}].until)BOARD[${d}][${i}].until=${Math.round(r.end)};render()">${['PREP','MEAL','MOVE','HOLD','RESET','WRAP','NOTE'].map(t=>`<option ${t===b.t?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -993,6 +1002,7 @@ function moveDrag(ev){if(!dg)return;if(Math.abs(ev.clientY-dg.startY)>4)dg.moved
  dg.vy=ev.clientY<r.top+70?-1:ev.clientY>r.bottom-70?1:0;if(dg.vy&&!dg.timer)dg.timer=setInterval(()=>{if(dg&&dg.vy)m.scrollTop+=dg.vy*16},16);if(!dg.vy&&dg.timer){clearInterval(dg.timer);dg.timer=null}
  clearInd();const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el){dg.target=null;return}
  if(el.closest('#bonebox')&&dg.sc){document.getElementById('bonebox').style.outline='3px solid #bd5103';dg.target={bone:true};return}
+ const dh=el.closest('tr.dh[data-day]');if(dh){const d=+dh.dataset.day;dh.classList.add('dropline','dropafter');dg.target={d,i:BOARD[d].findIndex(r=>r.t==='WRAP')};return}
  const tr=el.closest('tr[data-d]');if(!tr||tr.dataset.d==='0'){dg.target=null;return}
  const d=+tr.dataset.d,i=+tr.dataset.i,rect=tr.getBoundingClientRect(),after=ev.clientY>rect.top+rect.height/2&&!tr.classList.contains('end');
  tr.classList.add('dropline');if(after)tr.classList.add('dropafter');dg.target={d,i:after?i+1:i};}
@@ -1471,6 +1481,49 @@ function lyPrev(){const d=Object.keys(BOARD)[0];if(!d)return '<div class="why">A
  return `<div class="dayblock"><table class="bd">${colgroup()}<thead>${colHead()}</thead><tbody>${rows.map((r,i)=>r.t==='STRIP'?stripRow(r,d,{},i):`<tr class="ban ${r.t}"><td class="hd"></td><td colspan="8" class="bl"><span class="btag">${r.t}</span><span class="blab">${esc(r.label||'')}</span></td><td colspan="4"></td><td class="r dur"><b>${hm(r.dur)}</b></td><td class="r">${clock(r.start)}</td><td class="r">${clock(r.end)}</td></tr>`).join('')}</tbody></table></div>`}
 function lyMv(i,dx){const c=lys()[lyEd].cols;const j=i+dx;if(j<0||j>=c.length)return;[c[i],c[j]]=[c[j],c[i]];render()}
 function lyDel(){P.layouts.splice(lyEd,1);if(P.layout>=P.layouts.length)P.layout=P.layouts.length-1;else if(P.layout>lyEd)P.layout--;lyEd=P.layout;render()}
+
+
+// ===== moving many scenes: multi-select, Move to, + Scene picker =====
+let MSEL=[],msAnchor=null;
+document.addEventListener('click',e=>{if(!(e.metaKey||e.shiftKey))return;const tr=e.target.closest&&e.target.closest('tr.strip[data-sc]');if(!tr||!main.contains(tr)||e.target.closest('input,button'))return;e.stopPropagation();e.preventDefault();
+ const sc=tr.dataset.sc;if(e.shiftKey&&msAnchor){const all=[...main.querySelectorAll('tr.strip[data-sc]')].map(x=>x.dataset.sc);let a=all.indexOf(msAnchor),b=all.indexOf(sc);if(a>b)[a,b]=[b,a];for(const x of all.slice(a,b+1))if(!MSEL.includes(x))MSEL.push(x)}
+ else{MSEL=MSEL.includes(sc)?MSEL.filter(x=>x!==sc):MSEL.concat(sc);msAnchor=sc}selSc=null;render()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MSEL.length){MSEL=[];render()}});
+const boardOrder=()=>{const o=[...BONE.map(String)];for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))for(const r of BOARD[d])if(r.t==='STRIP')o.push(String(r.sc));return o};
+function moveMany(list,d,pos,at){const ord=boardOrder();list=[...list].sort((a,b)=>ord.indexOf(String(a))-ord.indexOf(String(b)));const items=[];
+ for(const sc of list){const from=dayOf(BOARD,sc);if(from){const k=BOARD[from].findIndex(r=>r.sc==sc);if(k>=0){const [it]=BOARD[from].splice(k,1);items.push(it);if(from==d&&at!=null&&k<at)at--}}else{const o=BONE.find(x=>x==sc);BONE=BONE.filter(x=>x!=sc);items.push({t:'STRIP',sc:o!=null?o:sc})}}
+ if(d==='bone'){for(const it of items)BONE.push(it.sc);return}
+ const rows=BOARD[d];const wrap=rows.findIndex(r=>r.t==='WRAP');const prep=rows[1]&&rows[1].t==='PREP'?2:1;
+ let i=at!=null?at:pos==='first'?prep:(wrap<0?rows.length:wrap);i=Math.max(prep,Math.min(i,wrap<0?rows.length:rows.findIndex(r=>r.t==='WRAP')));rows.splice(i,0,...items)}
+function msMove(){const v=msD.value,pos=msP.value;let d=v;if(v==='new'){addDay();d=Math.max(...Object.keys(DAYS).map(Number))}else if(v!=='bone')d=+v;
+ const n=MSEL.length;moveMany(MSEL,d,pos);MSEL=[];render();toast(`${n} scene${n===1?'':'s'} moved to ${d==='bone'?'the boneyard':'Day '+d}. ⌘Z undoes it.`)}
+function msBar(){let b=document.getElementById('msbar');if(!MSEL.length||page!=='Schedule'){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='msbar';document.body.appendChild(b)}const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
+ b.innerHTML=`<b>${MSEL.length} scene${MSEL.length===1?'':'s'} selected</b><span>Sc ${MSEL.join(', ')}</span><label>Move to</label><select id="msD">${ks.map(k=>`<option value="${k}">Day ${k}${DAYS[k].date?' · '+esc(DAYS[k].date):''}</option>`).join('')}<option value="new">New day</option><option value="bone">Boneyard</option></select><select id="msP"><option value="last">end of day</option><option value="first">start of day</option></select><button class="btn or" onclick="msMove()">Move</button><button class="btn" onclick="MSEL=[];render()">Clear</button>`}
+// + menu on any row: Scene(s) or a banner
+function insBan(d,i){closePlus();const btn=event&&event.target;const r=btn?btn.getBoundingClientRect():{left:300,bottom:300};const m=document.createElement('div');m.id='plusm';m.className='plusm';
+ m.innerHTML=`<button class="hi" onclick="closePlus();addScenes(${d},${i})">Scene(s)…</button>`+['MOVE','MEAL','HOLD','RESET','NOTE'].map(t=>`<button onclick="closePlus();insBanT(${d},${i},'${t}')">${t==='MOVE'?'Company move':t[0]+t.slice(1).toLowerCase()} banner</button>`).join('');
+ m.style.left=(r.left)+'px';m.style.top=(r.bottom+4)+'px';document.body.appendChild(m);setTimeout(()=>document.addEventListener('mousedown',plusOut),0)}
+function plusOut(e){if(!e.target.closest('#plusm'))closePlus()}
+function closePlus(){const m=document.getElementById('plusm');if(m)m.remove();document.removeEventListener('mousedown',plusOut)}
+let addCtx=null;
+function addScenes(d,i){addCtx={d,i,sel:[],q:''};drawAdd()}
+function drawAdd(){let w=document.getElementById('addsc');if(!addCtx){if(w)w.remove();return}if(!w){w=document.createElement('div');w.id='addsc';w.className='addov';document.body.appendChild(w)}
+ const q=addCtx.q.toLowerCase();const hit=sc=>{const s=S[sc];return !q||(sc+' '+s.set+' '+s.syn+' '+s.loc+' '+s.ie+' '+s.dn).toLowerCase().includes(q)};
+ const row=(sc,where)=>{const s=S[sc],on=addCtx.sel.includes(String(sc));return `<label class="adr ${on?'on':''}" style="border-left:8px solid ${stripColor(s)}"><input type="checkbox" ${on?'checked':''} onchange="adTog('${sc}')"><b>${sc}</b><span>${s.ie} · ${s.dn}</span><span class="ads"><b>${esc(s.set)}</b> ${esc(s.syn)}</span><span>${pages(s.e8)} pgs</span>${where?`<em>${where}</em>`:''}</label>`};
+ const bone=BONE.filter(hit),sched=[];for(const k of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))for(const r of BOARD[k])if(r.t==='STRIP'&&hit(r.sc))sched.push([r.sc,k]);
+ const vis=bone.map(String).concat(sched.map(x=>String(x[0])));
+ w.innerHTML=`<div class="adbox"><div class="adh"><h2>Add scenes to Day ${addCtx.d}</h2><button class="x" onclick="addCtx=null;drawAdd()">✕</button></div>
+ <div class="adt"><input id="adQ" placeholder="Search scene number, set, synopsis, location" value="${esc(addCtx.q)}" oninput="addCtx.q=this.value;drawAdd();const i=document.getElementById('adQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><button class="lnk" onclick="addCtx.sel=[...new Set(addCtx.sel.concat(${JSON.stringify(bone.map(String)).replace(/"/g,"'")}))];drawAdd()">Select all unscheduled</button>${addCtx.sel.length?`<button class="lnk" onclick="addCtx.sel=[];drawAdd()">Clear</button>`:''}</div>
+ <div class="adl"><h3>Unscheduled · ${bone.length}</h3>${bone.map(sc=>row(sc)).join('')||'<div class="why">None.</div>'}${sched.length?`<h3>Already on a day · picking one moves it here</h3>${sched.map(([sc,k])=>row(sc,'Day '+k)).join('')}`:''}</div>
+ <div class="adf"><span>${addCtx.sel.length} selected${addCtx.sel.length?' · Sc '+addCtx.sel.join(', '):''}</span><button class="btn" onclick="addCtx=null;drawAdd()">Cancel</button><button class="btn or" ${addCtx.sel.length?'':'disabled'} onclick="adDo()">Add ${addCtx.sel.length||''} scene${addCtx.sel.length===1?'':'s'}</button></div></div>`}
+function adTog(sc){const a=addCtx.sel;addCtx.sel=a.includes(sc)?a.filter(x=>x!==sc):a.concat(sc);drawAdd()}
+function adDo(){const {d,i,sel}=addCtx;addCtx=null;drawAdd();moveMany(sel,d,null,i+1);render();toast(`${sel.length} scene${sel.length===1?'':'s'} added to Day ${d}`)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&addCtx){addCtx=null;drawAdd()}});
+// empty day prompt + selection bar after each render
+{const _r=render;render=function(){_r();if(!PROD)return;msBar();if(page!=='Schedule'||schTab!=='Board')return;
+ main.querySelectorAll('.dayblock').forEach(db=>{const dh=db.querySelector('tr.dh[data-day]');if(!dh||db.querySelector('tr.strip'))return;const d=+dh.dataset.day;const prep=BOARD[d].findIndex(r=>r.t==='PREP');const after=db.querySelector(`tr[data-d="${d}"][data-i="${prep}"]`)||db.querySelector('tbody tr');if(!after)return;
+  const tr=document.createElement('tr');tr.className='emptyday';tr.innerHTML=`<td colspan="${after.parentNode.closest('table').querySelector('colgroup').children.length}"><span>No scenes on Day ${d} yet.</span><button class="btn or" onclick="addScenes(${d},${prep<0?0:prep})">+ Add scenes</button></td>`;after.after(tr)})}}
 
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
