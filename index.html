@@ -418,6 +418,9 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sugbx{position:relative;border:1.5px dashed #bd5103;background:#fff;padding:10px 34px 10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.55}.sugbx .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:15px;cursor:pointer;font-weight:700}
 .egrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px;margin-bottom:12px}.ef label{display:block;font-size:11px;font-weight:700;margin-bottom:3px}.ef span{display:flex;align-items:center;gap:4px}.ef input,.ef select{width:100%;font:inherit;font-size:13px;border:1px solid #bdb5a6;padding:5px 6px;background:#fff}.ef em{font-style:normal;font-size:12px}
 .eline{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:#fff;border:1px solid #e0cbb6;padding:9px 11px;margin-bottom:6px;font-size:12.5px}.eline b{font-size:13.5px}.eline span{font-size:15px;font-weight:900;white-space:nowrap}.eline.etot{background:#1a1a1a;color:#fff;border-color:#1a1a1a}.eline.etot span{font-size:18px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;font:italic 700 10px Georgia,serif;cursor:pointer;padding:0;vertical-align:1px;margin-left:3px}.ibtn:hover{background:#111;color:#fff}
+.infop{position:fixed;z-index:95;width:300px;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:10px 12px;font-size:12.5px;line-height:1.5;color:#111}.infop b:first-child{display:block;font-size:13px;margin-bottom:4px}
+.bd thead th .unit{font-size:10px;font-weight:400;letter-spacing:0;margin-top:1px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -553,8 +556,8 @@ let page='Schedule',selSc=null,drag=null,openHow=false;
 // ===== helpers =====
 const pad=n=>String(n).padStart(2,'0');
 const clock=m=>{m=Math.round(m);let h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(mm)+' '+ap};
-const hm=m=>{m=Math.round(m);const neg=m<0;m=Math.abs(m);const h=Math.floor(m/60),mm=m%60;return (neg?'−':'')+(h?h+' hr'+(mm?' '+mm+' min':''):mm+' min')};
-const hms=m=>{const t=Math.round(m*60),h=Math.floor(t/3600),mi=Math.floor(t%3600/60),se=t%60;return pad(h)+':'+pad(mi)+':'+pad(se)};
+const hm=m=>{m=Math.round(m);const neg=m<0;m=Math.abs(m);return (neg?'−':'')+pad(Math.floor(m/60))+':'+pad(m%60)};
+const hms=m=>hm(m);
 const toDur=v=>{v=String(v).trim().toLowerCase();{const h=v.match(/(\d+(?:\.\d+)?)\s*h/),mi=v.match(/(\d+(?:\.\d+)?)\s*m(?!o)/);if(h||mi)return (h?+h[1]*60:0)+(mi?+mi[1]:0)}const p=v.split(':');if(p.length===2&&p[0]!==''&&!isNaN(p[0])&&!isNaN(p[1]))return (+p[0])*60+(+p[1]);return isNaN(+v)||v===''?null:+v};
 const toClock=v=>{const m=String(v).trim().toUpperCase().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/);if(!m)return null;let h=+m[1];if(m[3]==='PM'&&h<12)h+=12;if(m[3]==='AM'&&h===12)h=0;return h*60+(+m[2])};
 const pages=e=>{const w=Math.floor(e/8),r=e%8;return (w?w+(r?' ':''):'')+(r?r+'/8':'')||'0'};
@@ -667,7 +670,7 @@ function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();c
  main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E)+valHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Layouts'?lyHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
  renderPanel(E);if(page==='Rules & Validation')render2();chrome();scnChrome();requestAnimationFrame(drawLeads);saveSoon();}
 const film=()=>P.format==='Film';
-const COLS=[['hd',28,''],['sc',52,'Scene'],['ie',46,'I/E'],['dn',92,'D/N'],['syn',0,'Set & synopsis'],['loc',130,'Shooting location'],['pg',56,'Pages','r'],['cast',58,'Cast'],['bg',40,'BG','r'],['es',62,'Setups','r ga'],['esh',52,'Shots','r'],['blk',122,'Block & Rehearse','r gb'],['adj',68,'Adjust','r'],['dur',96,'Duration','r'],['st',80,'Start','r'],['en',80,'End','r']];
+const COLS=[['hd',28,''],['sc',52,'Scene'],['ie',46,'I/E'],['dn',92,'D/N'],['syn',0,'Set & synopsis'],['loc',130,'Shooting location'],['pg',56,'Pages','r'],['cast',58,'Cast'],['bg',40,'BG','r'],['es',62,'Setups','r ga'],['esh',52,'Shots','r'],['blk',122,'Block & Rehearse','r gb'],['adj',68,'Adjust','r'],['dur',96,'Duration<div class="unit">(hh:mm)</div>','r'],['st',80,'Start','r'],['en',80,'End','r']];
 const colgroup=()=>`<colgroup>${COLS.map(c=>c[1]?`<col style="width:${c[1]}px">`:'<col>').join('')}</colgroup>`;
 const NCOL=COLS.length;
 function colHead(){return `<tr class="gh"><th colspan="9"></th><th colspan="3" class="grp">Estimate</th><th colspan="4"></th></tr><tr class="ch">${COLS.map(c=>`<th class="${c[3]||''}">${c[2]}</th>`).join('')}</tr>`}
@@ -723,7 +726,7 @@ function dayPanel(E,d){const l=E.L[d],D=DAYS[d],issues=E.res.filter(r=>r.day==d&
  <div class="sec"><h3>This day</h3><div class="g2"><div>Call → wrap<br><b>${clock(l.call)} → ${clock(l.wrap)}</b></div><div>Day length<br><b>${hm(l.wrap-l.call)}</b></div><div>Meal<br><b>${l.meal?clock(l.meal.start):'None'}</b></div><div>Pages<br><b>${pages(l.rows.filter(r=>r.t==='STRIP').reduce((a,r)=>a+S[r.sc].e8,0))}</b></div></div></div>
  <div class="sec"><h3>Issues on this day</h3>${issues.length?issues.map(r=>`<div class="rl"><span class="st FAIL">FAIL</span><div>${r.text}${r.reason?`<div class="why">${r.reason}</div>`:''}</div></div>`).join(''):'<div class="why">None.</div>'}</div>`}
 function addBanner(d){const t=nbT.value,x=nbX.value.trim()||t,v=nbL.value.trim(),after=+nbA.value;const b={t,label:x};
- if(t==='HOLD'){const m=toClock(v);if(m==null){toast('Type the hold-until time, e.g. 3:50 PM');return}b.until=m}else if(v){const m=toDur(v);if(m==null){toast('Type a length like 45 min or 1 hr 30 min');return}b.ovr=m}
+ if(t==='HOLD'){const m=toClock(v);if(m==null){toast('Type the hold-until time, e.g. 3:50 PM');return}b.until=m}else if(v){const m=toDur(v);if(m==null){toast('Type a length like 00:45 or 01:30');return}b.ovr=m}
  BOARD[d].splice(after+1,0,b);toast('Banner added');render()}
 let selDay=null,selB=null;function pickDay(d){selDay=d;selSc=null;selB=null;render()}
 function pickBan(d,i){selB={d,i};selSc=null;selDay=null;render()}
@@ -803,8 +806,8 @@ function sheetTab(sc,E){const s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc),tab
   <select class="adddept" onchange="if(this.value){(window._showD=window._showD||{})['${sc}'+this.value]=1;render()}"><option value="">+ Add department</option>${DEPTS.filter(k=>k!=='Background'&&!used.includes(k)).map(k=>`<option>${k}</option>`).join('')}</select></div>`}
  if(tab==='Shoot time'){const x=v=>Math.round(v*100)/100;const cp=`crew pace ${x(e.crew)}${e.sp!==1?` (${P.crewName||'production'} ${x(e.base)} × ${esc(s.pace)} ${x(e.sp)})`:''}`;
   if(g&&!s.sugHide)h+=`<div class="sugbx"><button class="x" title="Close" onclick="setS('${sc}','sugHide',true)">✕</button><b>Suggested from the script</b><div>Est. setups: <b>${g.setups}</b> · ${g.why.setups}</div><div>Est. shots: <b>${g.shots}</b> · ${g.why.shots}</div><div>Block & Rehearse: <b>${hm(g.block)}</b> · ${g.why.block}</div><div>Scene pace: <b>${g.run}</b> · ${g.why.run}</div></div>`;
-  const num=(k,l,u)=>`<div class="ef"><label>${l}</label><span><input type="number" min="0" value="${V(sc,k)}" oninput="S['${sc}'].${k}=this.value===''?null:+this.value;stRe('${sc}')">${u?`<em>${u}</em>`:''}</span></div>`;
-  const sel=(k,l,o,cur)=>`<div class="ef"><label>${l}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('')}</select></div>`;
+  const num=(k,l,u)=>`<div class="ef"><label title="${INFO[k][1].replace(/<[^>]+>/g,' ').replace(/"/g,'&quot;')}">${l} ${infoBtn(k)}</label><span><input type="number" min="0" value="${V(sc,k)}" oninput="S['${sc}'].${k}=this.value===''?null:+this.value;stRe('${sc}')">${u?`<em>${u}</em>`:''}</span></div>`;
+  const sel=(k,l,o,cur)=>`<div class="ef"><label title="${INFO[k][1].replace(/<[^>]+>/g,' ').replace(/"/g,'&quot;')}">${l} ${infoBtn(k)}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('')}</select></div>`;
   h+=`<div class="egrid">${num('setups','Est. setups')}${num('shots','Est. shots')}${num('block','Block & Rehearse','min')}${sel('light','Lighting',LIGHTS,s.light||'Full lighting')}${sel('pace','Crew pace · this scene',Object.keys(P.pace),s.pace)}${sel('run','Scene pace',Object.keys(P.run),V(sc,'run'))}</div>${lightSugHTML(sc)}`;
   h+=`<div id="stl">${stLines(sc)}</div>`;
   h+=`<div class="tot" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Adjust</b><div class="lt"><button class="adjb big" onclick="openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'None'}</button></div></div>
@@ -886,9 +889,9 @@ function setupHTML(){
   `<div class="presets">${Object.entries(P.crewPresets).map(([k,v])=>`<button class="${P.crewName===k?'on':''}" onclick="P.crew=${v};P.crewName='${k}';render()"><b>${k}</b><span>${v.toFixed(2)}</span></button>`).join('')}</div>`+
   fld('Production crew pace',P.crew,"P.crew=+this.value;P.crewName='';render()",'×')+Object.keys(DAYS).map(d=>fld(`Day ${d} override`,DAYS[d].crew??'',`DAYS[${d}].crew=this.value===''?null:+this.value;render()`,'×','Blank uses the production pace')).join(''))}
  ${sec('shoot','Shoot time','Your averages for estimating a scene before there is a shot list.',
-  num('Block & Rehearse · default per scene','blockDef','min')+num('Per setup · full lighting','setupMin.Full lighting','min')+num('Per setup · touch-up','setupMin.Touch-up','min')+num('Per setup · available light','setupMin.Available light','min')+num('Per shot','shotMin','min','Frame or lens change and its takes')+num('Per page','pageMin','min','Rolling through the scene; scaled by scene pace'))}
+  num('Block & Rehearse · default per scene','blockDef','min','Used when a scene has no time typed in')+num('Per setup · full lighting','setupMin.Full lighting','min',LIGHT_HELP['Full lighting'])+num('Per setup · touch-up','setupMin.Touch-up','min',LIGHT_HELP['Touch-up'])+num('Per setup · available light','setupMin.Available light','min',LIGHT_HELP['Available light'])+num('Per shot','shotMin','min','Frame or lens change and its takes')+num('Per page','pageMin','min','Rolling through the scene; scaled by scene pace'))}
  ${sec('pace','Paces','Crew pace for a scene multiplies Block & Rehearse, Setups and Shots. Scene pace multiplies Pages: how fast the scene plays against its page length.',
-  `<div class="subh">Crew pace · per scene</div>`+map(P.pace,'×','P.pace')+`<div class="subh">Scene pace</div>`+map(P.run,'×','P.run'),3)}
+  `<div class="subh">Crew pace · per scene</div>`+Object.keys(P.pace).map(k=>fld(k,P.pace[k],`P.pace['${k}']=+this.value;render()`,'×',PACE_HELP[k]||'')).join('')+`<div class="subh">Scene pace</div>`+Object.keys(P.run).map(k=>fld(k,P.run[k],`P.run['${k}']=+this.value;render()`,'×',RUN_HELP[k]||'')).join(''),3)}
  ${sec('elem','Special elements','Added once per scene when that department has an entry in the breakdown. They stack.',map(P.elem,'min','P.elem'))}
  ${sec('ban','Banners','Default length when a banner is added. Each banner can be changed on the board.',Object.keys(P.rows).filter(k=>k!=='NOTE').map(k=>fld(k,P.rows[k],`P.rows['${k}']=+this.value;render()`,'min')).join(''),3)}
  ${sec('rules','Day rules and cast','Agreement limits checked on Validation, and the cast call rule.',
@@ -1512,10 +1515,30 @@ function lightSugHTML(sc){const s=S[sc],g=lightSug(sc);if(!g||s.light||s.lightRe
 
 
 function stLines(sc){const s=S[sc],e=est(sc);const x=v=>Math.round(v*100)/100;const c=e.crew!==1?` × crew pace ${x(e.crew)}`:'';
- const L=(t,m,v)=>`<div class="eline"><div><b>${t}</b><div>${m}</div></div><span>${hm(v)}</span></div>`;
+ const IK={'Block & Rehearse':'block','Setups':'setups','Shots':'shots','Pages':'pages','Special elements':'elements'};const L=(t,m,v)=>`<div class="eline"><div><b>${t}</b> ${infoBtn(IK[t])}<div>${m}</div></div><span>${hm(v)}</span></div>`;
  return L('Block & Rehearse',`${e.blk} min${c}`,e.calc.block)+L('Setups',`${e.n} setup${e.n===1?'':'s'} × ${e.perSetup} min (${e.lv.toLowerCase()})${c}`,e.calc.setups)+L('Shots',`${e.shots} shot${e.shots===1?'':'s'} × ${P.shotMin} min${c}`,e.calc.shots)+L('Pages',`${pages(s.e8)} page${s.e8===8?'':'s'} × ${P.pageMin} min${e.run!==1?` × scene pace ${e.run}`:''}`,e.calc.pages)+L('Special elements',e.els.length?e.els.map(k=>`${k} ${P.elem[k]} min`).join(' + '):'None in the breakdown',e.calc.elements)
   +`<div class="eline etot"><div><b>Duration</b>${s.adj?`<div>Estimate ${hm(e.sum)} · adjusted ${fmtAdj(s.adj)}</div>`:''}</div><span>${hm(e.total)}</span></div>`}
 function stRe(sc){const h=document.getElementById('stl');if(h)h.innerHTML=stLines(sc);clearTimeout(window._stT);window._stT=setTimeout(()=>{const a=document.activeElement,id=a&&a.closest('.ef')?[...document.querySelectorAll('.ef input')].indexOf(a):-1,pos=a&&a.selectionStart;render();if(id>=0){const n=document.querySelectorAll('.ef input')[id];if(n){n.focus()}}},700)}
+
+
+// ===== plain-language help for the estimate =====
+const PACE_HELP={'A · Rehearsed':'Done it before or rehearsed in prep, like a pickup. About a third faster than standard.','B · Simple':'Easy space, few lights, one or two actors. About a fifth faster.','C · Moving':'The crew has momentum: same space, small changes from the scene before. A little faster.','D · Standard':'A typical scene.','E · Demanding':'Tight space, complex movement, many actors or technical work. About a third slower.'};
+const RUN_HELP={'0.75x Balanced':'Plays faster than its page count, like quick back-and-forth dialogue.','1x Standard':'About one minute of screen time per page.','1.25x Long':'Plays longer than the page: pauses, looks, physical action.','1.5x Very long':'Mostly silent or action-driven. Much longer than the page suggests.','2x Extended':'A montage or sequence that runs about twice its page length.'};
+const LIGHT_HELP={'Full lighting':'A proper lighting setup for each new camera position.','Touch-up':'Bounce, negative fill or practicals. No real rig.','Available light':'No lighting. Camera and sound only.'};
+const INFO={
+ setups:['Est. setups','How many times the camera moves to a new position and the space is lit for it. Each setup takes the minutes for the scene’s lighting level.'],
+ shots:['Est. shots','How many different shots you expect: a new frame or lens, and the takes for it. Every shot counts, including the first one in each setup.'],
+ block:['Block & Rehearse','Working out where the actors and camera go, and rehearsing the scene, once for the scene. In minutes.'],
+ light:['Lighting',Object.entries(LIGHT_HELP).map(([k,v])=>`<b>${k}:</b> ${v}`).join('<br>')],
+ pace:['Crew pace · this scene','How fast the crew blocks, sets up and shoots this scene. It multiplies Block & Rehearse, Setups and Shots, together with the production’s crew pace.<br><br>'+Object.entries(PACE_HELP).map(([k,v])=>`<b>${k}:</b> ${v}`).join('<br>')],
+ run:['Scene pace','How long the scene plays compared with its page length. It only changes the Pages line.<br><br>'+Object.entries(RUN_HELP).map(([k,v])=>`<b>${k}:</b> ${v}`).join('<br>')],
+ pages:['Pages','The time it takes to roll through the scene, take after take. Pages × your minutes per page, × scene pace.'],
+ elements:['Special elements','Extra time added automatically when the breakdown has stunts, minors, animals and so on. Set on the Setup page.']};
+function infoBtn(k){return `<button class="ibtn" title="${INFO[k][1].replace(/<[^>]+>/g,' ').replace(/"/g,'&quot;')}" onclick="event.stopPropagation();infoPop(event,'${k}')">i</button>`}
+function infoPop(ev,k){closeInfo();const r=ev.target.getBoundingClientRect();const m=document.createElement('div');m.id='infop';m.className='infop';m.innerHTML=`<b>${INFO[k][0]}</b><div>${INFO[k][1]}</div>`;document.body.appendChild(m);
+ const w=300;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-w+20))+'px';m.style.top=(r.bottom+6)+'px';setTimeout(()=>document.addEventListener('mousedown',infoOut),0)}
+function infoOut(e){if(!e.target.closest('#infop'))closeInfo()}
+function closeInfo(){const m=document.getElementById('infop');if(m)m.remove();document.removeEventListener('mousedown',infoOut)}
 
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
