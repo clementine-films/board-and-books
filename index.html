@@ -665,11 +665,11 @@ const NAV=[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule'
 // ===== strip colors (Design) =====
 const T={'INT':{DAY:'#fff8e7',NIGHT:'#ffe599',MORNING:'#fff4d6',AFTERNOON:'#faebcb','LATE AFTERNOON':'#e3b778',SUNRISE:'#f7dcd0',DAWN:'#f7dcd0',SUNSET:'#f2c4a2',DUSK:'#f2c4a2','MAGIC HOUR':'#f2c4a2'},
  'EXT':{DAY:'#c7ddee',NIGHT:'#b6d7a8',MORNING:'#ddebf7',AFTERNOON:'#9dc3ea','LATE AFTERNOON':'#6a9bd1',SUNRISE:'#d9d2e9',DAWN:'#d9d2e9',SUNSET:'#b4a7d6',DUSK:'#b4a7d6','MAGIC HOUR':'#b4a7d6'}};
-function seedSC(){const rows=['MORNING','DAY','AFTERNOON','LATE AFTERNOON','SUNSET','EVENING','NIGHT','SUNRISE','DAWN','DUSK','MAGIC HOUR'],cols=['INT','EXT','INT/EXT','DREAM'],cell={};
+function seedSC(){const rows=['MORNING','DAY','AFTERNOON','LATE AFTERNOON','SUNSET','EVENING','NIGHT','SUNRISE','DAWN','DUSK','MAGIC HOUR'],cols=['INT','EXT','INT/EXT'],cell={};
  const I={'MORNING':'#fff8e7','DAY':'#fff8e7','AFTERNOON':'#fff8e7','LATE AFTERNOON':'#fff8e7','SUNSET':'#faebcb','EVENING':'#e0edd4','NIGHT':'#b6d7a8','SUNRISE':'#fff8e7','DAWN':'#fff8e7','DUSK':'#e0edd4','MAGIC HOUR':'#faebcb'};
  const X={'MORNING':'#f9d3e0','DAY':'#ffe599','AFTERNOON':'#ffe599','LATE AFTERNOON':'#ffe599','SUNSET':'#ffc448','EVENING':'#ff9d1c','NIGHT':'#9dc3ea','SUNRISE':'#f4b6b6','DAWN':'#f7dcd0','DUSK':'#ffc677','MAGIC HOUR':'#e3b778'};
- for(const r of rows){cell['INT|'+r]={bg:I[r],fg:'#111111'};cell['EXT|'+r]={bg:X[r],fg:'#111111'};cell['INT/EXT|'+r]={bg:X[r],fg:'#111111'};cell['DREAM|'+r]={bg:'#f4b6b6',fg:'#111111'};cell['Other|'+r]={bg:'#ffffff',fg:'#111111'}}
- for(const c of cols.concat('Other'))cell[c+'|Other']={bg:c==='DREAM'?'#f4b6b6':'#ffffff',fg:'#111111'};
+ for(const r of rows){cell['INT|'+r]={bg:I[r],fg:'#111111'};cell['EXT|'+r]={bg:X[r],fg:'#111111'};cell['INT/EXT|'+r]={bg:X[r],fg:'#111111'};cell['Other|'+r]={bg:'#ffffff',fg:'#111111'}}
+ for(const c of cols.concat('Other'))cell[c+'|Other']={bg:'#ffffff',fg:'#111111'};
  return {cols,rows,cell,cont:true,ban:{PREP:{bg:'#d6d6d6',fg:'#111111'},MEAL:{bg:'#eeece1',fg:'#111111'},MOVE:{bg:'#eeece1',fg:'#111111'},HOLD:{bg:'#ffa28b',fg:'#111111'},RESET:{bg:'#eeece1',fg:'#111111'},WRAP:{bg:'#d6d6d6',fg:'#111111'},NOTE:{bg:'#efede6',fg:'#111111'},'Day header':{bg:'#1a1a1a',fg:'#ffffff'},'End of day':{bg:'#1a1a1a',fg:'#ffffff'},'Column headings':{bg:'#3c4650',fg:'#ffffff'}}}}
 let SC=seedSC(),SC_DEFAULT=(()=>{try{const v=localStorage.getItem('bb.colorsDefault');if(v)return JSON.parse(v)}catch(e){}return seedSC()})();
 const CONT=['CONTINUOUS','LATER','MOMENTS LATER','SAME'];
