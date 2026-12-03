@@ -1,0 +1,67 @@
+# Board & Books — Handoff (Dec 3, 2026)
+
+Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `board-and-books` (this app, single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/board-and-books/
+
+## Working rules (always)
+- Confirm what will be built and **mock it up before building**. Once agreed, push live without asking.
+- Collect all feedback on a mockup in one round before building.
+- Mac key conventions (no Home/End). No gray text. American spelling ("colors").
+- Anything typed recalculates automatically: no extra buttons, no notices.
+- Times on the Board display as hh:mm. "(hh:mm)" is labeled only under the stripboard Duration column. In explanations, never write ambiguous times like 0:45; say "45 min".
+- Never price anything on scheduling tools. Never invent numbers or quotes: cite a source or say "my assumption".
+- Don't propose removing estimate factors. Images are never attached automatically.
+- Follow her own templates' conventions exactly (Drive folder "SPRING NARRATIVES 2027" holds the current Shotlist Sequencer and Call Sheet templates).
+- Deploy: bump cache in `sw.js` (`board-vNNN`), commit, `git -c push.negotiate=true push`. Script Desk cache is `scriptdesk-v25`.
+
+## What's live
+- **Board (scheduling):** stripboard, Day Schedule, DOOD, Calendar, Schedule Summary, Layouts, Strip Colors, cast key, availability, multi-select moves.
+- **Scene estimate:** Block & Rehearse (Simple 10 / Moderate 20 / Complex 30 min); Setup 1 lit from scratch (Natural 15 / Minimal 30 / Full 45 min); each later setup = 15 min camera + 2 / 7.5 / 15 min lighting adjustment; takes = setups × 3 × (screen time + 2 min reset); scenes with no setups use 2 hr per page × scene pace. Each line editable.
+- **Print & Reports** (Share group): watermark, packages, Day Schedule portrait blocks, stripboard landscape, Send to Budget & Books (counts only).
+- **Day Players:** tag in Script Desk (between Cast and Background), Board element category with no IDs, "Day players & background" section on the Day Schedule, DOOD, Send.
+- **Sequencer stage 1** (currently in the Board sidebar): Shot List, shot panel, Lighting Key, Timing, Day Shooting Order, Scene Totals, sequenced-day checks in Rules & Validation. Data lives in `SEQ` (`seqDefault`, `seqCalc`).
+
+## Shot List Sequencer — NOT finished. Many edits and changes are still needed.
+Stage 1 is a first pass. Arsh has not reviewed it in depth and expects substantial changes. Review it with her before building anything new on top of it.
+
+Agreed and still to build:
+- Move the Sequencer out of the Board's sidebar into its own tool (see the hub plan below).
+- Script in the shot panel: **Link selected lines** to a shot (lined-script bracket). No scene-script reading on the Shot List table.
+- Upload a script as Final Draft (.fdx) or readable PDF when Script Desk isn't linked (reuse Script Desk's reader).
+- Per shot: **Reference image** upload and **Diagram** upload, plus an "Include Shot Plot diagram" button (never automatic). Shrink images to fit the free Firebase plan.
+- Import shots from Shot Plot: each Shot Plot setup becomes the shot's Light letter.
+- Printing: each day in **portrait**, shooting order or story order, with or without department notes; a separate lined-shots printout chosen in Print & Reports. Nothing squeezed.
+- Department notes stay in the shot panel only (not the table).
+
+Decisions made so far (confirm with her if unsure):
+- Shot List is always in story order; shots are typed in or come from Shot Plot; scene data (slugline, I/E, D/N) comes from the Board.
+- Timing follows her template's formulas: blank Blocking / Rehearsal / Takes / Reset / Override fall back to the Timing page, decided by the shot's place in the day (first shot of scene, reframe = same Light as the shot before, insert, turnaround, ↺ re-light). Lighting and rig changes are charged only on the shooting order.
+- Natural light is set per Lighting Key letter, so it's per shot.
+- Shooting order: days, crew call and banners start from the Board, then are adjusted only in the Sequencer (no notices). Shows Slugline, D/N, Type, Lens, Rig, Movement, Light, Action, Cast. Every time is editable without being marked; Total always adds itself up, and clicking it asks to override.
+- The takes count is set on the Shot List / shot panel only, not on the shooting order.
+
+Open questions / my assumptions to confirm:
+- Natural-light turnaround = 5 min and natural insert = 2 min (my assumptions).
+- Several movements on one shot add their rehearsal minutes together (my call).
+- Shot List "Override" replaces the shot's time on every day; the shooting-order total override applies to that day only (my call).
+- Whether a shot's Base time should also show on the Shot List (she said time belongs on the shooting order).
+
+## Next: the production hub (her plan, Dec 3)
+- Separate tools that share one production's data, grouped by production stage:
+  - **Pre-production:** Scheduling (Board), Shot List Sequencer, Budgeting & Accounting, plus trackers for casting, location scouting, tech-scout notes, permits, and crew/cast agreements and critical info.
+  - **Production:** Call Sheets, DPRs, on-set paperwork (maps, emergency contacts, petty cash, camera logs, continuity reports), receipt tracking.
+  - **Post:** Wrap Book.
+  - **Producer Hat:** problem solving and scenario planning across everything.
+- Opening a project lands on the last-used tool, or lets her pick the interface and tool; any tool can be reached from any screen.
+- The app needs a new name now that it's expanded (open). Suggestion: keep "Producer Hat" for the scenario tool and give the app its own name.
+- My recommendation: stages group the tools on the home screen, but all tools read and write one shared base (scenes, cast, crew, locations, days, money).
+
+Proposed build order:
+1. Shell + shared base; move the Board and Sequencer in as separate tools.
+2. Call Sheets & DPRs (templates are in SPRING NARRATIVES 2027; ask her which DPR is current, not the Yellow Relief one).
+3. Budgeting & Accounting.
+4. Pre-production trackers.
+5. On-set paperwork and receipts (decide where files live; likely Google Drive).
+6. Wrap Book.
+7. Producer Hat.
+
+Decide in the first message of the next session: app name, stage groupings, file storage. Then mock up step 1 (project home, stage picker, tool switcher).
