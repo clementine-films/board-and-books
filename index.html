@@ -422,6 +422,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .infop{position:fixed;z-index:95;width:300px;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:10px 12px;font-size:12.5px;line-height:1.5;color:#111}.infop b:first-child{display:block;font-size:13px;margin-bottom:4px}
 .bd thead th .unit{font-size:10px;font-weight:400;letter-spacing:0;margin-top:1px}
 .cid{border-bottom:1px dotted currentColor}.ckt td{font-size:12.5px}.boardbar .btn.on{background:#111;color:#fff}
+#cidtip{position:fixed;z-index:96;background:#111;color:#fff;padding:6px 10px;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap}#cidtip span{display:block;font-size:12px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -1544,12 +1545,15 @@ function closeInfo(){const m=document.getElementById('infop');if(m)m.remove();do
 
 // ===== cast key in the side panel, names on strips =====
 let castKeyOpen=false;
-function castCell(list){const names=(curLy&&curLy()||{}).castNames;return list.map(c=>{const k=CAST[c];if(!k)return c;const t=`${c} · ${k.ch}${k.actor?' ('+k.actor+')':''}`;return `<span class="cid" title="${esc(t)}">${names?esc(k.ch):c}</span>`}).join(', ')}
+function castCell(list){const names=(curLy&&curLy()||{}).castNames;return list.map(c=>{const k=CAST[c];if(!k)return c;const t=`${c} · ${k.ch}${k.actor?' ('+k.actor+')':''}`;return `<span class="cid" data-tip="${esc(t)}">${names?esc(k.ch):c}</span>`}).join(', ')}
 function castKeyHTML(){const L=window._E?window._E.L:{};const ct=castTimes(L);const ks=Object.keys(CAST).sort((a,b)=>a-b);
  return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>Cast</h2><button class="x" onclick="castKeyOpen=false;render()">✕</button></div><div>${ks.length} cast member${ks.length===1?'':'s'}</div></div>
  <div class="sec"><table class="sdt ckt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Days</th></tr></thead><tbody>${ks.map(k=>{const days=Object.keys(ct).filter(d=>ct[d][k]).map(Number).sort((a,b)=>a-b);return `<tr onclick="castKeyOpen=false;page='Elements';elTab='Cast';castSel='${k}';render()" style="cursor:pointer"><td><b>${k}</b></td><td><b>${esc(CAST[k].ch)}</b></td><td>${esc(CAST[k].actor||'')}</td><td>${days.length?days.join(', '):'—'}</td></tr>`}).join('')}</tbody></table><div class="why" style="margin-top:8px">Click a row to open their Cast record.</div></div>`}
 {const _rp=renderPanel;renderPanel=function(E){if(page==='Schedule'&&castKeyOpen&&!selSc&&!selDay&&!selB){panel.classList.add('open');document.getElementById('pp').innerHTML=castKeyHTML();return}if(selSc||selDay||selB)castKeyOpen=false;_rp(E)}}
 
+document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('.cid[data-tip]');let t=document.getElementById('cidtip');if(!c){if(t)t.remove();return}
+ if(!t){t=document.createElement('div');t.id='cidtip';document.body.appendChild(t)}const [a,b]=c.dataset.tip.split(' (');t.innerHTML=`<b>${a}</b>${b?`<span>${b.replace(/\)$/,'')}</span>`:''}`;const r=c.getBoundingClientRect();t.style.left=r.left+'px';t.style.top=(r.bottom+6)+'px'});
+document.addEventListener('scroll',()=>{const t=document.getElementById('cidtip');if(t)t.remove()},true);
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
 let PROD=null,ACCT=null,lastSaved='',saveT=0,acctT=0;
