@@ -67,8 +67,10 @@ Proposed build order:
 ## Decided Dec 3 (evening)
 - **App name: The Grove.**
 - **Stages:** Pre-Production · Physical Production · Wrap & Post.
-- **File storage:** Google Drive (one folder per production; proposed inside her "Film Production" folder, to confirm).
+- **File storage (must work for other people too):** each user chooses Google Drive or a downloadable ZIP. With Drive, a production folder is created and anything that can't be kept on the site is saved there.
 - **Producer Hat's main report is called "The Squeeze"** (contents still to decide with her).
 - **App icon brief:** black background, follows the Script Desk / Shot Plot family (bold italic CF above a flat symbol), evokes the watermark seal, bridges citrus with production-office utility; no cameras, reels, popcorn or standard clapperboards. Concepts shown: A Wedge Board (clementine slice whose segments are strip colors), B Production Binder (3-ring binder, stripboard bars on the cover, clementine leaf as a divider tab), C Crate Stamp (watermark-style seal with a clementine centre). Awaiting her pick.
 - **Step 1 mockups shown:** Productions home (cards with stage, last-used tool, Drive folder), production stage page (Producer Hat band on top with The Squeeze, three stage columns, shared-base strip), tool switcher (breadcrumb + stage tab row + ⌘K jump panel, ⌘1–3 for live tools). Awaiting one round of feedback before building.
-- Open: keep the `board-and-books` repo/URL or move to a new one for The Grove.
+- **Web address moves to `the-grove`** (rename the repo when step 1 ships; same github.io origin, so browser-saved data carries over; app gets reinstalled once; update manifest/sw scope).
+- **Icon direction:** a mix of the binder and the wedge, legible when small; binder spine thinner than concept B. Website/header mark has NO CF on top: just the symbol next to "The Grove". A login startup page will carry the Clementine Films name. Mixes shown: 1 stripboard cover + wedge tab, 2 wedge on the cover + leaf tab, 3 plain label cover + big wedge tab. Awaiting her pick (and whether the installed-app icon keeps CF).
+- She's collecting all feedback on the three hub screens to send in one message; don't build until it arrives.
