@@ -358,6 +358,15 @@ body.inscn .wrap{outline:4px solid #bd5103;outline-offset:-4px}
 .sdh{display:flex;align-items:center;gap:14px;padding:8px 16px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid #e4ddd0;flex-wrap:wrap}.sdh .tw{border:0;background:none;font:inherit;font-weight:700;cursor:pointer;font-size:13px;color:#111}
 .sds{flex:1;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sds select{font:inherit;font-size:12px}.sdb{display:flex;gap:6px}.sdbody{padding:12px 16px 30px;background:#f6f1e7}
 body.inscn .main{padding-bottom:90px}
+
+.mbwrap{margin-bottom:16px}.mbcols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px;align-items:start}.mbname{font:700 15px "EB Garamond",serif;margin:0 0 6px;font-size:20px}
+.mbd{background:#fff;border:1px solid #d9d2c4}.mbd.none{border-style:dashed}.mbh{background:#1a1a1a;color:#fff;display:flex;gap:12px;align-items:baseline;padding:7px 10px;font-size:12.5px;flex-wrap:wrap}.mbh b{font-size:13.5px}.mbh.over{background:#b00012}.mbd.none .mbh{background:#fff;color:#111}
+.mbd.bone .mbh{background:#fff;color:#111;border-bottom:1px dashed #b9b0a0}
+.mbt{width:100%;border-collapse:collapse;font-size:12px}.mbt td{padding:5px 7px;border-bottom:1px solid rgba(0,0,0,.08);vertical-align:middle;white-space:nowrap}.mbt td.r{text-align:right}.mbt td.sc{font-weight:900;width:34px}.mbt td.mbset{white-space:normal;width:100%}
+.mbb td{background:#eeece1;font-size:11.5px;font-weight:700}.mbtag{border:1px solid #111;padding:0 5px;font-size:10px;letter-spacing:.8px;margin-right:8px}
+.mbs.mv td{box-shadow:inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}.mbs.mv td:first-child{box-shadow:inset 3px 0 0 #bd5103,inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}.mbs.mv td:last-child{box-shadow:inset -3px 0 0 #bd5103,inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}
+.mvn{display:inline-block;margin-left:8px;background:#bd5103;color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px}
+.mbe{background:#1a1a1a;color:#fff;font-size:11.5px;font-weight:700;padding:5px 10px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -1096,7 +1105,7 @@ function versions(){return PROD.versions=PROD.versions||[]}
 function saveVersion(name,auto){const v={id:'v'+Date.now().toString(36),name:name||('Version '+(versions().filter(x=>!x.auto).length+1)),at:Date.now(),auto:!!auto,st:JSON.parse(dataSnap())};versions().unshift(v);if(!auto){toast('Saved as “'+v.name+'”');cmpA=v.id;cmpB='current'}saveNow();return v}
 function metrics(st){const keep=dataSnap();undoBusy=true;setData(clone(st));let m;try{const L=layout(BOARD),ct=castTimes(L),E=evaluate(BOARD);
   const days={};for(const d in L){const l=L[d];days[d]={call:l.call,wrap:l.wrap,len:l.wrap-l.call,date:DAYS[d].date||'',scenes:l.rows.filter(r=>r.t==='STRIP').map(r=>String(r.sc)),moves:l.rows.filter(r=>r.t==='MOVE').length,cast:ct[d]||{},
-   rows:l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END'&&r.end>r.start).map(r=>({t:r.t,sc:r.sc!=null?String(r.sc):null,start:r.start,end:r.end,color:r.t==='STRIP'?stripColor(S[r.sc]):'#d8d2c6'})),locs:[...new Set(l.rows.filter(r=>r.t==='STRIP'&&S[r.sc].loc).map(r=>S[r.sc].loc))]}}
+   rows:l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').map(r=>{const x=r.sc!=null?S[r.sc]:null;const b=r.t!=='STRIP'?(BOARD[d]||[]).find(q=>q===r.src)||null:null;return {t:r.t,sc:r.sc!=null?String(r.sc):null,start:r.start,end:r.end,color:r.t==='STRIP'?stripColor(x):'#d8d2c6',fg:r.t==='STRIP'?stripFg(x):'#111',ie:x?x.ie:'',dn:x?x.dn:'',set:x?x.set:'',pg:x?pages(x.e8):'',cast:x?x.cast.join(', '):'',label:r.t==='STRIP'?'':(r.label||r.t)}}),locs:[...new Set(l.rows.filter(r=>r.t==='STRIP'&&S[r.sc].loc).map(r=>S[r.sc].loc))]}}
   const castDays={};for(const d in ct)for(const c in ct[d])castDays[c]=(castDays[c]||0)+1;
   m={days,ndays:Object.keys(days).length,total:Object.values(days).reduce((a,x)=>a+x.len,0),moves:Object.values(days).reduce((a,x)=>a+x.moves,0),bone:BONE.map(String),fails:E.res.filter(r=>r.st==='FAIL').length,
    res:E.res.filter(r=>r.st==='FAIL').map(r=>({text:r.text,reason:r.reason||'',src:r.src||''})),castDays,cast:clone(CAST),set:Object.fromEntries(Object.keys(S).map(k=>[k,S[k].set])),maxDay:P.maxDay}}
@@ -1146,21 +1155,18 @@ function cmpHTML(A,B,nA,nB){nA=nA||esc(vName(cmpA));nB=nB||esc(vName(cmpB));
  h+=card('Unscheduled',`${bin.length+bout.length} changed`,(bin.map(sc=>row('To boneyard','rm',`<b>Sc ${sc}</b> · ${esc(B.set[sc]||'')} was Day ${dayIn(A,sc)}`,'Not on any day now. It still needs a home.')).join('')+bout.map(sc=>row('Scheduled','add',`<b>Sc ${sc}</b> · ${esc(B.set[sc]||'')} now Day ${dayIn(B,sc)}`,'')).join(''))||'<div class="cnone">No change.</div>');
  h+='</div>';return h}
 function cmpBoards(A,B,moved,nA,nB){const ks=[...new Set(Object.keys(A.days).concat(Object.keys(B.days)))].map(Number).sort((a,b)=>a-b);if(!ks.length)return '';
- const all=[A,B].flatMap(M=>Object.values(M.days));const t0=Math.floor(Math.min(...all.map(d=>d.call))/60)*60,t1=Math.ceil(Math.max(...all.map(d=>d.wrap))/60)*60;
- const LW=150,HW=430,GAP=70,RH=58,TOP=44,W=LW+HW*2+GAP+10,H=TOP+ks.length*RH+8;const x=(side,t)=>LW+(side?HW+GAP:0)+(t-t0)/(t1-t0)*HW;
- let g='';const pos={A:{},B:{}};
- for(const side of [0,1]){const M=side?B:A;g+=`<text x="${LW+(side?HW+GAP:0)}" y="16" class="cbn">${side?nB:nA}</text>`;
-  for(let t=t0;t<=t1;t+=60){const xx=x(side,t);g+=`<line x1="${xx}" y1="26" x2="${xx}" y2="${H-6}" stroke="#e4ddd0"/>`;if(((t-t0)/60)%2===0)g+=`<text x="${xx+2}" y="38" class="cbt">${clock(t).replace(':00','')}</text>`}
-  ks.forEach((k,ri)=>{const d=M.days[k];const y=TOP+ri*RH+10;if(!d){g+=`<text x="${x(side,t0)+4}" y="${y+20}" class="cbx">No Day ${k}</text>`;return}
-   if(M.maxDay&&d.len>M.maxDay*60)g+=`<rect x="${x(side,d.call)}" y="${y-3}" width="${x(side,d.wrap)-x(side,d.call)}" height="36" fill="none" stroke="#b00012" stroke-width="1.5"/>`;
-   for(const r of d.rows){const x0=x(side,r.start),w=Math.max(1,x(side,r.end)-x0);const mv=r.sc&&moved.includes(r.sc);const hh=r.t==='STRIP'?30:14,yy=r.t==='STRIP'?y:y+8;
-    g+=`<rect x="${x0}" y="${yy}" width="${w}" height="${hh}" fill="${r.color}" stroke="${mv?'#bd5103':'#fff'}" stroke-width="${mv?2.5:1}"><title>${r.sc?'Sc '+r.sc+' · ':''}${clock(r.start)}–${clock(r.end)}</title></rect>`;
-    if(r.sc&&w>18)g+=`<text x="${x0+w/2}" y="${y+19}" class="cbs" text-anchor="middle">${esc(r.sc)}</text>`;if(r.sc)pos[side?'B':'A'][r.sc]={x0,x1:x0+w,y:y+15}}})}
- ks.forEach((k,ri)=>{const a=A.days[k],b=B.days[k];const y=TOP+ri*RH;const over=b&&b.len>B.maxDay*60;
-  const l2=!a?'New day':!b?'Removed':`${hm(a.len)} → ${hm(b.len)}`,l3=!a||!b?'':dl(a.len,b.len);
-  g+=`<text x="0" y="${y+20}" class="cbd">Day ${k}</text><text x="0" y="${y+36}" class="cbl ${over?'over':''}">${l2}</text><text x="0" y="${y+50}" class="cbl ${over?'over':''}"><tspan font-weight="700">${l3}</tspan>${over?' · over '+B.maxDay+'h':''}</text>`});
- for(const sc of moved){const p=pos.A[sc],q=pos.B[sc];if(!p||!q)continue;const x1=p.x1,x2=q.x0;g+=`<path d="M${x1} ${p.y} C ${x1+90} ${p.y}, ${x2-90} ${q.y}, ${x2} ${q.y}" fill="none" stroke="#bd5103" stroke-width="1.8" stroke-dasharray="5 3"/>`}
- return `<div class="cbwrap"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Both boards side by side">${g}</svg><div class="hint">Each strip's width is its shoot time. Orange outlines and dashed lines show scenes that moved to another day. A red frame means the day runs over ${B.maxDay} hours.</div></div>`}
+ const dayIn=(M,sc)=>{for(const k in M.days)if(M.days[k].scenes.includes(sc))return +k;return null};
+ const side=(M,O,k,isB)=>{const d=M.days[k];if(!d)return `<div class="mbd none"><div class="mbh"><b>Day ${k}</b><span>${isB?'Removed in this board':'Not in this board'}</span></div></div>`;const o=O.days[k];
+  const over=d.len>M.maxDay*60;const ch=o?(d.len===o.len?'same length':`${hm(Math.abs(d.len-o.len))} ${d.len>o.len?'longer':'shorter'}`):(isB?'new day':'');
+  let h=`<div class="mbd"><div class="mbh ${over?'over':''}"><b>Day ${k}</b>${d.date?`<span>${esc(d.date)}</span>`:''}<span>${clock(d.call)} → ${clock(d.wrap)}</span><span><b>${hm(d.len)}</b>${isB&&ch?` · ${ch}`:''}${over?` · over ${M.maxDay}h`:''}</span></div><table class="mbt"><tbody>`;
+  for(const r of d.rows){if(r.t!=='STRIP'){h+=`<tr class="mbb"><td colspan="6"><span class="mbtag">${esc(r.t)}</span>${esc(r.label&&r.label!==r.t?r.label:'')}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`;continue}
+   const mv=moved.includes(r.sc);const od=dayIn(O,r.sc);const note=mv?(isB?(od?`from Day ${od}`:'from the boneyard'):`→ ${od?'Day '+od:'boneyard'}`):'';
+   h+=`<tr class="mbs ${mv?'mv':''}" style="background:${r.color};color:${r.fg}"><td class="sc">${esc(r.sc)}</td><td>${esc(r.ie)}</td><td>${esc(r.dn)}</td><td class="mbset"><b>${esc(r.set)}</b>${note?`<span class="mvn">${note}</span>`:''}</td><td class="r">${r.pg}</td><td>${esc(r.cast)}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`}
+  return h+`</tbody></table><div class="mbe">End of Day ${k} · ${d.scenes.length} scene${d.scenes.length===1?'':'s'} · wrap ${clock(d.wrap)}</div></div>`};
+ const boneOf=(M,O,isB)=>{const b=M.bone;if(!b.length)return (O.bone.length?`<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>empty</span></div></div>`:'');return `<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>${b.length} unscheduled</span></div><table class="mbt"><tbody>${b.map(sc=>{const od=dayIn(O,sc);const mv=moved.includes(sc);return `<tr class="mbs ${mv?'mv':''}"><td class="sc">${esc(sc)}</td><td colspan="7"><b>${esc(M.set[sc]||'')}</b>${mv?`<span class="mvn">${isB?'from Day '+od:'→ Day '+od}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
+ let h=`<div class="mbwrap"><div class="mbcols"><div class="mbcol"><div class="mbname">${nA}</div>${boneOf(A,B,false)}</div><div class="mbcol"><div class="mbname">${nB}</div>${boneOf(B,A,true)}</div></div>`;
+ for(const k of ks)h+=`<div class="mbcols">${side(A,B,k,false)}${side(B,A,true&&k,true)}</div>`;
+ return h+`<div class="hint">Strips outlined in orange moved to a different day; the label says where from or where to. A red day header means the day runs over ${B.maxDay} hours.</div></div>`}
 function dl(a,b){const v=b-a;return v===0?'same length':`${hm(Math.abs(v))} ${v>0?'longer':'shorter'}`}
 function restoreVer(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm restore';return}const v=versions().find(x=>x.id===id);saveVersion('Before restoring “'+v.name+'”',true);setData(clone(v.st));render();toast('Restored “'+v.name+'”. The board it replaced is saved as a version.')}
 function renVer(id){const v=versions().find(x=>x.id===id);modal(`<h2>Rename version</h2><div class="f"><input id="rvN" value="${esc(v.name)}"></div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="versions().find(x=>x.id==='${id}').name=rvN.value.trim()||'Untitled';closeModal();saveNow();render()">Save</button></div>`)}
