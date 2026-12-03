@@ -2,7 +2,7 @@
    The page itself is fetched fresh whenever there's a connection (so updates arrive right away) and falls back to
    the saved copy offline. Everything else the app needs is kept on the device and refreshed in the background.
    Sign-in and account saving go straight to Firebase and are never touched here. */
-const CACHE='board-v1796270074';
+const CACHE='board-v1796270184';
 const SHELL=['./','index.html','cf-account.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js','favicon.png','apple-touch-icon.png','icon-192.png','icon-512.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

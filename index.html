@@ -1545,7 +1545,7 @@ function closeInfo(){const m=document.getElementById('infop');if(m)m.remove();do
 
 // ===== cast key in the side panel, names on strips =====
 let castKeyOpen=false;
-function castCell(list){const names=(curLy&&curLy()||{}).castNames;return list.map(c=>{const k=CAST[c];if(!k)return c;const t=`${c} · ${k.ch}${k.actor?' ('+k.actor+')':''}`;return `<span class="cid" data-tip="${esc(t)}">${names?esc(k.ch):c}</span>`}).join(', ')}
+function castCell(list){const names=(curLy&&curLy()||{}).castNames;return list.map(c=>{const k=CAST[c];if(!k)return c;const t=`${c} · ${k.ch}`;return `<span class="cid" data-tip="${esc(t)}">${names?esc(k.ch):c}</span>`}).join(', ')}
 function castKeyHTML(){const L=window._E?window._E.L:{};const ct=castTimes(L);const ks=Object.keys(CAST).sort((a,b)=>a-b);
  return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>Cast</h2><button class="x" onclick="castKeyOpen=false;render()">✕</button></div><div>${ks.length} cast member${ks.length===1?'':'s'}</div></div>
  <div class="sec"><table class="sdt ckt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Days</th></tr></thead><tbody>${ks.map(k=>{const days=Object.keys(ct).filter(d=>ct[d][k]).map(Number).sort((a,b)=>a-b);return `<tr onclick="castKeyOpen=false;page='Elements';elTab='Cast';castSel='${k}';render()" style="cursor:pointer"><td><b>${k}</b></td><td><b>${esc(CAST[k].ch)}</b></td><td>${esc(CAST[k].actor||'')}</td><td>${days.length?days.join(', '):'—'}</td></tr>`}).join('')}</tbody></table><div class="why" style="margin-top:8px">Click a row to open their Cast record.</div></div>`}
