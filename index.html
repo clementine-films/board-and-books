@@ -835,12 +835,13 @@ function scHTML(){const cols=SC.cols.concat('Other'),rows=SC.rows.concat('Other'
  if(one){const nm=scSel.length===1?scSel[0].replace('ban:','').replace('|',' · '):'Several';h+=`<div class="scprev" style="background:${one.bg};color:${one.fg}"><b>${scSel.length===1&&!scSel[0].startsWith('ban:')?'12 · '+nm:nm}</b><br>Sample strip text</div>
   <span class="seg"><button class="${scMode==='bg'?'on':''}" onclick="scMode='bg';render()">Background</button><button class="${scMode==='fg'?'on':''}" onclick="scMode='fg';render()">Text</button></span>
   <div class="pal">${PAL.map(c=>`<button style="background:${c}" title="${c}" onclick="scSet('${c}')"></button>`).join('')}</div>
-  <div class="f"><label>Custom color</label><span style="display:flex;gap:6px;align-items:center"><input type="color" style="width:44px;height:30px;padding:0;border:1px solid #bdb5a6" value="${scMode==='bg'?one.bg:one.fg}" oninput="scSet(this.value,1)" onchange="render()"><input value="${scMode==='bg'?one.bg:one.fg}" style="width:100px" onchange="scSet(this.value)"></span></div>
+  <div class="f"><label>Custom color</label><span style="display:flex;gap:6px;align-items:center"><input type="color" style="width:44px;height:30px;padding:0;border:1px solid #bdb5a6" value="${scMode==='bg'?one.bg:one.fg}" oninput="scSet(this.value,1)" onchange="scSet(this.value,1);scCommit()"><input id="scHex" value="${scMode==='bg'?one.bg:one.fg}" style="width:100px" onchange="scSet(this.value)"></span></div>
   <div style="font-size:12px;margin-top:12px">The palette will be your final palette once you send it. Any color you pick is kept for this production.</div>`}
  else h+=`<div style="font-size:12.5px">Click a cell or banner to change its background or text color.</div>`;
  return h+`</div></div>`}
 function scPick(ev,k){if(ev.shiftKey||ev.metaKey){scSel=scSel.includes(k)?scSel.filter(x=>x!==k):scSel.concat(k)}else scSel=[k];render()}
-function scSet(c,live){if(!/^#[0-9a-f]{6}$/i.test(c)){toast('Use a hex color like #ffe599');return}for(const v of scKeys())v[scMode]=c.toLowerCase();if(live){document.querySelectorAll('.scg td.c.on,.banl div.on,.scprev').forEach(e=>e.style[scMode==='bg'?'background':'color']=c)}else render()}
+function scCommit(){recordUndo();saveSoon()}
+function scSet(c,live){if(!/^#[0-9a-f]{6}$/i.test(c)){toast('Use a hex color like #ffe599');return}for(const v of scKeys())v[scMode]=c.toLowerCase();if(live){document.querySelectorAll('.scg td.c.on,.banl div.on,.scprev').forEach(e=>e.style[scMode==='bg'?'background':'color']=c);const hx=document.getElementById('scHex');if(hx&&document.activeElement!==hx)hx.value=c.toLowerCase();document.querySelectorAll('.scg td.c.on .hx').forEach(e=>{if(scMode==='bg')e.textContent=c.toLowerCase()})}else render()}
 function scAdd(t,v){v=(v||'').trim().toUpperCase();if(!v)return;const L=t==='col'?SC.cols:SC.rows;if(L.includes(v)||v==='OTHER'){toast(v+' is already in the grid');return}L.push(v);
  for(const o of (t==='col'?SC.rows.concat('Other'):SC.cols.concat('Other'))){const k=t==='col'?v+'|'+o:o+'|'+v,src=t==='col'?'Other|'+o:o+'|Other';SC.cell[k]={...(SC.cell[src]||{bg:'#ffffff',fg:'#111111'})}}
  render();toast(v+' added. It starts as the Other color.')}
@@ -1111,7 +1112,7 @@ function setData(o){P=Object.assign(clone(BASEP),o.P);CAST=o.CAST;DAYS=o.DAYS;S=
 function undo(){if(!UNDO.length){toast('Nothing to undo');return}const prev=UNDO.pop();REDO.push(dataSnap());undoBusy=true;setData(JSON.parse(prev));curSnap=prev;render();undoBusy=false;urBtns();toast('Undone')}
 function redo(){if(!REDO.length){toast('Nothing to redo');return}const nx=REDO.pop();UNDO.push(dataSnap());undoBusy=true;setData(JSON.parse(nx));curSnap=nx;render();undoBusy=false;urBtns();toast('Redone')}
 function urBtns(){const u=document.getElementById('undoB'),r=document.getElementById('redoB');if(u){u.hidden=!PROD;u.disabled=!UNDO.length}if(r){r.hidden=!PROD;r.disabled=!REDO.length}}
-document.addEventListener('keydown',e=>{if(!PROD||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z')return;const a=document.activeElement;if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)||a&&a.isContentEditable)return;e.preventDefault();e.shiftKey?redo():undo()});
+document.addEventListener('keydown',e=>{if(!PROD||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z')return;const a=document.activeElement;const txt=a&&(a.tagName==='TEXTAREA'||a.isContentEditable||(a.tagName==='INPUT'&&!['color','checkbox','radio','button','range'].includes(a.type))||a.tagName==='SELECT');if(txt)return;e.preventDefault();if(a&&a.tagName==='INPUT')a.blur();recordUndo();e.shiftKey?redo():undo()});
 // ===== VERSIONS & HISTORY =====
 let cmpA='current',cmpB=null;
 function versions(){return PROD.versions=PROD.versions||[]}
