@@ -359,7 +359,7 @@ body.inscn .wrap{outline:4px solid #bd5103;outline-offset:-4px}
 .sds{flex:1;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sds select{font:inherit;font-size:12px}.sdb{display:flex;gap:6px}.sdbody{padding:12px 16px 30px;background:#f6f1e7}
 body.inscn .main{padding-bottom:90px}
 
-.mbwrap{margin-bottom:16px}.mbcols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px;align-items:start}.mbname{font:700 15px "EB Garamond",serif;margin:0 0 6px;font-size:20px}
+.mbwrap{margin-bottom:16px}.mbcols{display:grid;grid-template-columns:1fr 1fr;gap:12px 70px;margin-bottom:10px;align-items:start}.mbname{font:700 15px "EB Garamond",serif;margin:0 0 6px;font-size:20px}
 .mbd{background:#fff;border:1px solid #d9d2c4}.mbd.none{border-style:dashed}.mbh{background:#1a1a1a;color:#fff;display:flex;gap:12px;align-items:baseline;padding:7px 10px;font-size:12.5px;flex-wrap:wrap}.mbh b{font-size:13.5px}.mbh.over{background:#b00012}.mbd.none .mbh{background:#fff;color:#111}
 .mbd.bone .mbh{background:#fff;color:#111;border-bottom:1px dashed #b9b0a0}
 .mbt{width:100%;border-collapse:collapse;font-size:12px}.mbt td{padding:5px 7px;border-bottom:1px solid rgba(0,0,0,.08);vertical-align:middle;white-space:nowrap}.mbt td.r{text-align:right}.mbt td.sc{font-weight:900;width:34px}.mbt td.mbset{white-space:normal;width:100%}
@@ -367,6 +367,8 @@ body.inscn .main{padding-bottom:90px}
 .mbs.mv td{box-shadow:inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}.mbs.mv td:first-child{box-shadow:inset 3px 0 0 #bd5103,inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}.mbs.mv td:last-child{box-shadow:inset -3px 0 0 #bd5103,inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}
 .mvn{display:inline-block;margin-left:8px;background:#bd5103;color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px}
 .mbe{background:#1a1a1a;color:#fff;font-size:11.5px;font-weight:700;padding:5px 10px}
+.mbwrap{position:relative}.mbwrap svg.leads{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;z-index:1}.mbwrap .mbcols{position:relative;z-index:0}.sdh{z-index:5!important}
+.mbs.ghost td{background:repeating-linear-gradient(135deg,#f7f4ee 0 6px,#efebe3 6px 12px);color:#111;opacity:.6;text-decoration:line-through;text-decoration-thickness:1.5px}.mbs.ghost .gn{display:inline-block;margin-left:8px;border:1.5px solid #111;font-size:10.5px;font-weight:700;padding:0 6px;text-decoration:none}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -625,7 +627,7 @@ const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'AVOID',OFF:'OFF',ACC:'ACCEPTED',NS:
 function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();const E=window._E=evaluate(BOARD),fails=E.res.filter(r=>r.st==='FAIL').length;
  side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" onclick="go('${i}')">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
  main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E)+valHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
- renderPanel(E);if(page==='Rules & Validation')render2();chrome();scnChrome();saveSoon();}
+ renderPanel(E);if(page==='Rules & Validation')render2();chrome();scnChrome();requestAnimationFrame(drawLeads);saveSoon();}
 const film=()=>P.format==='Film';
 const COLS=[['hd',28,''],['sc',52,'Scene'],['ie',46,'I/E'],['dn',92,'D/N'],['syn',0,'Set & synopsis'],['loc',130,'Shooting location'],['pg',56,'Pages','r'],['cast',58,'Cast'],['bg',40,'BG','r'],['es',62,'Setups','r ga'],['esh',52,'Shots','r'],['blk',122,'Block & Rehearse','r gb'],['adj',68,'Adjust','r'],['dur',78,'Duration','r'],['st',80,'Start','r'],['en',80,'End','r']];
 const colgroup=()=>`<colgroup>${COLS.map(c=>c[1]?`<col style="width:${c[1]}px">`:'<col>').join('')}</colgroup>`;
@@ -1159,14 +1161,16 @@ function cmpBoards(A,B,moved,nA,nB){const ks=[...new Set(Object.keys(A.days).con
  const side=(M,O,k,isB)=>{const d=M.days[k];if(!d)return `<div class="mbd none"><div class="mbh"><b>Day ${k}</b><span>${isB?'Removed in this board':'Not in this board'}</span></div></div>`;const o=O.days[k];
   const over=d.len>M.maxDay*60;const ch=o?(d.len===o.len?'same length':`${hm(Math.abs(d.len-o.len))} ${d.len>o.len?'longer':'shorter'}`):(isB?'new day':'');
   let h=`<div class="mbd"><div class="mbh ${over?'over':''}"><b>Day ${k}</b>${d.date?`<span>${esc(d.date)}</span>`:''}<span>${clock(d.call)} → ${clock(d.wrap)}</span><span><b>${hm(d.len)}</b>${isB&&ch?` · ${ch}`:''}${over?` · over ${M.maxDay}h`:''}</span></div><table class="mbt"><tbody>`;
-  for(const r of d.rows){if(r.t!=='STRIP'){h+=`<tr class="mbb"><td colspan="6"><span class="mbtag">${esc(r.t)}</span>${esc(r.label&&r.label!==r.t?r.label:'')}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`;continue}
+  let rows=d.rows.slice();if(isB&&o){const here=new Set(d.scenes);for(const r of o.rows)if(r.t==='STRIP'&&!here.has(r.sc)){const nd=dayIn(M,r.sc);rows.push(Object.assign({},r,{ghost:nd?'→ Day '+nd:M.set[r.sc]==null?'deleted':'→ boneyard'}))}rows.sort((x,y)=>x.start-y.start||(x.ghost?1:0)-(y.ghost?1:0))}
+  for(const r of rows){if(r.ghost){h+=`<tr class="mbs ghost"><td class="sc">${esc(r.sc)}</td><td>${esc(r.ie)}</td><td>${esc(r.dn)}</td><td class="mbset"><b>${esc(r.set)}</b><span class="gn">${r.ghost}</span></td><td class="r">${r.pg}</td><td>${esc(r.cast)}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`;continue}
+   if(r.t!=='STRIP'){h+=`<tr class="mbb"><td colspan="6"><span class="mbtag">${esc(r.t)}</span>${esc(r.label&&r.label!==r.t?r.label:'')}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`;continue}
    const mv=moved.includes(r.sc);const od=dayIn(O,r.sc);const note=mv?(isB?(od?`from Day ${od}`:'from the boneyard'):`→ ${od?'Day '+od:'boneyard'}`):'';
-   h+=`<tr class="mbs ${mv?'mv':''}" style="background:${r.color};color:${r.fg}"><td class="sc">${esc(r.sc)}</td><td>${esc(r.ie)}</td><td>${esc(r.dn)}</td><td class="mbset"><b>${esc(r.set)}</b>${note?`<span class="mvn">${note}</span>`:''}</td><td class="r">${r.pg}</td><td>${esc(r.cast)}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`}
+   h+=`<tr class="mbs ${mv?'mv':''}" data-side="${isB?'b':'a'}" data-sc="${esc(r.sc)}" style="background:${r.color};color:${r.fg}"><td class="sc">${esc(r.sc)}</td><td>${esc(r.ie)}</td><td>${esc(r.dn)}</td><td class="mbset"><b>${esc(r.set)}</b>${note?`<span class="mvn">${note}</span>`:''}</td><td class="r">${r.pg}</td><td>${esc(r.cast)}</td><td class="r">${clock(r.start)}</td><td class="r">${hm(r.end-r.start)}</td></tr>`}
   return h+`</tbody></table><div class="mbe">End of Day ${k} · ${d.scenes.length} scene${d.scenes.length===1?'':'s'} · wrap ${clock(d.wrap)}</div></div>`};
- const boneOf=(M,O,isB)=>{const b=M.bone;if(!b.length)return (O.bone.length?`<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>empty</span></div></div>`:'');return `<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>${b.length} unscheduled</span></div><table class="mbt"><tbody>${b.map(sc=>{const od=dayIn(O,sc);const mv=moved.includes(sc);return `<tr class="mbs ${mv?'mv':''}"><td class="sc">${esc(sc)}</td><td colspan="7"><b>${esc(M.set[sc]||'')}</b>${mv?`<span class="mvn">${isB?'from Day '+od:'→ Day '+od}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
+ const boneOf=(M,O,isB)=>{const b=M.bone;if(!b.length)return (O.bone.length?`<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>empty</span></div></div>`:'');return `<div class="mbd bone"><div class="mbh"><b>Boneyard</b><span>${b.length} unscheduled</span></div><table class="mbt"><tbody>${b.map(sc=>{const od=dayIn(O,sc);const mv=moved.includes(sc);return `<tr class="mbs ${mv?'mv':''}" data-side="${isB?'b':'a'}" data-sc="${esc(sc)}"><td class="sc">${esc(sc)}</td><td colspan="7"><b>${esc(M.set[sc]||'')}</b>${mv?`<span class="mvn">${isB?'from Day '+od:'→ Day '+od}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
  let h=`<div class="mbwrap"><div class="mbcols"><div class="mbcol"><div class="mbname">${nA}</div>${boneOf(A,B,false)}</div><div class="mbcol"><div class="mbname">${nB}</div>${boneOf(B,A,true)}</div></div>`;
  for(const k of ks)h+=`<div class="mbcols">${side(A,B,k,false)}${side(B,A,true&&k,true)}</div>`;
- return h+`<div class="hint">Strips outlined in orange moved to a different day; the label says where from or where to. A red day header means the day runs over ${B.maxDay} hours.</div></div>`}
+ return h+`<svg class="leads"></svg><div class="hint">Orange lines join each strip that moved to where it is now. Crossed-out strips left that day: the label says where they went. A red day band means the day runs over ${B.maxDay} hours.</div></div>`}
 function dl(a,b){const v=b-a;return v===0?'same length':`${hm(Math.abs(v))} ${v>0?'longer':'shorter'}`}
 function restoreVer(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm restore';return}const v=versions().find(x=>x.id===id);saveVersion('Before restoring “'+v.name+'”',true);setData(clone(v.st));render();toast('Restored “'+v.name+'”. The board it replaced is saved as a version.')}
 function renVer(id){const v=versions().find(x=>x.id===id);modal(`<h2>Rename version</h2><div class="f"><input id="rvN" value="${esc(v.name)}"></div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="versions().find(x=>x.id==='${id}').name=rvN.value.trim()||'Untitled';closeModal();saveNow();render()">Save</button></div>`)}
@@ -1206,8 +1210,17 @@ function scnChrome(){let band=document.getElementById('scnband'),dr=document.get
  let A;if(other==='work'){if(workMKey!==WORK){workM=metrics(JSON.parse(WORK));workMKey=WORK}A=workM}else A=metrics(scens().find(x=>x.id===other).st);
  const B=metrics(JSON.parse(dataSnap()));const nA=other==='work'?'Working board':esc(scens().find(x=>x.id===other).name);
  const body=cmpHTML(A,B,nA,esc(sc.name));const bits=window._cmpBits||[];
- dr.className=scnOpen?'open':'';dr.innerHTML=`<div class="sdh"><button class="tw" onclick="scnOpen=!scnOpen;scnChrome()">${scnOpen?'▾':'▴'} Changes</button><span class="sds"><b>${bits.join(' · ')}</b> <span>vs</span> <select onchange="scnCmp=this.value;scnChrome()"><option value="work">Working board</option>${scens().filter(x=>x.id!==SCN).map(x=>`<option value="${x.id}" ${x.id===other?'selected':''}>${esc(x.name)}</option>`).join('')}</select></span>
+ dr.onscroll=null;setTimeout(()=>requestAnimationFrame(drawLeads),0);dr.className=scnOpen?'open':'';dr.innerHTML=`<div class="sdh"><button class="tw" onclick="scnOpen=!scnOpen;scnChrome()">${scnOpen?'▾':'▴'} Changes</button><span class="sds"><b>${bits.join(' · ')}</b> <span>vs</span> <select onchange="scnCmp=this.value;scnChrome()"><option value="work">Working board</option>${scens().filter(x=>x.id!==SCN).map(x=>`<option value="${x.id}" ${x.id===other?'selected':''}>${esc(x.name)}</option>`).join('')}</select></span>
   <span class="sdb"><button class="btn sm" onclick="saveScenarioVersion()">Save as a version</button><button class="btn sm danger" onclick="discardScenario(this)">Discard</button><button class="btn sm or" onclick="applyScenario()">Apply to working board</button></span></div>${scnOpen?`<div class="sdbody">${body}</div>`:''}`}
+
+
+// lead lines between the two boards
+function drawLeads(){document.querySelectorAll('.mbwrap').forEach(w=>{const svg=w.querySelector('svg.leads');if(!svg)return;const R=w.getBoundingClientRect();svg.setAttribute('width',R.width);svg.setAttribute('height',R.height);svg.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);let g='';
+ w.querySelectorAll('tr.mv[data-side="a"]').forEach(a=>{const b=w.querySelector(`tr.mv[data-side="b"][data-sc="${CSS.escape(a.dataset.sc)}"]`);if(!b)return;const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const x1=ra.right-R.left,y1=ra.top+ra.height/2-R.top,x2=rb.left-R.left,y2=rb.top+rb.height/2-R.top,dx=Math.max(40,(x2-x1)*.6);
+  g+=`<path d="M${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke="#bd5103" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="#bd5103"/><path d="M${x2-8} ${y2-5} L${x2} ${y2} L${x2-8} ${y2+5}" fill="none" stroke="#bd5103" stroke-width="2"/>`});
+ svg.innerHTML=g})}
+window.addEventListener('resize',()=>requestAnimationFrame(drawLeads));
 
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
