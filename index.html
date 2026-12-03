@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Board · Clementine Films</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a1a1a">
+<html lang="en"><head><meta charset="utf-8"><title>The Grove · Clementine Films</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a1a1a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -8,7 +8,7 @@
 body{font:12.5px/1.4 Lato,sans-serif;color:var(--ink);background:var(--paper);display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer}
 .top{display:flex;align-items:center;gap:14px;height:46px;padding:0 14px;background:#161616;color:#fff;flex:none}
-.logo{font-family:"EB Garamond",serif;font-style:italic;font-size:19px;color:#f3e7d2}.logo b{color:#f08a3a}
+.logo{font-family:"EB Garamond",serif;font-style:italic;font-size:19px;color:#f3e7d2}.logo{display:inline-flex;align-items:center;gap:8px}.logo img{width:28px;height:28px;border-radius:6px}
 .tools{display:flex;gap:2px}.tools span{padding:6px 14px;font-weight:700;background:#2a2a2a}.tools .on{background:var(--or)}
 .top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
 .tb{border:1.5px solid #fff;padding:4px 10px;font-weight:700;background:none;color:#fff}.tb.or{background:var(--or);border-color:var(--or)}
@@ -498,7 +498,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sqn{width:60px;text-align:right;font:inherit;border:1px solid #bdb5a6;padding:1px 4px}
 .pclose{float:right;padding:10px 14px;font-weight:900;cursor:pointer}
 </style></head><body>
-<div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
+<div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><img src="grove-mark.png" alt="">The Grove</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
 <div class="r"><button class="tb ur" id="undoB" title="Undo (⌘Z)" onclick="undo()">↶</button><button class="tb ur" id="redoB" title="Redo (⇧⌘Z)" onclick="redo()">↷</button><span class="savest" id="saveSt"></span><button class="tb" id="sdBtn" onclick="openSDImport()">Script Desk</button><button class="tb" id="acctBtn" onclick="openAcct()">Sign in</button></div></div>
 <div id="home" class="home" hidden></div>
@@ -1712,7 +1712,7 @@ function prPages(){const E=window._E,c=prCfg(),w=wmCfgB();const sel=REPORTS.filt
  let h='';if(w.cover)h+=`<section class="prpage prcover"><div class="prct"><h1>${esc(PROD.title)}</h1><div>${sel.map(r=>r[1]).join(' · ')}</div><div>${esc(c.ver||('v'+(versions().length+1)))} · ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div></div>${w.seal!=='off'&&w.seal!=='pages'?`<img class="prseal big" src="${seal}">`:''}</section>`;
  sel.forEach((r,i)=>{const ori=r[0]==='ds'||(r[0]==='sum'&&c.sumOri!=='landscape')||r[0]==='bd'||r[0]==='cast'||r[0]==='els'?'portrait':'landscape';let body=prReport(r[0],E);if(i===0&&!w.cover&&(w.seal==='stamp'||w.seal==='open'))body=body.replace('<div class="prhd">',`<div class="prhd"><img class="prseal" src="${seal}">`);h+=`<section class="prpage ${ori} ${bw?'bw':''}">${body}</section>`});
  const d=new Date(),date=`${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`;
- const foot=`<div class="prmark ${bw?'bw':''}">Clementine Films • Board &amp; Books</div>`+(w.prep&&w.name?`<div class="prfoot ${bw?'bw':''}">Prepared for ${esc(w.name)} · ${date} · CF</div>`:'');const light=w.seal==='pages'?`<img class="prlight" src="${bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'}">`:'';
+ const foot=`<div class="prmark ${bw?'bw':''}">Clementine Films • The Grove</div>`+(w.prep&&w.name?`<div class="prfoot ${bw?'bw':''}">Prepared for ${esc(w.name)} · ${date} · CF</div>`:'');const light=w.seal==='pages'?`<img class="prlight" src="${bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'}">`:'';
  return {h,foot,light,sel}}
 let prZoom=0.62;
 function prHTML(){const c=prCfg(),w=wmCfgB();const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const {h,foot,light,sel}=prPages();

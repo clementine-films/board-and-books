@@ -50,7 +50,7 @@ def symbol():
     return "".join(o)
 
 
-BOX = (73, 27, 400, 365)  # symbol bounds incl. leaf/wedge
+BOX = (7, 27, 400, 365)  # symmetric around the binder centre (x 203.5) so the binder sits in the middle  # symbol bounds incl. leaf/wedge
 
 
 def place(size, cx, cy):
@@ -63,7 +63,7 @@ def tile(size):
             f'<rect width="512" height="512" fill="{BG}"/><g transform="{place(size, 256, 256)}">{symbol()}</g></svg>')
 
 
-T = {"app": tile(392), "web": tile(446), "mask": tile(300)}
+T = {"app": tile(430), "web": tile(476), "mask": tile(300)}
 h = ['<html><head><style>@font-face{font-family:EBG;src:url(eb-garamond-latin-700-italic.woff2);font-weight:700;font-style:italic}body{margin:0}div{width:512px;height:512px;display:inline-block}</style></head><body>']
 for k, v in T.items():
     h.append(f'<div id="g_{k}">{v}</div>'); open(f"grove_{k}.svg", "w").write(v)
