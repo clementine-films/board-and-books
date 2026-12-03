@@ -64,4 +64,11 @@ Proposed build order:
 6. Wrap Book.
 7. Producer Hat.
 
-Decide in the first message of the next session: app name, stage groupings, file storage. Then mock up step 1 (project home, stage picker, tool switcher).
+## Decided Dec 3 (evening)
+- **App name: The Grove.**
+- **Stages:** Pre-Production · Physical Production · Wrap & Post.
+- **File storage:** Google Drive (one folder per production; proposed inside her "Film Production" folder, to confirm).
+- **Producer Hat's main report is called "The Squeeze"** (contents still to decide with her).
+- **App icon brief:** black background, follows the Script Desk / Shot Plot family (bold italic CF above a flat symbol), evokes the watermark seal, bridges citrus with production-office utility; no cameras, reels, popcorn or standard clapperboards. Concepts shown: A Wedge Board (clementine slice whose segments are strip colors), B Production Binder (3-ring binder, stripboard bars on the cover, clementine leaf as a divider tab), C Crate Stamp (watermark-style seal with a clementine centre). Awaiting her pick.
+- **Step 1 mockups shown:** Productions home (cards with stage, last-used tool, Drive folder), production stage page (Producer Hat band on top with The Squeeze, three stage columns, shared-base strip), tool switcher (breadcrumb + stage tab row + ⌘K jump panel, ⌘1–3 for live tools). Awaiting one round of feedback before building.
+- Open: keep the `board-and-books` repo/URL or move to a new one for The Grove.
