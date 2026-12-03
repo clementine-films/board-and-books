@@ -413,6 +413,7 @@ tr.strip.msel td{box-shadow:inset 0 3px 0 #bd5103,inset 0 -3px 0 #bd5103}tr.stri
 .adr{display:grid;grid-template-columns:22px 44px 120px 1fr 64px auto;gap:10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid #eee5d6;font-size:12.5px;cursor:pointer}.adr.on{background:#fdf0e3}.adr .ads{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adr em{font-style:normal;font-weight:700;font-size:11px}
 .adf{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid #d9d2c4}.adf span{flex:1;font-size:12.5px;font-weight:700}
 tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;border-bottom:1px dashed #bdb5a6}tr.emptyday span{font-weight:700;margin-right:14px}
+.bd.nogh thead tr.ch th{top:34px}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><b>CF</b> Board &amp; Books</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -1458,13 +1459,16 @@ const colName=k=>(COLS.find(c=>c[0]===k)||[,,k])[2]||'Drag handle';
 function applyLayout(root,L){L=L||curLy();const idx=Object.fromEntries(COLS.map((c,i)=>[c[0],i]));const order=L.cols.filter(c=>c.on||LOCKC.includes(c.k)).map(c=>idx[c.k]);const W=Object.fromEntries(L.cols.map(c=>[idx[c.k],c.w]));
  const full=COLS.every((c,i)=>order[i]===i)&&order.length===COLS.length&&L.cols.every(c=>(c.w||null)===(COLS[idx[c.k]][1]||null));if(full)return;
  const tot=order.reduce((a,i)=>a+(W[i]||(COLS[i][0]==='syn'?320:90)),0)+4;root.querySelectorAll('table.bd').forEach(t=>{t.style.width=`max(100%,${tot}px)`;const pb=t.closest('.dayblock,.bonebox');if(pb)pb.style.minWidth=tot+2+'px';const cg=t.querySelector('colgroup');if(cg)cg.innerHTML=order.map(i=>W[i]?`<col style="width:${W[i]}px">`:'<col>').join('');
-  t.querySelectorAll('tr').forEach(tr=>{const cells=[...tr.children];if(!cells.length)return;let pos=0;const map=[];for(const c of cells){const n=+c.getAttribute('colspan')||1;for(let k=0;k<n;k++)map[pos+k]=c;pos+=n}
+  const EST=['es','esh','blk'];const isE=i=>EST.includes(COLS[i][0]);
+  t.querySelectorAll('tr.gh').forEach(tr=>{const runs=[];let k=0;while(k<order.length){const e=isE(order[k]);let j=k;while(j<order.length&&isE(order[j])===e)j++;runs.push([e,j-k]);k=j}
+   if(!runs.some(r=>r[0])){t.classList.add('nogh');tr.remove();return}tr.innerHTML=runs.map(([e,n])=>e?`<th colspan="${n}" class="grp">Estimate</th>`:`<th colspan="${n}"></th>`).join('');tr.dataset.done=1});
+  t.querySelectorAll('tr').forEach(tr=>{if(tr.dataset.done)return;const cells=[...tr.children];if(!cells.length)return;let pos=0;const map=[];for(const c of cells){const n=+c.getAttribute('colspan')||1;for(let k=0;k<n;k++)map[pos+k]=c;pos+=n}
    if(pos!==COLS.length){if(cells.length===1&&(+cells[0].getAttribute('colspan')||1)>=COLS.length-1)cells[0].setAttribute('colspan',order.length);return}
    const out=[],used=new Set();let i=0;while(i<order.length){const c=map[order[i]];const span=+c.getAttribute('colspan')||1;
     if(span===1){out.push(c);used.add(c);i++;continue}
     let j=i;const run=[];while(j<order.length){const cc=map[order[j]];if((+cc.getAttribute('colspan')||1)===1)break;run.push(cc);j++}
     let src=run.find(x=>!used.has(x)&&x.innerHTML.trim())||null;let cell;if(src){cell=src;used.add(src)}else{cell=run[0].cloneNode(false);cell.innerHTML=''}cell.setAttribute('colspan',j-i);out.push(cell);i=j}
-   tr.replaceChildren(...out)})})}
+   tr.replaceChildren(...out);if(out.length===order.length)out.forEach((c,x)=>{c.classList.remove('ga','gb');if(isE(order[x])){if(x===0||!isE(order[x-1]))c.classList.add('ga');if(x===order.length-1||!isE(order[x+1]))c.classList.add('gb')}})})})}
 {const _r=render;render=function(){_r();if(!PROD)return;if(page==='Schedule'&&schTab==='Board'||page==='Layouts')main.querySelectorAll('.lyscope').length?main.querySelectorAll('.lyscope').forEach(x=>applyLayout(x,lyEd!=null?lys()[lyEd]:null)):applyLayout(main);if(page==='Schedule')requestAnimationFrame(drawLeads)}}
 // switcher on the Board tab
 {const _sh2=schedHTML;schedHTML=function(E){const h=_sh2(E);if(schTab!=='Board')return h;const L=lys();const sel=`<span class="lysel">Layout <select onchange="P.layout=+this.value;render()">${L.map((l,i)=>`<option value="${i}" ${i===P.layout?'selected':''}>${esc(l.name)}</option>`).join('')}</select><button class="lnk" onclick="lyEd=P.layout;go('Layouts')">Edit</button></span>`;return h.replace('</div><div class="schtabs">','</div><div class="schtabs">').replace(/(<div class="schtabs">[\s\S]*?)(<\/div>)/,'$1'+sel+'$2')}}
