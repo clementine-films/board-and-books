@@ -74,3 +74,23 @@ Proposed build order:
 - **Web address moves to `the-grove`** (rename the repo when step 1 ships; same github.io origin, so browser-saved data carries over; app gets reinstalled once; update manifest/sw scope).
 - **Icon direction:** a mix of the binder and the wedge, legible when small; binder spine thinner than concept B. Website/header mark has NO CF on top: just the symbol next to "The Grove". A login startup page will carry the Clementine Films name. Mixes shown: 1 stripboard cover + wedge tab, 2 wedge on the cover + leaf tab, 3 plain label cover + big wedge tab. She picked: binder with a cream label on the cover reading CF (italic EB Garamond, orange), clementine wedge tab in real clementine colors with seeds and a green leaf; no CF on top for either the installed app or the website (the hub should look slightly different from Script Desk/Shot Plot); website icon as large as possible in its tile. Source: `design/icon/final.py` (SVGs alongside). Approved Dec 3 (binder widened, CF centered on the label by its ink, binder centered in the tile). LIVE: app icons, favicon, header mark (`grove-mark.png`), title, manifest and print mark now say The Grove.
 - She's collecting all feedback on the three hub screens to send in one message; don't build until it arrives.
+
+---
+
+## Her notes on step 1 (Dec 3, night) — NOT BUILT, planning only
+
+**How she works:** she talks ideas through out loud and iterates. Never build from her raw notes. Align exactly on a plan first, ask the questions needed, and offer suggestions when she's pulling abstract ideas together. Interface copy is for people with NO context of how this was designed: intuitive, never over-explained, never echo her design reasoning on screen (e.g. the "One shared production base" strip on mockup 2 must go). Tell her when a conversation is getting too long and she should start a fresh one.
+
+**Bugs to fix (foundation, not new features):**
+1. Script Desk to Board sync only ADDS. Changing someone from Cast to Day Player adds them to Day Players but leaves them in Cast, and Cast members can't be removed in the Board. Audit every element type (cast, day players, props, locations, etc.) for removals and re-categorizing.
+2. Any tool that pulls the script or data from Script Desk must also pick up later Script Desk changes.
+3. Board printing is clunky and doesn't work the way that was planned; the print preview glitches and doesn't show page breaks.
+
+**New capability:** the Board and the Sequencer take in a Final Draft document when someone isn't using Script Desk. Detect scenes and eighths, prompt to use Script Desk for tagging/breakdown, and if they decline, still show the detected scenes/eighths in the scene panel's Script view as a reference for manual tagging. (Open: .fdx, PDF export, or both?)
+
+**Hub feedback:** likes the opening screen, the stages, and Producer Hat across the top. The Squeeze should NOT be a button there. The Squeeze is Producer Hat's main DASHBOARD (strategic, holistic view across the production, printable as a report). Contents undecided; she wants help defining it (where we are, stages, what's creating pressure, what's good to go, what's not, what needs review...).
+The stage hubs split apart things that belong together. Step back across the whole lifecycle (development to wrap, and consider distribution) and get the shell/structure right before details. Wants buttons to Script Desk and Shot Plot from the hub.
+The Shotlist Sequencer needs a lot of work, but only after the foundation.
+
+**Claude's proposal (awaiting her answers):** organize by workstream, with stage as a lens rather than a separate hub. Each area follows its things through every stage: Script (Script Desk link), Schedule (Board, Sequencer, call sheets, DPRs; Shot Plot link), People (casting to deals to availability to contact sheet, crew hiring), Places (scouting to tech scout to permits to contracts to maps), Money (budget, actuals, petty cash, receipts, financing), Delivery (wrap book, clearances, deliverables, festivals/distribution). The selected stage decides what each area surfaces first. Producer Hat with The Squeeze sits above all of it.
+Questions sent to her: (1) workstream areas vs stage hubs, (2) who The Squeeze is for (herself / director / EP, school or financier), (3) Final Draft format, (4) order: shell + sync fixes first, then printing, then Sequencer.
