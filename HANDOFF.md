@@ -473,6 +473,14 @@ Arsh (15:44): no screenshots for this step; build, test, push.
 - Old manual "Update from Script Desk" modal code (`sdApply` in index.html) is no longer reachable; left in place.
 - **Test (cloud workspace):** emulators as before; serve files through Playwright `context.route` on `http://localhost:8001` (a local http server was refused here) and launch Chrome with `--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests`. `sync-test.mjs`: 30/30 pass (two accounts; Script Desk's real feed code; teammate live updates; cut/keep/remove; re-tag; unlink).
 
+## Dec 4 (16:10–) — Step 3 Board printing: BUILT and LIVE
+- New `grove-print.js` lays every report out into real letter pages before showing it. Preview = the exact printed pages (scaled as pictures, not reflowed), with a page count; printing sends the same pages (`@page` margin 0; each page is its own sized box, so portrait and landscape mix correctly in one file in Chrome).
+- Rules: nothing shrinks to fit. Stripboard days, Day Schedule scene blocks, summary boxes and headers move whole to the next page; a block taller than a whole page splits where it stands. Long tables repeat their headings; a stripboard day that carries over says "continued" in its day bar; Day Schedule overflow pages start with "Day N of M · continued". Headings never sit alone at a page bottom; END OF DAY never sits alone at a page top. Each Day Schedule day and each breakdown sheet starts a new page.
+- Footer drawn on every page: "Clementine Films • The Grove" tag bottom left (black when B&W), "Prepared for …" centered, "n of N" bottom right. Removed the old Chrome margin-box footer (it still said "Board & Books").
+- Stripboard print: Set & synopsis min width 2.4 in and headers may wrap, so the table fits landscape (it ran past the page edge before).
+- Print buttons on the Day Schedule, DOOD and Summary tabs now print through the same pages (`prQuick`), leaving Print & Reports settings untouched.
+- Not checked: Safari's handling of mixed portrait/landscape in one file (uses the first page's orientation as the default size). Wide DOODs with many days aren't split across pages sideways yet.
+
 ## NEXT SESSION — start here
-Step 2 is DONE (above). Next: step 3 (Board printing), step 4 (Final Draft import + a script entry point on the hub, VFX out of scene time with the Board work), step 5 (Sequencer review with her notes above). Polish items wait for the very end.
+Steps 2 and 3 are DONE (above). Next: step 4 (Final Draft import + a script entry point on the hub, VFX out of scene time with the Board work), step 5 (Sequencer review with her notes above). Polish items wait for the very end.
 Test setup to rebuild in the cloud workspace: firebase-tools + the Firestore/Auth emulators with `firestore.rules`, Playwright driving `/usr/bin/google-chrome`, `window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}`, fonts from @fontsource (see "Two-account test" above).
