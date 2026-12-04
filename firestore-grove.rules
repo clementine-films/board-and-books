@@ -1,0 +1,167 @@
+    // ---- The Grove: team productions ----
+    // productions/{p} holds the member list and everyone's access. Everything under it checks that list.
+    // Script Desk's projects/{p} above is separate and unchanged.
+    //
+    // On each member (members.{uid}):
+    //   r   role name          a   access per tool/area {sched:'e', seq:'v', ...}  ('n' none, 'v' view, 'c' comment, 'e' edit)
+    //   s   sensitive parts {pay:'v', contact:'n', money:'e'}
+    //   b   true when the person can open at least one tool (false for someone shown only single documents)
+    //   ed  the tools/areas they can edit, as a list (kept in step with a by the owners' app)
+    //   inv the invite they joined with
+    // Owners are listed in owners and can do everything. The creator is always an owner and can't be removed.
+    match /productions/{p} {
+      function gSigned() { return request.auth != null; }
+      function gProd() { return get(/databases/$(database)/documents/productions/$(p)).data; }
+      function gMe() { return gProd().members[request.auth.uid]; }
+      function gIn() { return gSigned() && request.auth.uid in gProd().memberIds; }
+      function gOwn() { return gSigned() && request.auth.uid in gProd().owners; }
+      function gTools() { return gIn() && gMe().get('b', false) == true; }
+      // can see an area's records: owners always; 'base' (scenes, days, cast and location names) for anyone with a tool
+      function gSee(ar) { return gOwn() || (gTools() && (ar == 'base' || gMe().a.get(ar, 'n') in ['v', 'c', 'e'])); }
+      // can edit a record that any of the areas in w may edit
+      function gEdit(w) { return gOwn() || (gTools() && w.hasAny(gMe().get('ed', []))); }
+      function gSens(k, need) {
+        return gOwn() || (gIn() && (need == 'v' ? gMe().s.get(k, 'n') in ['v', 'c', 'e'] : gMe().s.get(k, 'n') == 'e'));
+      }
+
+      function gOwnerUpdate() {
+        let uid = request.auth.uid;
+        let o = resource.data;
+        let n = request.resource.data;
+        return gSigned() && uid in o.owners
+          && n.owners.size() > 0
+          && n.memberIds.toSet().hasAll(n.owners)
+          && n.creator in n.owners
+          // only the creator passes the Creator role, archives or un-archives for everyone
+          && (n.creator == o.creator || uid == o.creator)
+          && (n.get('arch', false) == o.get('arch', false) || uid == o.creator);
+      }
+      function gJoining() {
+        let uid = request.auth.uid;
+        let m = request.resource.data.members[uid];
+        let inv = get(/databases/$(database)/documents/productions/$(p)/invites/$(m.inv)).data;
+        return gSigned() && !(uid in resource.data.memberIds)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'owners', 'updated'])
+          && request.resource.data.memberIds.toSet() == resource.data.memberIds.toSet().union([uid].toSet())
+          && request.resource.data.members.diff(resource.data.members).affectedKeys() == [uid].toSet()
+          && (inv.own == true
+              ? request.resource.data.owners.toSet() == resource.data.owners.toSet().union([uid].toSet())
+              : request.resource.data.owners == resource.data.owners)
+          && inv.status == 'open' && inv.exp > request.time.toMillis()
+          && request.auth.token.email.lower() == inv.email
+          && request.auth.token.email_verified == true
+          && m.r == inv.r && m.a == inv.a && m.s == inv.s && m.b == inv.b && m.ed == inv.ed;
+      }
+      function gLeaving() {
+        let uid = request.auth.uid;
+        return gSigned() && uid in resource.data.memberIds && uid != resource.data.creator
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'owners', 'updated'])
+          && request.resource.data.memberIds.toSet() == resource.data.memberIds.toSet().difference([uid].toSet())
+          && request.resource.data.owners.toSet() == resource.data.owners.toSet().difference([uid].toSet())
+          && request.resource.data.owners.size() > 0
+          && !(uid in request.resource.data.members);
+      }
+
+      allow get, list: if gSigned() && request.auth.uid in resource.data.memberIds;
+      allow create: if gSigned()
+        && request.resource.data.creator == request.auth.uid
+        && request.resource.data.owners == [request.auth.uid]
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.members.keys().hasOnly([request.auth.uid]);
+      allow update: if gOwnerUpdate() || gJoining() || gLeaving();
+      // only the creator deletes a production for everyone (anyone else leaves it instead)
+      allow delete: if gSigned() && request.auth.uid == resource.data.creator;
+
+      // shared records: scenes, days, people, locations, shots, deadlines, tool settings, saved versions.
+      // ar = the area the record belongs to ('base' for what every tool reads), w = the areas allowed to edit it.
+      // Records are never deleted except by owners; everyone else marks them removed.
+      match /rec/{r} {
+        allow read: if gSee(resource.data.ar);
+        allow create: if gOwn()
+          || (gEdit(request.resource.data.w) && (request.resource.data.ar == 'base' || request.resource.data.ar in gMe().get('ed', [])));
+        allow update: if gOwn()
+          || (gEdit(resource.data.w) && request.resource.data.w == resource.data.w && request.resource.data.ar == resource.data.ar);
+        allow delete: if gOwn();
+        // large records (a linked script's copy, saved versions) are kept in pieces
+        match /parts/{k} {
+          allow read: if gSee(get(/databases/$(database)/documents/productions/$(p)/rec/$(r)).data.ar);
+          allow write: if gEdit(get(/databases/$(database)/documents/productions/$(p)/rec/$(r)).data.w);
+        }
+      }
+
+      // sensitive parts, each its own locked record: k = 'pay' (pay & deal terms), 'contact' (personal contact info), 'money' (budget & money)
+      match /sens/{s} {
+        allow read: if gSens(resource.data.k, 'v');
+        allow create: if gSens(request.resource.data.k, 'e');
+        allow update: if gSens(resource.data.k, 'e') && request.resource.data.k == resource.data.k;
+        allow delete: if gOwn();
+      }
+
+      // documents (call sheets, agreements, releases, permits...): status draft / sent / signed / filed.
+      // cl = false: whoever can see the area sees it. cl = true: only the people in see.
+      // see / ed / own = people given this one document (view / edit / can share it on), whatever their area access.
+      match /docs/{d} {
+        function gDocJoin() {
+          let uid = request.auth.uid;
+          let inv = get(/databases/$(database)/documents/productions/$(p)/invites/$(gMe().inv)).data;
+          return gIn() && !(uid in resource.data.see)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['see', 'ed'])
+            && (d in inv.get('dv', []) || d in inv.get('de', []))
+            && request.resource.data.see.toSet() == resource.data.see.toSet().union([uid].toSet())
+            && (d in inv.get('de', [])
+                ? request.resource.data.ed.toSet() == resource.data.get('ed', []).toSet().union([uid].toSet())
+                : request.resource.data.get('ed', []) == resource.data.get('ed', []));
+        }
+        function gSame() {
+          return request.resource.data.ar == resource.data.ar && request.resource.data.cl == resource.data.cl
+            && request.resource.data.see == resource.data.see && request.resource.data.get('ed', []) == resource.data.get('ed', [])
+            && request.resource.data.get('own', []) == resource.data.get('own', []);
+        }
+        allow read: if gOwn()
+          || (gIn() && request.auth.uid in resource.data.see)
+          || (resource.data.cl == false && gSee(resource.data.ar));
+        allow create: if gOwn()
+          || (request.resource.data.cl == false && request.resource.data.see == [] && request.resource.data.get('ed', []) == []
+              && request.resource.data.get('own', []) == [] && gEdit([request.resource.data.ar]));
+        allow update: if gOwn()
+          || (gIn() && request.auth.uid in resource.data.get('own', []) && request.resource.data.ar == resource.data.ar)
+          || (gIn() && request.auth.uid in resource.data.get('ed', []) && gSame())
+          || (resource.data.cl == false && gEdit([resource.data.ar]) && gSame())
+          || gDocJoin();
+        allow delete: if gOwn();
+        // what was sent or signed, kept exactly as it was (never changed afterwards)
+        match /sent/{x} {
+          function gParent() { return get(/databases/$(database)/documents/productions/$(p)/docs/$(d)).data; }
+          allow read: if gOwn() || (gIn() && request.auth.uid in gParent().see) || (gParent().cl == false && gSee(gParent().ar));
+          allow create: if gOwn() || (gIn() && request.auth.uid in gParent().get('ed', []))
+            || (gParent().cl == false && gEdit([gParent().ar]));
+          allow delete: if gOwn();
+        }
+      }
+
+      // who changed what and when (feeds Review changes). Anyone on the production adds their own; no one rewrites history.
+      match /act/{x} {
+        allow read: if gSee(resource.data.ar);
+        allow create: if gIn() && request.resource.data.by == request.auth.uid && gSee(request.resource.data.ar);
+        allow delete: if gOwn();
+      }
+
+      // invites: the link holder can read theirs; owners make and cancel them
+      match /invites/{t} {
+        allow get: if true;
+        allow list, create, delete: if gOwn();
+        allow update: if gOwn()
+          || (gIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'claimedBy', 'claimedAt'])
+              && request.resource.data.status == 'claimed' && request.resource.data.claimedBy == request.auth.uid);
+      }
+      // someone who opened an invite while signed in with a different email asks to join
+      match /requests/{u} {
+        allow create: if gSigned() && u == request.auth.uid
+          && request.resource.data.email == request.auth.token.email.lower()
+          && get(/databases/$(database)/documents/productions/$(p)/invites/$(request.resource.data.inv)).data.status == 'open'
+          && get(/databases/$(database)/documents/productions/$(p)/invites/$(request.resource.data.inv)).data.exp > request.time.toMillis();
+        allow get: if gSigned() && (u == request.auth.uid || gOwn());
+        allow list: if gOwn();
+        allow delete: if gOwn() || (gSigned() && u == request.auth.uid);
+      }
+    }
