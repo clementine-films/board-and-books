@@ -448,7 +448,8 @@ Her rule: small surface tweaks and clunky bits wait until the whole Grove is bui
 - Right side: one column per shoot day (Day 1, Day 2, Day 3… as many as the shoot has). Each cell = Pass, or Fail with a brief reason.
 - A rule that applies to one specific thing (not per day) shows just Pass or Fail. No long lists like today's page; she says the current layout doesn't work for her.
 - New: **AND rules**, two (or more) things tied together that can't be broken apart (e.g. two scenes, or a scene and a cast member, that must stay together).
-- Open, ask her: (1) what "agreement rules" and "the template rule" mean exactly (SAG-AFTRA agreement rules? the rules from her scheduling template?); (2) what an AND rule can tie together (scenes, cast, locations, days?) and what "can't be broken" means: a warning when split, or the Board refusing the move; (3) whether the Sequencer's sequenced-day checks, which also live in Rules & Validation, use the same day grid.
+- **Answered (Arsh, Dec 4 16:43):** (1) "Agreement rules" and "the template rule" are the rules that exist on the site now; they keep their REQUIRED tag. (2) AND rules come in two strengths, like the other rules: **Must** (strict) or **Avoid** (less strict). Breaking one gives a warning like any other rule; the Board doesn't refuse the move. (3) The Sequencer's checks use the same layout. The right side doesn't have to be a day-by-day grid: it should simply show what has to pass, using days only where a rule is checked per day.
+- Still open, ask her when step 5 starts: what an AND rule can tie together (scenes, cast, locations, days…).
 
 **People, Locations, Clearances (pre-production trackers)**
 - People: forms she can customize (which fields are included), two versions: Crew and Cast. OPEN QUESTION: forms cast/crew fill in themselves (sent out, answers flow back) or the layout of the record she fills? Ask when People is designed.
