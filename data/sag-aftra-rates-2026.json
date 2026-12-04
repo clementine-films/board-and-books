@@ -1,0 +1,654 @@
+{
+ "source_version": "Ver 6.26 (PDF title dated 6.15.26)",
+ "effective": [
+  "2026-07-01",
+  "2027-07-01",
+  "2028-07-01",
+  "2029-07-01"
+ ],
+ "agreements": {
+  "UPA": {
+   "source": "https://www.sagaftra.org/sites/default/files/UPA%20Rate%20Sheet.pdf",
+   "rows": [
+    {
+     "group": "Performers",
+     "label": "Day Performer",
+     "unit": "day",
+     "rates": [
+      257,
+      264,
+      272,
+      280
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Daily Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "day",
+     "rates": [
+      1283,
+      1321,
+      1361,
+      1402
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Weekly Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "week",
+     "rates": [
+      4785,
+      4929,
+      5077,
+      5229
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Day",
+     "unit": "day",
+     "rates": [
+      1996,
+      2056,
+      2118,
+      2182
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Week",
+     "unit": "week",
+     "rates": [
+      7872,
+      8108,
+      8351,
+      8602
+     ]
+    }
+   ],
+   "ph": {
+    "performers_pct": 22,
+    "effective": "2026-09-06"
+   }
+  },
+  "SPA": {
+   "source": "https://www.sagaftra.org/sites/default/files/SPA%20Rate%20Sheet.pdf",
+   "rows": [
+    {
+     "group": "Performers",
+     "label": "Day Performer",
+     "unit": "day",
+     "rates": [
+      257,
+      264,
+      272,
+      280
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Daily Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "day",
+     "rates": [
+      1283,
+      1321,
+      1361,
+      1402
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Weekly Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "week",
+     "rates": [
+      4785,
+      4929,
+      5077,
+      5229
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Day",
+     "unit": "day",
+     "rates": [
+      1996,
+      2056,
+      2118,
+      2182
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Week",
+     "unit": "week",
+     "rates": [
+      7872,
+      8108,
+      8351,
+      8602
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Background Actors, Schedule X, Part I & Part II",
+     "unit": "day",
+     "rates": [
+      173,
+      179,
+      184,
+      189
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Special Ability Background Actors, Schedule X, Part I & Part II",
+     "unit": "day",
+     "rates": [
+      181,
+      186,
+      191,
+      197
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Stand-Ins / Photo Doubles, Schedule X, Part I & Part II",
+     "unit": "day",
+     "rates": [
+      203,
+      209,
+      215,
+      221
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Daily Adjustment for Background Actors also working as Stand-In",
+     "unit": "day",
+     "rates": [
+      27,
+      27,
+      27,
+      27
+     ]
+    }
+   ],
+   "ph": {
+    "performers_pct": 22,
+    "effective": "2026-09-06",
+    "background_pct": 21.5
+   },
+   "note": "Minimum deferred compensation, owed if the project is released to a Subsequent Use market."
+  },
+  "MPA": {
+   "source": "https://www.sagaftra.org/sites/default/files/MPA%20Rate%20Sheet%2026-30.pdf",
+   "rows": [
+    {
+     "group": "Performers",
+     "label": "Day Performer",
+     "unit": "day",
+     "rates": [
+      449,
+      462,
+      476,
+      491
+     ]
+    },
+    {
+     "group": "Performers",
+     "label": "Weekly Performer",
+     "unit": "week",
+     "rates": [
+      1560,
+      1607,
+      1655,
+      1705
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Daily Stunt Performer",
+     "unit": "day",
+     "rates": [
+      449,
+      462,
+      476,
+      491
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Weekly Stunt Performer",
+     "unit": "week",
+     "rates": [
+      1675,
+      1725,
+      1777,
+      1830
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Daily Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "day",
+     "rates": [
+      1283,
+      1321,
+      1361,
+      1402
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Weekly Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "week",
+     "rates": [
+      4785,
+      4929,
+      5077,
+      5229
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Day",
+     "unit": "day",
+     "rates": [
+      7872,
+      8108,
+      8351,
+      8602
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Week",
+     "unit": "week",
+     "rates": [
+      1996,
+      2056,
+      2118,
+      2182
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Background Actors (when covered), Schedules X-I & X-II",
+     "unit": "day",
+     "rates": [
+      231,
+      238,
+      245,
+      252
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Photographic Doubling Adjustment",
+     "unit": "adjustment",
+     "rates": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Special Ability Background Actors (when covered), Schedules X-I & X-II",
+     "unit": "day",
+     "rates": [
+      241,
+      248,
+      255,
+      262
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Stand-Ins / Photo Doubles (when covered), Schedules X-I & X-II",
+     "unit": "day",
+     "rates": [
+      270,
+      278,
+      286,
+      295
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Stand-in as Rehearsal Actor Adjustment",
+     "unit": "adjustment",
+     "rates": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Daily Adjustment for Background Actors also working as Stand-In",
+     "unit": "day",
+     "rates": [
+      27,
+      27,
+      27,
+      27
+     ]
+    }
+   ],
+   "ph": {
+    "performers_pct": 22,
+    "effective": "2026-09-06",
+    "background_pct": 21.5
+   }
+  },
+  "LBA": {
+   "source": "https://www.sagaftra.org/sites/default/files/LBA%20Rate%20Sheet%2026-30.pdf",
+   "rows": [
+    {
+     "group": "Performers",
+     "label": "Day Performer",
+     "unit": "day",
+     "rates": [
+      834,
+      859,
+      885,
+      911
+     ]
+    },
+    {
+     "group": "Performers",
+     "label": "Weekly Performer",
+     "unit": "week",
+     "rates": [
+      2896,
+      2984,
+      3073,
+      3166
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Daily Stunt Performer",
+     "unit": "day",
+     "rates": [
+      834,
+      859,
+      885,
+      911
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Weekly Stunt Performer",
+     "unit": "week",
+     "rates": [
+      3110,
+      3204,
+      3300,
+      3399
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Daily Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "day",
+     "rates": [
+      1283,
+      1321,
+      1361,
+      1402
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Weekly Stunt Coordinator (employed at less than \"Flat Deal\" minimum)",
+     "unit": "week",
+     "rates": [
+      4785,
+      4929,
+      5077,
+      5229
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Day",
+     "unit": "day",
+     "rates": [
+      7872,
+      8108,
+      8351,
+      8602
+     ]
+    },
+    {
+     "group": "Stunts",
+     "label": "Stunt Coordinator (employed on a \"Flat Deal\" basis), Per Week",
+     "unit": "week",
+     "rates": [
+      1996,
+      2056,
+      2118,
+      2182
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Background Actors, Schedules X-I & X-II",
+     "unit": "day",
+     "rates": [
+      231,
+      238,
+      245,
+      252
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Photographic Doubling Adjustment",
+     "unit": "adjustment",
+     "rates": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    {
+     "group": "Background",
+     "label": "Special Ability Background Actors, Schedules X-I & X-II",
+     "unit": "day",
+     "rates": [
+      241,
+      248,
+      255,
+      262
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Stand-Ins / Photo Doubles, Schedules X-I & X-II",
+     "unit": "day",
+     "rates": [
+      270,
+      278,
+      286,
+      295
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Stand-in as Rehearsal Actor Adjustment",
+     "unit": "adjustment",
+     "rates": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    {
+     "group": "Stand-ins",
+     "label": "Daily Adjustment for Background Actors also working as Stand-In",
+     "unit": "day",
+     "rates": [
+      27,
+      27,
+      27,
+      27
+     ]
+    }
+   ],
+   "ph": {
+    "performers_pct": 22,
+    "effective": "2026-09-06",
+    "background_pct": 21.5
+   }
+  }
+ },
+ "rules": {
+  "ALL": {
+   "filming": "Filmed/recorded entirely in the US",
+   "source": "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026"
+  },
+  "MICRO": {
+   "budget_max": 20000,
+   "budget_basis": "per picture or per episode",
+   "runtime": "None",
+   "filming_days": "No limit",
+   "production_period": "No limit",
+   "exhibition": [
+    "Film festivals",
+    "Free to the consumer new media (AVOD)",
+    "Required screenings for Academy Award consideration",
+    "Public access TV",
+    "Demo purposes",
+    "In the classroom (student producers)"
+   ],
+   "nudity_simulated_sex": false,
+   "stunts": "No hazardous stunts (stunts that would need to be supervised by a stunt coordinator)",
+   "excluded": [
+    "Animation",
+    "Branded/influencer content",
+    "Commercials",
+    "Corporate or educational videos",
+    "Music videos",
+    "Audio-only content",
+    "Video games",
+    "News/broadcast",
+    "Projects where the producer received compensation for the right to distribute or exhibit"
+   ],
+   "pay": "Negotiable; not subject to scale. If paid, through a payroll service with taxes and union benefit contributions. Deferred pay owed if the film gains distribution (union assesses the rate).",
+   "principals": "All (performer acknowledgment)",
+   "background": "All",
+   "membership_path": "No",
+   "paperwork": "Kept; filed only on commercial distribution or posting to a subscription/fee-based platform",
+   "sources": [
+    "SAG-AFTRA Contract Bulletin: Micro-Budget, August 2026",
+    "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026",
+    "NYU Tisch Production Office, SAG-AFTRA guide, 10/26/2026"
+   ]
+  },
+  "STUDENT": {
+   "budget_max": 35000,
+   "runtime_max_min": 35,
+   "filming_days_max": 20,
+   "production_period_max_weeks": 6,
+   "exhibition": [
+    "Classroom for a grade",
+    "Film festivals",
+    "AMPAS award consideration",
+    "Visual resume"
+   ],
+   "online_posting": "Not automatic; union may grant after review, with Internet Consent forms from all union performers",
+   "nudity_simulated_sex": "Yes, with rider",
+   "stunts": "Yes; stunt coordinator required at Theatrical Basic Agreement rates (cannot be deferred)",
+   "principals": "Professionals only",
+   "background": "No",
+   "membership_path": "Employment Verification",
+   "pay": "Deferred. Owed (total salaries at scale) if the production goes into overtime or the film receives commercial distribution.",
+   "subsequent_use_rate": {
+    "amount": 125,
+    "unit": "day",
+    "plus": "applicable overtime",
+    "applies": "Only if the student decides on subsequent sale, distribution, exhibition, assignment and/or release, with written performer consent letters sent to SAG-AFTRA and SAG-AFTRA approving the transaction",
+    "covers": "All professional performers employed on the film, for each day worked",
+    "ph": "Contributions on gross compensation due, at the percentage applicable at the time of principal photography",
+    "employer": "Producer makes required payments, reports and withholding deductions for taxes and premiums, and provides unemployment insurance",
+    "due": "No later than the first date of exhibition or availability outside the allowed markets",
+    "source": "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026 (rate); terms as confirmed by Arsh, Dec 4 2026"
+   },
+   "sources": [
+    "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026",
+    "NYU Tisch Production Office, SAG-AFTRA guide, 10/26/2026"
+   ]
+  },
+  "SPA": {
+   "budget_max": 50000,
+   "runtime_max_min": 40,
+   "exhibition": "Agnostic (theaters, festivals, new media)",
+   "nudity_simulated_sex": "Yes, with rider",
+   "stunts": "Yes; stunt coordinator required at Theatrical Basic Agreement rates",
+   "principals": "All",
+   "background": "3 per project in background zones",
+   "membership_path": "Employment Verification",
+   "pay": "Negotiated; minimum deferred compensation owed on Subsequent Use (see rate rows)",
+   "sources": [
+    "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026"
+   ]
+  },
+  "UPA": {
+   "budget_max": 300000,
+   "incentives": "Diversity and background incentives available",
+   "runtime": "None",
+   "exhibition": "Agnostic (theaters, festivals, new media)",
+   "nudity_simulated_sex": "Yes, with rider",
+   "stunts": "Yes",
+   "principals": "Professionals only",
+   "background": "No",
+   "membership_path": "Employment Verification",
+   "sources": [
+    "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026"
+   ]
+  },
+  "MPA": {
+   "budget_max": 700000,
+   "incentives": {
+    "diversity_in_casting_max": 950000,
+    "background_actor_incentive_add": 112000
+   },
+   "runtime": "None",
+   "exhibition": "Agnostic (theaters, festivals, new media)",
+   "nudity_simulated_sex": "Yes, with rider",
+   "stunts": "Yes",
+   "principals": "All",
+   "background": "No, unless using the Background Incentive",
+   "membership_path": "Eligibility",
+   "sources": [
+    "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026",
+    "sagaftra.org/ModLow (Dec 4 2026)"
+   ]
+  },
+  "LBA": {
+   "budget_max": 2000000,
+   "incentives": {
+    "diversity_in_casting_max": 3000000
+   },
+   "runtime_min_min": 80,
+   "exhibition": "Theaters",
+   "nudity_simulated_sex": "Yes, with rider",
+   "stunts": "Yes",
+   "principals": "All",
+   "background": "30 per day in background zones",
+   "membership_path": "Eligibility",
+   "sources": [
+    "SAG-AFTRA Low Budget Entertainment Contracts one-sheet, November 2026",
+    "sagaftra.org/Low (Dec 4 2026)"
+   ]
+  }
+ }
+}
