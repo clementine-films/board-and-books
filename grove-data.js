@@ -106,7 +106,7 @@
     H.ready=(async()=>{await A().init();
       const snap=await PROD(pid).get();if(!snap.exists)throw {code:'not-found'};H.doc=snap.data();
       // production doc: live (member list, stages, settings)
-      H._ls.push(PROD(pid).onSnapshot(s=>{if(!s.exists){emit(['$gone'],'server');return}H.doc=s.data();emit(['$prod'],'server')},()=>{}));
+      H._ls.push(PROD(pid).onSnapshot(s=>{if(!s.exists){emit(['$gone'],'server');return}H.doc=s.data();emit(['$prod'],'server')},err=>{if(err&&err.code==='permission-denied')emit(['$gone'],'server')}));
       // 1. what the device already has
       let since=0;try{const c=await PROD(pid).collection('rec').get({source:'cache'});c.docs.forEach(d=>{take(d);since=Math.max(since,tms(d.data().up))})}catch(e){}
       // 2. what changed since, then keep listening
@@ -182,9 +182,10 @@
     // parent = the comment a reply belongs to, men = people flagged with @name
     const cdata=d=>{const o=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},o,{at:tms(o.at)||Date.now()})};
     H.comments={
+      listenDoc(id,cb){const q=PROD(pid).collection('com').where('doc','==',id);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
       listen(ar,cb){const q=PROD(pid).collection('com').where('ar','==',ar);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
-      add(ar,on,text,parent,men){if(!H.canTalk(ar))return null;const ref=PROD(pid).collection('com').doc();
-        ref.set({ar,on:on||'',text:String(text).slice(0,4000),by:uid,who:nameOf(uid),role:(H.member()||{}).r||'',at:ts(),res:false,parent:parent||'',men:(men||[]).slice(0,50)}).catch(e=>console.warn('comment',e));return ref.id},
+      add(ar,on,text,parent,men,doc){if(!doc&&!H.canTalk(ar))return null;const ref=PROD(pid).collection('com').doc();
+        ref.set({ar,doc:doc||'',on:on||'',text:String(text).slice(0,4000),by:uid,who:nameOf(uid),role:(H.member()||{}).r||'',at:ts(),res:false,parent:parent||'',men:(men||[]).slice(0,50)}).catch(e=>console.warn('comment',e));return ref.id},
       edit(id,text,men){return PROD(pid).collection('com').doc(id).update({text:String(text).slice(0,4000),men:(men||[]).slice(0,50),edited:ts()})},
       resolve(id,v){return PROD(pid).collection('com').doc(id).update({res:!!v,resBy:uid,resAt:ts()})},
       // a comment whose replies belong to others stays as "deleted" so the thread still reads

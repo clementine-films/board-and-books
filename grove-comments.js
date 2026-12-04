@@ -113,7 +113,7 @@ body.gcmopen #gcmP{display:flex}
   // ---------- after every render of the tool
   function after(){ensure();const t=window.GroveBoard&&GroveBoard.tool();const h=t&&GroveBoard.handle();
     if(!t||!h||(t!=='sched'&&t!=='seq')){stop();return}
-    if(h!==H||t!==ar){stop();H=h;ar=t;sel=null;mode='all';list=[];unsub=H.comments.listen(ar,L=>{list=L;decorate();button();draw()})}
+    if(h!==H||t!==ar){stop();H=h;ar=t;sel=null;mode='all';list=[];unsub=H.comments.listen(ar,L=>{list=L.filter(c=>!c.doc);decorate();button();draw()})}
     document.body.classList.add('gcm');document.body.classList.toggle('gcmopen',open);
     if(!$('gcmP')){const a=document.createElement('aside');a.id='gcmP';a.setAttribute('aria-label','Comments');document.querySelector('.wrap').appendChild(a);
       a.addEventListener('click',onPanel);a.addEventListener('input',onInput);a.addEventListener('keydown',onKey)}

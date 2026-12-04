@@ -21,6 +21,9 @@
 .gtop .jump b{margin-left:auto}
 .gtop .tl{border:1.5px solid #fff;color:#fff!important;padding:5px 11px;font-weight:700;background:none;font-size:13px}
 .gtop .tl:hover{background:#fff;color:#111!important}
+.gtop .tl.gset{border-color:#f3e7d2;color:#f3e7d2!important}.gtop .tl.gshare{background:#bd5103;border-color:#bd5103}.gtop .tl.gshare:hover{background:#8a3a02;color:#fff!important}
+.gtop .vo{border:1.5px solid #f3e7d2;color:#f3e7d2;font:700 11px Lato,sans-serif;padding:1px 6px;margin-left:8px}
+.gtile .vo{display:inline-block;border:1.5px solid #111;font:700 11px Lato,sans-serif;padding:0 5px;margin-top:5px}
 .gtop .ur{border:1.5px solid #f3e7d2;color:#f3e7d2;background:none;padding:3px 9px;font-weight:900;font-size:14px}.gtop .ur:disabled{opacity:.45;cursor:default}
 .gtop .sv{font-size:12px;color:#f3e7d2;min-width:60px}
 .gtop .av{width:30px;height:30px;border-radius:50%;border:2px solid #f3e7d2;background:#bd5103;color:#fff;font:900 13px Lato,sans-serif;padding:0}
@@ -113,9 +116,10 @@
      <button class="jump" onclick="GroveShell.jump()">Jump to… <b>⌘K</b></button>
      <a class="tl" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a>
      <a class="tl" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
+     ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
      <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
-  function stageRow(cur){return STAGES().map(([k,n])=>{const s=st(k);
+  function stageRow(cur){return STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length).map(([k,n])=>{const s=st(k);
       return `<button class="${s==='on'?'on':s==='done'?'done':''} ${cur===k?'cur':''}" onclick="GroveShell.stage('${k}')">${s==='on'?'<span class="dot"></span>':''}${e(n)}${s==='done'?' <span class="ck">✓</span>':''}</button>`}).join('')+
     `<button class="hat" disabled title="Coming">Producer Hat <span>Coming</span></button>`}
 
@@ -123,10 +127,10 @@
   function sub(t){if(!t.live)return 'Coming';
     if(t.id==='sched'){const days=H.all('day').length,sc=H.all('scene').length;return sc?`${sc} scene${sc===1?'':'s'} · ${days} day${days===1?'':'s'}`:'No scenes yet'}
     if(t.id==='seq'){const n=H.all('shot').length;return n?`${n} shot${n===1?'':'s'}`:'No shots yet'}return ''}
-  function tile(t){if(!t.live)return `<div class="gtile soon">${e(t.name)}<div class="s">Coming</div></div>`;
+  function tile(t){if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';if(!t.live)return `<div class="gtile soon">${e(t.name)}<div class="s">Coming</div></div>`;
     if(!H.canSee(t.id))return '';
-    return `<button class="gtile" onclick="GroveShell.tool('${t.id}')">${e(t.name)}<div class="s">${e(sub(t))}</div></button>`}
-  const toolsIn=k=>D().TOOLS.filter(t=>t.stages.includes(k)&&!(t.travelOnly&&!(H.doc.settings||{}).travel));
+    const lv=H.level(t.id);return `<button class="gtile" onclick="GroveShell.tool('${t.id}')">${e(t.name)}<div class="s">${e(sub(t))}</div>${lv==='v'?'<span class="vo">View only</span>':lv==='c'?'<span class="vo">Comment only</span>':''}</button>`}
+  const toolsIn=k=>D().TOOLS.filter(t=>t.stages.includes(k)&&!(t.travelOnly&&!(H.doc.settings||{}).travel)&&(H.isOwner()||H.canSee(t.id)));
   function sw(k){const s=st(k),own=H.isOwner();const b=(v,l,c)=>`<button class="${s===v?c:''}" ${own?`onclick="GroveShell.setStage('${k}','${v}')"`:'disabled'} aria-pressed="${s===v}">${l}</button>`;
     return `<span class="gsw" role="group" aria-label="Stage status">${b('off','Not started','on-n')}${b('on','Active','on-a')}${b('done','Done','on-d')}</span>`}
   function progress(k){const L=[];const tools=toolsIn(k).map(t=>t.id);
@@ -143,19 +147,20 @@
 
   // ---------- hub
   function hub(){view='hub';stage=null;const el=$('gShell');el.hidden=false;hideTool();
-    const active=STAGES().filter(([k])=>st(k)==='on').map(([k])=>k);
+    const active=STAGES().filter(([k])=>st(k)==='on'&&(H.isOwner()||toolsIn(k).length)).map(([k])=>k);
     // a tool in several stages shows once, under the latest active stage it belongs to
     const placed=new Set();const order=[...active].reverse();const show={};
     for(const k of order){show[k]=toolsIn(k).filter(t=>!placed.has(t.id));show[k].forEach(t=>placed.add(t.id))}
     const big=active.map(k=>`<section class="gsec"><div class="h"><a class="t" onclick="GroveShell.stage('${k}')">${e(D().stageName(k))}</a>${k==='phys'?dayOf():''}${sw(k)}</div>
       <div class="gtiles">${show[k].map(tile).join('')}</div>${lists(k)}</section>`).join('');
-    const rest=STAGES().filter(([k])=>!active.includes(k));
+    const rest=STAGES().filter(([k])=>!active.includes(k)&&(H.isOwner()||toolsIn(k).length));
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header><nav class="gstg">${stageRow(null)}</nav>
      <main>${active.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px">${big}</div>`:''}
       ${rest.length?`<h2 class="gh2" ${active.length?'':'style="margin-top:0"'}>${active.length?'Other stages':'Stages'}</h2><div class="gother">${rest.map(([k,n])=>`<div><div style="display:flex;align-items:baseline;gap:8px"><a style="font-size:14px;font-weight:900;color:#111" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}</div>
         <div class="l">${toolsIn(k).filter(t=>t.live?H.canSee(t.id):true).map(t=>t.live?`<a onclick="GroveShell.tool('${t.id}')">${e(t.name)}</a>`:`<span>${e(t.name)}</span>`).join(' · ')}</div></div>`).join('')}</div>`:''}
+      ${window.GroveTeam?GroveTeam.sharedHTML():''}
      </main>`;
-    el.scrollTop=0}
+    el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub()}
   function dayOf(){const f=(H.doc.settings||{}).first;const n=H.all('day').length;if(!f||!n)return '';const d0=new Date(f+'T00:00:00');const k=Math.floor((Date.now()-d0)/864e5)+1;
     return k>=1&&k<=n?`<span style="font-size:12px;font-weight:700">Day ${k} of ${n}</span>`:''}
 
@@ -168,7 +173,9 @@
   // ---------- inside a tool: the Board program draws the page, the shell draws the header and stage row
   function toolChrome(){if(!H)return;const top=document.querySelector('.top');if(!top)return;const t=D().tool(GroveBoard.tool());if(!t)return;
     top.hidden=false;top.className='top gtop';
-    top.innerHTML=header([[H.doc.title||'Untitled production','GroveShell.hub()'],[t.name]],true);
+    top.innerHTML=header([[H.doc.title||'Untitled production','GroveShell.hub()'],[t.name]],true);const lv=H.level(t.id);
+    if(lv==='v'||lv==='c'){const c=top.querySelectorAll('.gcr');const last=c[c.length-1];if(last)last.insertAdjacentHTML('afterend',`<span class="vo">${lv==='v'?'View only':'Comment only'}</span>`)}
+    document.body.classList.toggle('gro',lv==='v'||lv==='c');
     let row=$('gStgRow');if(!row){row=document.createElement('nav');row.id='gStgRow';row.className='gstg';top.after(row)}
     row.hidden=false;row.innerHTML=stageRow(null);try{urBtns()}catch(x){}
     const sv=$('saveSt');if(sv&&!sv.textContent)sv.textContent=H.pending()?'Saving…':'Saved'}
@@ -180,7 +187,7 @@
     const h=D().open(pid);try{await h.ready}catch(x){el.hidden=true;toast(x&&x.code==='not-found'?'That production no longer exists, or you were removed from it.':'That production couldn’t be opened. Check your connection.');GroveHome.render();return}
     H=h;H.dateStart();
     H.on(ids=>{if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
-      if(ids.includes('$prod')){if(view==='hub'&&!$('gShell').hidden)hub();else if(view==='stage'&&!$('gShell').hidden)stagePage(stage);else if(GroveBoard.tool())toolChrome()}});
+      if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)hub();else if(view==='stage'&&!$('gShell').hidden)stagePage(stage);else if(GroveBoard.tool())toolChrome()}});
     const w=GroveBoard.where(pid);const team=(H.doc.memberIds||[]).length>1;
     let changes=[];if(team&&H.lastVisit()){changes=await H.changesSince(H.lastVisit());
       // comments that flag me with @name
@@ -286,7 +293,8 @@
     scene(k){tool('sched','Scene Data');try{sdSel=k;render()}catch(x){}},
     acct(){document.querySelectorAll('.gtop .menu').forEach(m=>m.hidden=true);GroveHome.settings()},
     async signOut(){await closeCurrent();const el=$('gShell');if(el)el.hidden=true;GroveHome.signOut()},
-    handle:()=>H,
+    handle:()=>H,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){view=v},hideTool,US,
+    async leaveTool(){if(GroveBoard.tool())await GroveBoard.leave()},
     // the sample, as a production of its own
     async sample(){const pid=await D().create({title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;
       const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});hub()}};

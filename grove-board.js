@@ -50,7 +50,7 @@
   function push(){if(!H||!PROD)return;const R=toRecs(snapState(),PROD);let n=0;
     for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j)continue;if(H.put(id,o)){last.set(id,j);n++;H.started(o.ar)}}
     for(const id of [...last.keys()])if(!R.has(id)){if(H.remove(id))n++;last.delete(id)}
-    if(n)setSave(navigator.onLine?'Saving…':'Saved on this device')}
+    if(n){setSave(navigator.onLine?'Saving…':'Saved on this device');if(window.GroveTeam)GroveTeam.changed(H)}}
   function remember(){if(!H||!PROD)return;const k='g.where';let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
     o[H.id]={tool:TOOL,page};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
   function where(pid){try{return JSON.parse(localStorage.getItem('g.where')||'{}')[pid]||null}catch(e){return null}}
@@ -87,7 +87,16 @@
   // fill a new production's records from a whole state (the sample)
   function seed(h,st,prod){const R=toRecs(st,prod||{});for(const [id,o] of R)h.put(id,o);return h.flush()}
 
-  window.GroveBoard={show,leave,seed,where,tool:()=>TOOL,handle:()=>H,
+  // one shoot day's Day Schedule as plain HTML (for a shared document). Uses the open tool's data when this production
+  // is open in it, otherwise reads the production's records for a moment and puts the tool's data back.
+  function dayHTML(h,d){const cur=H===h&&PROD;let old=null,H0=H;
+    if(!cur){old=snapState();H=h;setData(fromRecs().st);H=H0}
+    let out='';try{applyCal();const E=evaluate(BOARD);if(!E.L[d])return '';const k=dsDay;dsDay=+d;out=dsHTML(E);dsDay=k}
+    finally{if(!cur)setData(old)}
+    const div=document.createElement('div');div.innerHTML=out;div.querySelectorAll('.dstop,button,select,input,script').forEach(x=>x.remove());
+    div.querySelectorAll('[onclick],[onchange],[oninput]').forEach(x=>{x.removeAttribute('onclick');x.removeAttribute('onchange');x.removeAttribute('oninput')});
+    return div.innerHTML}
+  window.GroveBoard={show,leave,seed,where,dayHTML,tool:()=>TOOL,handle:()=>H,
     // Script Desk link for a production that was just created
     linkScriptDesk(id){const b={querySelector:()=>({})};return sdPick(id,0,b)}};
 })();

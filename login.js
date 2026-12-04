@@ -23,13 +23,14 @@
 #gLogin .gl-links{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;font-weight:700}
 #gLogin .gl-links a{color:#f3e7d2;text-decoration:underline;cursor:pointer}#gLogin .gl-links a:hover{color:#fff}
 #gLogin .gl-note{font-size:12px;color:#f3e7d2;line-height:1.5}
+#gLogin .gl-intro{margin:0 0 6px;font-size:15px;line-height:1.45;color:#fff}#gLogin .gl-intro b{color:#fff}
 #gLogin .gl-err{font-size:12.5px;font-weight:700;color:#ff8a5c;min-height:0}#gLogin .gl-err:empty{display:none}
 #gLogin .gl-ok{font-size:12.5px;font-weight:700;color:#f3e7d2}#gLogin .gl-ok:empty{display:none}
 #gLogin.gl-wait .gl-art,#gLogin.gl-wait .gl-side{visibility:hidden}
 @media (max-width:900px){#gLogin .gl-art{min-height:0;padding:32px 32px 0}#gLogin .gl-art img{max-width:560px}#gLogin .gl-side{padding:24px 32px 48px}}`;
   const G='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let root=null,mode='in',busy=false,email='';
+  let root=null,mode='in',busy=false,email='',intro='';
   function mount(){
     if(root)return root;
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -61,7 +62,7 @@
       <button type="button" class="gl-btn gl-go" data-act="reset">Send reset link</button>
       <div class="gl-links"><a data-mode="in">Back to sign in</a></div>`;
     root.innerHTML=`<div class="gl-art"><img src="login-art.png" alt="Clementine Films"></div>
-      <div class="gl-side"><form class="gl-form" onsubmit="return false" novalidate><h1>The Grove</h1>${body}
+      <div class="gl-side"><form class="gl-form" onsubmit="return false" novalidate><h1>The Grove</h1>${intro?`<p class="gl-intro">${intro}</p>`:''}${body}
       <div class="gl-note">One account for The Grove, Script Desk and Shot Plot.</div></form></div>`;
     root.querySelectorAll('[data-mode]').forEach(a=>a.onclick=()=>{keep();mode=a.dataset.mode;view();focus();});
     root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b));
@@ -86,6 +87,8 @@
     finally{busy=false;if(b.isConnected){b.disabled=false;b.innerHTML=old;}}}
   window.GroveLogin={
     // black holding screen while the account answers
+    // an invite: a line above the form and the invited email filled in (html is built by the caller, escaped)
+    invite(html,mail){intro=html||'';if(mail&&!email)email=mail;if(root&&!root.hidden&&!root.classList.contains('gl-wait'))view();},
     hold(){mount();root.hidden=false;root.classList.add('gl-wait');},
     show(){mount();if(root.classList.contains('gl-wait')||!root.innerHTML){mode='in';view();}root.classList.remove('gl-wait');root.hidden=false;document.title='Sign in · The Grove';focus();},
     hide(){if(root){root.hidden=true;root.classList.add('gl-wait');root.innerHTML='';}document.title='The Grove · Clementine Films';},
