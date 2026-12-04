@@ -1,0 +1,6 @@
+{
+  "indexes": [
+    {"collectionGroup": "rec", "queryScope": "COLLECTION", "fields": [{"fieldPath": "ar", "order": "ASCENDING"}, {"fieldPath": "up", "order": "ASCENDING"}]},
+    {"collectionGroup": "act", "queryScope": "COLLECTION", "fields": [{"fieldPath": "ar", "order": "ASCENDING"}, {"fieldPath": "at", "order": "ASCENDING"}]}
+  ]
+}

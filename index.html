@@ -506,6 +506,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <div class="toast" id="toast"></div>
 <script src="cf-account.js"></script>
 <script src="login.js"></script>
+<script src="grove-data.js"></script>
 <script src="home.js"></script>
 <script>
 // ===== SETUP (production defaults) =====
@@ -2022,4 +2023,7 @@ async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap')
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 boot();
-</script></body></html>
+</script>
+<script src="grove-board.js"></script>
+<script src="shell.js"></script>
+</body></html>

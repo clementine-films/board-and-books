@@ -48,6 +48,7 @@
 #gHome .gh-chips{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 #gHome .gh-chip{background:#bd5103;color:#fff;font-weight:700;font-size:11.5px;padding:2px 8px}
 #gHome .gh-meta{display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+#gHome .gh-owner{border:1.5px solid #111;font-weight:900;font-size:11px;padding:1px 7px}
 #gHome .gh-creator{background:#111;color:#f3e7d2;font-weight:900;font-size:11px;padding:2px 8px;align-self:flex-start}
 #gHome .gh-dots{position:absolute;top:12px;right:10px;background:none;border:0;font:900 18px/1 Lato,sans-serif;padding:4px 8px;color:#111}
 #gHome .gh-dots:hover{background:#f6ece3}
@@ -222,20 +223,22 @@
 
   // ---------- Productions
   let rows=[];
-  async function fetchRows(){const loc=(typeof list==='function')?list():[];let acc=[];try{if(acct()&&typeof acctList==='function')acc=await acctList()}catch(e){}
-    const m=new Map();loc.forEach(x=>m.set(x.id,Object.assign({},x)));acc.forEach(x=>{const y={};for(const k in x)if(x[k]!==''&&x[k]!=null)y[k]=x[k];m.set(x.id,Object.assign({},m.get(x.id)||{},y))});
-    const op=JSON.parse(localStorage.getItem('g.opened')||'{}');
-    rows=[...m.values()].map(r=>Object.assign(r,{opened:Math.max(r.opened||0,op[r.id]||0)})).sort((a,b)=>(b.opened||b.updated||0)-(a.opened||a.updated||0))}
-  function card(r){const st=r.stages||{'Pre-Production':'on'};
-    const bar=STAGES.map(s=>`<span class="${st[s]==='done'?'s-done':st[s]==='on'?'s-on':'s-off'}" title="${s}"></span>`).join('');
-    const chips=STAGES.filter(s=>st[s]==='on').map(s=>`<span class="gh-chip">${s}</span>`).join('');
-    const script=r.sd?'Script Desk · '+esc(r.sd):'';
+  async function fetchRows(){try{rows=await GroveData.list()}catch(e){rows=[]}}
+  function card(r){const uid=(acct()||{}).uid;const st=r.stages||{};const K=GroveData.STAGES;
+    const bar=K.map(([k,n])=>`<span class="${st[k]==='done'?'s-done':st[k]==='on'?'s-on':'s-off'}" title="${n}"></span>`).join('');
+    const chips=K.filter(([k])=>st[k]==='on').map(([k,n])=>`<span class="gh-chip">${n}</span>`).join('');
+    const m=(r.members||{})[uid]||{};const others=(r.memberIds||[]).length-1;
+    const creator=r.creator===uid,owner=(r.owners||[]).includes(uid);
+    const badge=creator?'<span class="gh-creator">Creator</span>':owner?'<span class="gh-owner">Owner</span>':'';
+    const by=creator?'':'Created by '+esc(((r.members||{})[r.creator]||{}).n||((r.members||{})[r.creator]||{}).e||'someone else');
+    const team=others>0?`You + ${others} ${others===1?'person':'people'}`:'Just you';
+    const sd=r.settings&&r.settings.sd;const script=sd?'Script Desk · '+esc(sd.title||'')+(sd.draft?' · '+esc(sd.draft):''):'';
     return `<div class="gh-card" role="button" tabindex="0" onclick="GroveHome.open('${r.id}',event)" onkeydown="if(event.key==='Enter')GroveHome.open('${r.id}',event)">
      <button class="gh-dots" aria-label="More" onclick="event.stopPropagation();GroveHome.cmenu('${r.id}')">⋯</button>
-     ${menuFor===r.id?`<div class="gh-cmenu" onclick="event.stopPropagation()"><button class="bad" onclick="GroveHome.del('${r.id}',this)">Delete production</button></div>`:''}
+     ${menuFor===r.id?`<div class="gh-cmenu" onclick="event.stopPropagation()"><button onclick="GroveHome.arch('${r.id}')">${creator?'Archive for everyone':'Hide from my Home'}</button><button class="bad" onclick="GroveHome.del('${r.id}',this)">${creator?'Delete production':'Leave production'}</button></div>`:''}
      <div class="t">${esc(r.title||'Untitled production')}</div>
      <div><div class="gh-bar">${bar}</div><div class="gh-chips">${chips}</div></div>
-     <div class="gh-meta"><span class="gh-creator">Creator</span><div>Just you</div>${script?`<div>${script}</div>`:''}<div>${r.opened?'Last opened '+lastOpened(r.opened):r.updated?'Last saved '+lastOpened(r.updated):''}</div></div></div>`}
+     <div class="gh-meta"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge}<span>${esc(m.r||'')}</span></div><div>${by?by+' · ':''}${team}</div>${script?`<div>${script}</div>`:''}<div>${r.opened?'Last opened '+lastOpened(r.opened):''}</div></div></div>`}
   async function renderProd(refetch){const b=$('ghBody');if(!b)return;if(refetch!==false&&!rows.length||refetch===true)await fetchRows();if(tab!=='prod'||!$('ghBody'))return;
     const due=dueList();
     $('ghBody').innerHTML=`<main><div class="gh-head"><h1>Productions</h1><button class="gh-go" onclick="GroveHome.newProd()">+ New production</button></div>
@@ -244,18 +247,14 @@
      :`<div class="gh-empty">No productions yet. <a onclick="GroveHome.newProd()">Start one</a>.</div>`}
      ${due.length?`<div class="gh-lower"><section><h2 class="gh-sec" style="margin-bottom:12px">Due for an update</h2><div class="gh-box">${due.map(d=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 0;flex-wrap:wrap"><div style="flex:1 1 200px"><div style="font-weight:900">${esc(d.name)}</div><div style="font-size:12px;margin-top:3px">Yours cover through ${fmtDate(d.through.toISOString())}</div></div><button class="gh-btn" onclick="GroveHome.tab('rules')">Review</button></div>`).join('')}</div></section></div>`:''}
      </main>`}
-  function openProduction(id,e){if(e&&e.target.closest('.gh-dots,.gh-cmenu'))return;const op=JSON.parse(localStorage.getItem('g.opened')||'{}');op[id]=Date.now();localStorage.setItem('g.opened',JSON.stringify(op));
-    try{const c=window.CFAccount&&CFAccount.collection('board');if(c)c.doc('m_'+id).set({opened:op[id]},{merge:true}).catch(()=>{})}catch(err){}
-    rows=[];hide();openById(id)}
-  function newProdDialog(){modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">New production</h2>
-    <div class="gh-form"><label class="w">Title<input id="ghNT" placeholder="Production title" onkeydown="if(event.key==='Enter')GroveHome.create()"></label></div>
-    <p style="margin:14px 0 0;font-size:12.5px">Or <a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveHome.fromSD()">start from a Script Desk script</a> · <a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveHome.sample()">open the sample</a></p>
-    <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveHome.create()">Create</button></div>`);setTimeout(()=>{const i=$('ghNT');if(i)i.focus()},30)}
-  function create(){const t=($('ghNT').value||'').trim();if(!t){$('ghNT').focus();return}closeModal();rows=[];hide();newProd(t)}
-  async function delProduction(id,b){if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='Confirm: delete for good';return}
-    try{clearTimeout(acctT)}catch(e){}try{localStorage.removeItem('bb.p.'+id)}catch(e){}LSset('bb.list',list().filter(x=>x.id!==id));
-    try{const c=CFAccount.collection('board');if(c)await c.doc('m_'+id).set({kind:'m',deleted:true,updated:Date.now()},{merge:true})}catch(e){}
-    menuFor=null;rows=rows.filter(r=>r.id!==id);toast2('Production deleted');renderProd(false)}
+  function openProduction(id,e){if(e&&e.target.closest('.gh-dots,.gh-cmenu'))return;rows=[];hide();GroveShell.open(id)}
+  function newProdDialog(){rows=[];hide();GroveShell.newProduction()}
+  function create(){newProdDialog()}
+  async function delProduction(id,b){const r=rows.find(x=>x.id===id)||{};const creator=r.creator===(acct()||{}).uid;
+    if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent=creator?'Confirm: delete for everyone':'Confirm: leave';return}
+    try{await GroveData.removeProduction(id)}catch(e){toast2('That didn’t go through. Check your connection.');return}
+    menuFor=null;rows=rows.filter(x=>x.id!==id);toast2(creator?'Production deleted':'You left the production');renderProd(false)}
+  async function archProduction(id){try{await GroveData.archive(id,true)}catch(e){}menuFor=null;rows=rows.filter(x=>x.id!==id);renderProd(false)}
 
   // ---------- People & Vendors
   const isVendor=o=>o.type==='vendor';
@@ -444,10 +443,10 @@
       <div class="mf"><button class="btn" onclick="GroveHome.signOut()">Sign out</button><button class="btn or" onclick="closeModal()">Done</button></div>`)},
     name(v){clearTimeout(timers.nm);timers.nm=setTimeout(async()=>{try{await CFAccount.setName(v)}catch(e){}
       const av=document.querySelector('#gHome .gh-av');if(av)av.textContent=((v||(acct()||{}).email||'?').trim()[0]||'?').toUpperCase();const w=document.querySelector('#gHome .gh-menu .who b');if(w)w.textContent=v||'Your account'},500)},
-    async signOut(){closeModal();pv={};rt={};loaded=false;sel=null;rows=[];hide();await CFAccount.signOut()},
+    async signOut(){closeModal();try{GroveData.reset()}catch(e){}pv={};rt={};loaded=false;sel=null;rows=[];hide();await CFAccount.signOut()},
     open:openProduction,newProd:newProdDialog,create,
-    fromSD(){closeModal();rows=[];hide();openSDImport(true)},
-    sample(){closeModal();rows=[];hide();newProd('Sample · Half Light',clone(SAMPLE))},
+    fromSD(){rows=[];hide();GroveShell.newProduction()},
+    sample(){rows=[];hide();GroveShell.sample()},arch:archProduction,
     cmenu(id){menuFor=menuFor===id?null:id;renderProd(false)},
     del:delProduction,
     // people
