@@ -142,3 +142,48 @@ Claude's read-back (sent, she agreed): one record per location / cast member / s
 - A stage page shows its tools plus a short list of what's in progress or needs review in that stage.
 - No existing Board/Sequencer data matters (test samples only), so no migration constraint.
 - Step 1 mockups must be redone for five stages + overlap before building (mock up first, one round of feedback).
+
+---
+
+## Reference: The Complete Film Production Handbook (Dec 4) — CONTEXT ONLY
+Arsh uses Honthaner's *The Complete Film Production Handbook* (4th ed., 2010) as the shared foundation for the production lifecycle. She does some things differently. **Never change her tools or templates based on the book without asking.** Its rates, guild details and tech are dated (e.g. SAG and AFTRA have since merged).
+- Book's phases: development, pre-production, production, post, distribution, exhibition. Our five stages fold exhibition into Distribution.
+- It backs overlapping stages: post starts during prep; prep continues during the shoot; budget meetings never stop (weekly cost reports). "There is no such thing as a final board."
+- Budgets are built from the shooting schedule. Get delivery requirements before shooting. Wrap is its own phase after principal photography (assets, L&D, tentative credits, wrap book, final production book).
+- Step 1 mockup canvas (five stages + overlap): https://claude.ai/artifact/Q53vTeokDeyUwrYvrcJfUS. Its tool lists were placeholders; the scope below replaces them.
+
+## Scope of The Grove — AGREED Dec 4 (00:11). Planning, NOT built.
+
+**Ground rules**
+- The Grove never reads anyone's Google Drive. Everything a user enters stays in that user's account. Saving out (to the user's own Drive, or a ZIP download) is fine.
+- Script Desk and Shot Plot connect per production, only if the user chooses. The Grove can read them; it doesn't duplicate what they already do.
+- The Sequencer works fully on its own (shots typed in manually); Shot Plot is optional.
+- Post-Production and Distribution tools are built now so they're ready for later, even if unused at first.
+
+**Lives in Script Desk (The Grove reads it if connected):** breakdown/elements, Day Players, eighths, story days, colored revisions, locked scene numbers, sides, lined script, clearance flags, continuity breakdown, the Final Draft reader (the Board's fallback import reuses it).
+**Lives in Shot Plot:** setups, diagrams, per-setup gear.
+
+**Inside The Grove, by stage**
+- Development: Rights & chain of title; Financing plan (per film). Early top sheet and early schedule are first versions in Budget & Books and the Board, not separate tools.
+- Pre-Production: Board, Sequencer, Budget & Books; People (casting → deal → availability → contact list → credits); Locations (scout → tech scout → permit → agreement → map); Clearances & Releases (picks up Script Desk flags). Prep calendar lives in the Board's calendar.
+- Physical Production: Call Sheets; DPRs (start from Arsh's current DPR and refine it so it works beyond school); On-Set Paperwork, its own tool, every form printable so what crews write on paper feeds back into The Grove and fills the DPR accurately. Starting list (final list decided when it's built): camera report, sound report, script supervisor's daily report, continuity report, media/footage log, actor time sheet, background sign-in, safety meeting record, incident/injury report, walkie & equipment sign-out, petty cash envelope, L&D report, location release. Distant Location area (travel movement lists & itineraries, hotel room list, shipping manifests/customs) shown only when a production travels. Wrap checklist; the Wrap Book is assembled from everything, not filled in.
+- Post-Production: post schedule, credits (built from People and deals), music cue sheets.
+- Distribution: delivery checklist (chain of title, E&O, cue sheets, stills, etc.), this film's festival plan.
+- Producer Hat / The Squeeze above all stages.
+- Expenses (petty cash, receipts, actuals) live inside Budget & Books.
+- Documents backbone: every person, location and clearance carries its own documents with a status (draft / sent / signed / filed). That status drives "Needs review" and the cascade rule (replaces a separate "Agreements" tool).
+
+**People directory (company level, per account)**
+- Each user has their own directory, separate from every production. The owner builds and updates it over time, including from inside a production.
+- When adding someone to a production, a user can pick from THEIR OWN directory. No one can add a person from another user's directory. Nothing private flows from a directory into a production automatically.
+
+**Rates**
+- The Grove ships with NO rates for gear, props, wardrobe or similar. Every rate a user enters carries a source and an "as of" date; rates from an earlier year or production go to Needs review until re-confirmed.
+- (The old market-rate library is dropped as a source of numbers.)
+
+**Union and permit rules**
+- Rule sets are universal (they belong to the unions and to states/permit offices) and include SAG-AFTRA rates, which update on a set cadence.
+- The Grove asks each user to update a rule set when it's due (new year, or that body's update cadence). Whoever updates gets the updated rules in their account. Each rule shows its source and the dates it covers; never guessed.
+- Before building: research each union's and permit office's update cadence and confirm with Arsh.
+
+**Build order is unchanged** (see "Build order — CONFIRMED Dec 3, 23:15"). This scope tells step 1 which areas the shell and record layer must make room for.
