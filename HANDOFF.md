@@ -516,7 +516,7 @@ Test setup to rebuild in the cloud workspace: firebase-tools + the Firestore/Aut
 - **No-lighting scenes:** she finds the Layouts default + per-scene exceptions a bit complicated (simpler proposal sent: a scene with no Light ID simply works the no-lighting way). G&E column optional (show/hide), on the Shot List and shooting order. No-Light-ID timing (agreed): first shot of a scene that day = natural Lighting minutes; later shots = reframe or insert; G&E chips differ from the shot before = natural turnaround; timing mostly comes from the shot itself.
 - **Defaults (all editable, never fixed):** natural turnaround 7 min, natural insert 3 min.
 - Movements on one shot: rehearsal minutes add (agreed). No Base time on the Shot List. Shooting-order duration = the shot's full total.
-- **Rules & Validation:** REQUIRED on every built-in check, including exterior-before-sunset and cast availability (an unavailable cast member gets flagged). One row per rule; multi-person rules name who in the Fail cell. Controls (On, Accept for now, Why, Delete) in the rule's left cell, no clutter; accepted = "Accepted" cell; Avoid fails = softer Warn cell; click a Fail cell → strip/day. Sequencer gets its own checks page in the Sequencer with the same grid, keeping today's foundational checks. AND rules: build them generally (she did similar in Google Sheets); if that's not possible, no AND rules.
+- **Rules & Validation:** REQUIRED on every built-in check, including cast availability (an unavailable cast member gets flagged). ~~exterior-before-sunset~~ CORRECTED Dec 4 18:09: Arsh never agreed to a sunset rule; see below. One row per rule; multi-person rules name who in the Fail cell. Controls (On, Accept for now, Why, Delete) in the rule's left cell, no clutter; accepted = "Accepted" cell; Avoid fails = softer Warn cell; click a Fail cell → strip/day. Sequencer gets its own checks page in the Sequencer with the same grid, keeping today's foundational checks. AND rules: build them generally (she did similar in Google Sheets); if that's not possible, no AND rules.
 - Order within step 5 (agreed): rules fix (done) → Rules grid → Lighting Plan + Light ID picker + timing → no-lighting / G&E → Equipment + gear list → linked lines, uploads, printing, split strips. Lighting Plan grid and Rules grid get mocked first (one round of feedback).
 
 ## Dec 4 (17:36–17:45) — step 5 answers, round 2 (all agreed)
@@ -527,3 +527,22 @@ Test setup to rebuild in the cloud workspace: firebase-tools + the Firestore/Aut
 - **AND rules: dropped.**
 - **Printing:** portrait by default, landscape offered, for both the shooting-day printouts and the Lighting Plan.
 - Next: mock the Rules & Validation grid and the Lighting Plan grid (incl. how a natural-light Light ID looks after the double-click), one round of feedback, then build in the agreed order.
+
+## Dec 4 (18:09) — feedback on the step 5 mocks (canvas screens 21 and 22, Rules grid + Lighting Plan)
+Canvas: https://claude.ai/artifact/Q53vTeokDeyUwrYvrcJfUS, row "Step 5 · Rules grid and Lighting Plan". Both mocks updated to this feedback.
+
+**Rules & Validation (her corrections, LIVE board-v1796435500)**
+- **No built-in sunset rule.** "Exterior day scenes finish before sunset" is NOT a rule unless a specific production needs it; then it's added as a production rule ("Day wraps by SUNSET/DUSK" already exists in Add a rule). Removed from the Board's checks and the Sequencer's checks.
+- **No "wrap within N hours of the meal" rule.** Wrap is covered by the 12-hour day rule only. Removed from Board and Sequencer checks; Setup's meal-interval help now reads "From crew call".
+- **A deleted rule just goes away. Never a "Not checked" row.** This also covers a rule whose cast member, scene, location or day was removed: the rule is removed (`RULES=RULES.filter(r=>!ruleGone(r))` at the start of the rules loop). She has had to say this more than once. Do not reintroduce any lingering state for deleted things.
+- Cast availability only counts cast who are actually scheduled (working) on a day they're unavailable. Confirmed to her; that's what the check does.
+- Built-in REQUIRED rules now: Day no longer than max hours, Meal within N hours of crew call, Day has a meal, Cast available, Crew rest, Cast rest, Every scene scheduled exactly once. REQUIRED rules can't be turned off or deleted, only "Accept for now" when failing — she agreed, **on condition the rules are accurate**.
+- Her answers to my calls: (1) rest rules show in the column of the day after the rest, Day 1 "—" — yes; (2) REQUIRED = no On/Delete, only Accept for now — yes, if accurate; (5) Sequencer checks page = same grid, sequenced days as columns — agreed.
+
+**Lighting Plan (agreed, NOT built)**
+- **No Build column.** Under each ID# letter sits a turnaround symbol (U-turn arrow) in very faint orange; clicking it makes it full bold orange = this Light ID is a Turnaround. No word "Turnaround" on the plan. Click again turns it off.
+- Natural light: double-click the letter (yellow fill), as agreed.
+- Button reads **Send to Equipment** (matches the Equipment tab). Not "gear list" anywhere in the UI.
+- **Power check:** no PASS/FAIL. Per power source: a bar that runs green to red as it fills, a bold percentage, the source name (watts/amps on hover). My call: the % is of the 80% safe limit (100% = 80% of the circuit rating; over 100% shows red). Shown only on that Light ID; hidden on natural-light IDs.
+- "No Light ID yet" sits as its own row after that scene's Light IDs, with ✕ (agreed). Equipment is its own tab between Scene Totals and Timing (agreed).
+- OPEN (she asked): outlined shot chips with a small letter = shots of the same scene that belong to ANOTHER Light ID (shown so a shot can be moved by clicking it). Not caused by Shot Plot (its import assigns shots to the Light IDs it creates). Asked whether to keep them or show only the Light ID's own shots plus unassigned ones.

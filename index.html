@@ -695,16 +695,15 @@ function castFix(){for(const k in S)for(const c of (S[k].cast||[]))if(c!=null&&!
 function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
  for(const d in L){const l=L[d],len=(l.wrap-l.call)/60;
   res.push({src:'Agreement',text:`Day ${d} is no longer than ${P.maxDay} hours`,st:len<=P.maxDay?'PASS':'FAIL',day:+d,row:'END',reason:`Day length ${hm(l.wrap-l.call)}`});
-  if(l.meal){const a=l.meal.start-l.call,b=l.wrap-l.meal.end;res.push({src:'Agreement',text:`Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${hm(a)} after call (limit ${P.meal}:00)`});
-   res.push({src:'Agreement',text:`Day ${d}: wrap is within ${P.meal} hours of the meal`,st:b/60<=P.meal?'PASS':'FAIL',day:+d,row:'WRAP',reason:`${hm(b)} from meal to wrap (limit ${P.meal}:00)`});}
-  else res.push({src:'Agreement',text:`Day ${d} has a meal`,st:(l.wrap-l.call)/60>P.meal?'FAIL':'PASS',day:+d,row:'END',reason:'No MEAL banner on this day'});
-  for(const r of l.rows)if(r.t==='STRIP'&&S[r.sc].ie.startsWith('EXT')&&S[r.sc].dn!=='NIGHT'&&r.end>DAYS[d].sunset)res.push({src:'Light check',text:`Sc ${r.sc} is an exterior day scene and must finish before sunset`,reason:`It ends ${clock(r.end)}; sunset is ${clock(DAYS[d].sunset)}.`,st:'FAIL',sc:r.sc,day:+d});}
+  if(l.meal){const a=l.meal.start-l.call;res.push({src:'Agreement',text:`Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${hm(a)} after call (limit ${P.meal}:00)`});}
+  else res.push({src:'Agreement',text:`Day ${d} has a meal`,st:(l.wrap-l.call)/60>P.meal?'FAIL':'PASS',day:+d,row:'END',reason:'No MEAL banner on this day'});}
  for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${off}`,st:w?'FAIL':'PASS',day:off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:''})}
  {const dk=Object.keys(L).map(Number).sort((a,b)=>a-b);for(let i=0;i+1<dk.length;i++){const a=dk[i],b=dk[i+1],ra=L[b].call+1440-L[a].wrap;
   res.push({src:'Agreement',text:`Crew turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCrew} hours`,st:ra/60>=P.turnCrew?'PASS':'FAIL',day:b,reason:`Day ${a} wraps ${clock(L[a].wrap)} and Day ${b} calls ${clock(L[b].call)}: ${hm(ra)} of rest.`});
   for(const c in (ct[a]||{}))if(ct[b]&&ct[b][c]&&CAST[c]){const rc=ct[b][c].call+1440-ct[a][c].out;if(rc/60<P.turnCast)res.push({src:'Agreement',text:`${CAST[c].ch} (cast #${c}) turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCast} hours`,st:'FAIL',day:b,reason:`Released ${clock(ct[a][c].out)} on Day ${a} and called ${clock(ct[b][c].call)} on Day ${b}: ${hm(rc)} of rest.`})}}}
  res.push({src:'Template',text:'Every scene scheduled exactly once',st:BONE.length?'FAIL':'PASS',reason:BONE.length?`Unscheduled: Sc ${BONE.join(', ')}`:''});
- for(const r of RULES){let st='PASS',reason='',sc=null,day=null;try{const gone=ruleGone(r);if(gone){st='NS';reason=gone}else{
+ RULES=RULES.filter(r=>!ruleGone(r));
+ for(const r of RULES){let st='PASS',reason='',sc=null,day=null;try{{
   if(r.type==='Cast released by'){const x=ct[r.day]&&ct[r.day][r.subj];day=r.day;
    if(!x){st='NS';reason=`${CAST[r.subj].ch} isn't working Day ${r.day}`}
    else if(x.out>r.val){st='FAIL';sc=L[r.day].rows.filter(q=>q.t==='STRIP'&&S[q.sc].cast.includes(+r.subj)).at(-1).sc;reason=`Sc ${sc} ends ${clock(x.last)}, so ${CAST[r.subj].ch} is released ${clock(x.out)}. Must be ${clock(r.val)}.`}
@@ -717,8 +716,7 @@ function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
   if(st==='FAIL'&&!r.must)st='WARN';if(!r.on)st='OFF';else if(r.acc&&(st==='FAIL'||st==='WARN'))st='ACC';
   res.push({src:'Your rule',rule:r,text:ruleText(r),st,reason,sc,day});}
  return {res,L,ct};}
-// a rule whose cast member, scene, location or day is no longer in the production can't be checked; say why
-// instead of breaking the page
+// a rule whose cast member, scene, location or day is no longer in the production goes away (Arsh, Dec 4)
 function ruleGone(r){const t=r.type,blank=v=>v==null||v==='';
  if(t==='Cast released by'){if(blank(r.subj)||!CAST[r.subj])return `Cast #${r.subj||'?'} is no longer in this production`;if(!DAYS[r.day])return `Day ${r.day} is no longer in the schedule`}
  if(t==='Before (same day)'){for(const k of [r.subj,r.val])if(blank(k)||!S[k])return `Sc ${k||'?'} is no longer in this production`}
@@ -987,7 +985,7 @@ function setupHTML(){
  ${sec('elem','Special elements','Added once per scene when that department has an entry in the breakdown. They stack.',map(P.elem,'min','P.elem'))}
  ${sec('ban','Banners','Default length when a banner is added. Each banner can be changed on the board.',Object.keys(P.rows).filter(k=>k!=='NOTE').map(k=>fld(k,P.rows[k],`P.rows['${k}']=+this.value;render()`,'min')).join(''),3)}
  ${sec('rules','Day rules and cast','Agreement limits checked on Validation, and the cast call rule.',
-  num('Max production day','maxDay','hours')+num('Meal interval','meal','hours','From call, and meal to wrap')+'<span></span>'+
+  num('Max production day','maxDay','hours')+num('Meal interval','meal','hours','From crew call')+'<span></span>'+
   num('Crew turnaround (rest)','turnCrew','hours','From wrap to the next call')+num('Cast turnaround (rest)','turnCast','hours','From release to the next call')+'<span></span>'+num('Cast prep before first scene','prep','min','Call = first scene − prep, rounded down to 5 min')+num('Cast release after last scene','release','min'))}
  </div></div>`}
 function setP(path,v){const ks=path.split('.');let o=P;while(ks.length>1)o=o[ks.shift()];o[ks[0]]=+v;render()}
@@ -1916,11 +1914,10 @@ function sceneTotHTML(){const by={};seqShots().forEach(x=>(by[x.sc]=by[x.sc]||[]
 {const _ev=evaluate;evaluate=function(B){const E=_ev(B);const pE=window._E;window._E=E;try{for(const d in SEQ.days){if(!DAYS[d])continue;const C=seqCalc(d);if(!C.n)continue;const len=C.end-C.call;
   E.res.push({src:'Sequencer',text:`Sequenced Day ${d} is no longer than ${P.maxDay} hours`,st:len/60<=P.maxDay?'PASS':'FAIL',day:+d,reason:`Crew call ${clock(C.call)} to ${clock(C.end)}: ${hm(len)}`});
   const meal=C.rows.find(o=>o.r.t==='BAN'&&/MEAL|LUNCH/i.test(o.r.label));
-  if(meal){const a=meal.start-C.call,b=C.end-(meal.start+meal.tot);E.res.push({src:'Sequencer',text:`Sequenced Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,reason:`Meal at ${clock(meal.start)}, ${hm(a)} after call`});E.res.push({src:'Sequencer',text:`Sequenced Day ${d}: wrap is within ${P.meal} hours of the meal`,st:b/60<=P.meal?'PASS':'FAIL',day:+d,reason:`${hm(b)} from meal to the end of the day`})}
+  if(meal){const a=meal.start-C.call;E.res.push({src:'Sequencer',text:`Sequenced Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,reason:`Meal at ${clock(meal.start)}, ${hm(a)} after call`})}
   else if(len/60>P.meal)E.res.push({src:'Sequencer',text:`Sequenced Day ${d} has a meal`,st:'FAIL',day:+d,reason:'No MEAL banner in the shooting order'});
   const onDay=new Set((E.L[d]?E.L[d].rows:[]).filter(r=>r.t==='STRIP').map(r=>String(r.sc)));
   const off=[...new Set(C.rows.filter(o=>o.sh&&!onDay.has(String(o.sh.sc))).map(o=>o.sh.sc))];if(off.length)E.res.push({src:'Sequencer',text:`Sequenced Day ${d} only has scenes the schedule puts on Day ${d}`,st:'FAIL',day:+d,reason:`Sc ${off.join(', ')} ${off.length>1?'are':'is'} on a different day in the schedule`});
-  for(const o of C.rows)if(o.sh){const s=S[o.sh.sc];if(s&&String(s.ie).startsWith('EXT')&&s.dn!=='NIGHT'&&DAYS[d].sunset&&o.start+o.tot>DAYS[d].sunset)E.res.push({src:'Sequencer',text:`Shot ${o.sh.sc}${o.sh.sh} is exterior day and must finish before sunset`,st:'FAIL',day:+d,reason:`It ends ${clock(o.start+o.tot)}; sunset is ${clock(DAYS[d].sunset)}.`})}
   for(const c in CAST)for(const off2 of CAST[c].off||[])if(+off2===+d&&C.rows.some(o=>o.sh&&(o.sh.cast||[]).includes(+c)))E.res.push({src:'Sequencer',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${d}`,st:'FAIL',day:+d,reason:`A shot on sequenced Day ${d} uses ${CAST[c].ch}`});}}catch(e){}window._E=pE;return E}}
 // page wiring
 {const _r=render;render=function(){_r();if(!PROD)return;const pg={'Shot List':shotListHTML,'Day Shooting Order':dayOrderHTML,'Scene Totals':sceneTotHTML,'Lighting Key':keyHTML,'Timing':timingHTML}[page];if(pg){main.innerHTML=pg();
