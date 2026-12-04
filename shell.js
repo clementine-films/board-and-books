@@ -131,7 +131,7 @@
     if(!H.canSee(t.id))return '';
     const lv=H.level(t.id);return `<button class="gtile" onclick="GroveShell.tool('${t.id}')">${e(t.name)}<div class="s">${e(sub(t))}</div>${lv==='v'?'<span class="vo">View only</span>':lv==='c'?'<span class="vo">Comment only</span>':''}</button>`}
   const toolsIn=k=>D().TOOLS.filter(t=>t.stages.includes(k)&&!(t.travelOnly&&!(H.doc.settings||{}).travel)&&(H.isOwner()||H.canSee(t.id)));
-  function sw(k){const s=st(k),own=H.isOwner();const b=(v,l,c)=>`<button class="${s===v?c:''}" ${own?`onclick="GroveShell.setStage('${k}','${v}')"`:'disabled'} aria-pressed="${s===v}">${l}</button>`;
+  function sw(k){const s=st(k),own=H.isOwner();if(!own)return '';const b=(v,l,c)=>`<button class="${s===v?c:''}" ${own?`onclick="GroveShell.setStage('${k}','${v}')"`:'disabled'} aria-pressed="${s===v}">${l}</button>`;
     return `<span class="gsw" role="group" aria-label="Stage status">${b('off','Not started','on-n')}${b('on','Active','on-a')}${b('done','Done','on-d')}</span>`}
   function progress(k){const L=[];const tools=toolsIn(k).map(t=>t.id);
     if(tools.includes('sched')){const r=H.all().filter(x=>['scene','day','board','sched'].includes(x.t)).sort((a,b)=>b.up-a.up)[0];
@@ -186,8 +186,7 @@
     const el=$('gShell');el.hidden=false;el.innerHTML='<div class="gbusy">Opening…</div>';
     const h=D().open(pid);try{await h.ready}catch(x){el.hidden=true;toast(x&&x.code==='not-found'?'That production no longer exists, or you were removed from it.':'That production couldn’t be opened. Check your connection.');GroveHome.render();return}
     H=h;H.dateStart();
-    H.on(ids=>{if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
-      if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)hub();else if(view==='stage'&&!$('gShell').hidden)stagePage(stage);else if(GroveBoard.tool())toolChrome()}});
+    wire(H);
     const w=GroveBoard.where(pid);const team=(H.doc.memberIds||[]).length>1;
     let changes=[];if(team&&H.lastVisit()){changes=await H.changesSince(H.lastVisit());
       // comments that flag me with @name
@@ -195,6 +194,8 @@
       changes=changes.concat(men.map(c=>({ar:c.ar,on:c.on||'',men:true,who:c.who,at:c.at,notes:['Mentioned you'+(c.on&&window.GroveComments?' on '+GroveComments.short(c.on):'')+': “'+String(c.text).slice(0,90)+(c.text.length>90?'…':'')+'”']}))).sort((a,b)=>b.at-a.at)}
     if(!w&&!changes.length){hub();H.markSeen();return}
     hub();prompt(w,changes)}
+  function wire(h){h.on(ids=>{if(H!==h)return;if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
+      if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)hub();else if(view==='stage'&&!$('gShell').hidden)stagePage(stage);else if(GroveBoard.tool())toolChrome()}});}
   function prompt(w,changes){const t=w&&D().tool(w.tool);
     const box=document.createElement('div');box.className='gpr';box.id='gPrompt';
     box.innerHTML=`<div class="bx" role="dialog" aria-label="Open ${e(H.doc.title)}"><h2>${e(H.doc.title)}</h2><div class="opts">
@@ -277,7 +278,7 @@
     const sdm=np.sd&&(np.scripts||[]).find(s=>s.id===np.sd);let pid;
     try{pid=await D().create({title:t,places,start:np.start,days:days||null,first:np.first||''})}
     catch(x){go.disabled=false;go.textContent='Create production';$('gnErr').textContent=x&&x.code==='permission-denied'?'Your account storage refused it. The new security rules may not be published yet.':'Couldn’t create it. Check your connection.';return}
-    np=null;ensure();const h=D().open(pid);await h.ready;H=h;
+    np=null;ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
     // starting days, and the first shoot day on the calendar
     if(days||sdm){const st=emptyState();if(days){st.DAYS={};st.BOARD={};for(let k=1;k<=days;k++){st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};st.BOARD[k]=freshDay()}}
       if(np===null&&days&&places)void 0;
@@ -296,6 +297,6 @@
     handle:()=>H,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){view=v},hideTool,US,
     async leaveTool(){if(GroveBoard.tool())await GroveBoard.leave()},
     // the sample, as a production of its own
-    async sample(){const pid=await D().create({title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;
+    async sample(){const pid=await D().create({title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
       const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});hub()}};
 })();

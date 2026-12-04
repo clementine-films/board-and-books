@@ -40,8 +40,8 @@
 .gt .gt-lr .gt-gr{flex:1;min-width:180px}
 .gt .gt-av{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid #111;background:#f3e7d2;display:inline-flex;align-items:center;justify-content:center;font:900 14px Lato,sans-serif}
 .gt .gt-nm{font-weight:900}.gt .gt-nm button{font:900 13px Lato,sans-serif;background:none;border:0;padding:0;color:#111;cursor:pointer;text-decoration:underline;text-decoration-color:#ddd6c9}
-.gt table.gt-ac{border-collapse:collapse}
-.gt table.gt-ac th{font-size:12px;text-align:left;padding:6px 10px;white-space:nowrap}
+.gt table.gt-ac{border-collapse:collapse;width:auto!important}
+.gt table.gt-ac th{background:none;color:#111;position:static;box-shadow:none;font-weight:900;font-size:12px;text-align:left;padding:6px 10px;white-space:nowrap}
 .gt table.gt-ac td{border-top:1px solid #ddd6c9;padding:6px 10px}.gt table.gt-ac td:first-child{font-weight:700;white-space:nowrap}
 .gt table.gt-ac tr.gt-sg td{border:0;padding-top:14px;color:#bd5103;font:900 11px Lato,sans-serif;letter-spacing:.8px}
 .gt table.gt-ac tr.gt-sg.gt-sens td{color:#b00012}
@@ -107,6 +107,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   const sensKeys=()=>D().SENS.map(x=>x[0]);
 
   // ---------- access by role
+  const home_=t=>t.stages.includes('pre')?'pre':t.stages[0];
   const OWNER_ROLES=['Producer','Co-producer'];
   function roleAccess(r){const R=(H.doc.roles||{})[r];if(R)return {owner:!!R.owner,a:Object.assign({},R.a||{}),s:Object.assign({},R.s||{})};
     const d=D().roleDefaults(r);return {owner:!!d.owner,a:Object.assign({},d.a),s:Object.assign({},d.s)}}
@@ -236,7 +237,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   function drawMembers(){const own=H.isOwner(),creator=H.isCreator();const P=people();const open=invites.filter(i=>i.status==='open'&&i.exp>Date.now());
     const tableRoles=[...new Set(P.filter(m=>!isOwnerU(m.u)&&m.b!==false&&m.r).map(m=>m.r).concat(Object.keys(H.doc.roles||{})))].filter(r=>!OWNER_ROLES.includes(r));
     const lvSel=(val,on,dis,opts)=>`<select class="gt-lv" ${dis?'disabled':''} onchange="${on}">${(opts||LV).map(([k,n])=>`<option value="${k}" ${val===k?'selected':''}>${n}</option>`).join('')}</select>`;
-    const roleRows=()=>{let h='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:t.stages[0]===sk);if(!T.length)continue;
+    const roleRows=()=>{let h='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:home_(t)===sk);if(!T.length)continue;
         h+=`<tr class="gt-sg"><td colspan="${tableRoles.length+1}">${e(sn.toUpperCase())}</td></tr>`+T.map(t=>`<tr><td>${e(t.name)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).a[t.id]||'n',`GroveTeam.roleSet('${e(r)}','a','${t.id}',this.value)`,!own)}</td>`).join('')}</tr>`).join('')}
       h+=`<tr class="gt-sg gt-sens"><td colspan="${tableRoles.length+1}">SENSITIVE</td></tr>`+D().SENS.map(([k,n])=>`<tr><td>${e(n)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).s[k]||'n',`GroveTeam.roleSet('${e(r)}','s','${k}',this.value)`,!own)}</td>`).join('')}</tr>`).join('');return h};
     frame([['Members & access']],`<h1>Members &amp; access</h1>
@@ -289,7 +290,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     const sel=(kind,k)=>{const v=(m[kind]||{})[k]||'n';const rv=(R[kind]||{})[k]||'n';const dis=ow||!may(k);
       return `<select class="gt-lv" ${dis?'disabled':''} aria-label="${e(k)}" onchange="GroveTeam.personSet('${kind}','${k}',this.value)">${LV.map(([a,n])=>`<option value="${a}" ${v===a?'selected':''}>${n}</option>`).join('')}</select>${!ow&&v!==rv?'<span class="gt-tag gt-ch">Changed</span>':''}`};
     const changed=toolKeys().filter(k=>((m.a||{})[k]||'n')!==(R.a[k]||'n')).length+sensKeys().filter(k=>((m.s||{})[k]||'n')!==(R.s[k]||'n')).length;
-    let grid='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:t.stages[0]===sk);if(!T.length)continue;
+    let grid='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:home_(t)===sk);if(!T.length)continue;
       grid+=`<div class="gt-sg">${e(sn.toUpperCase())}</div>`+T.map(t=>`<div class="gt-cell"><span class="gt-n">${e(t.name)}</span>${sel('a',t.id)}</div>`).join('')}
     const first=nameOf(m).split(' ')[0];
     frame([['Members & access','GroveTeam.members()'],[nameOf(m)]],`<div style="max-width:980px;margin:0 auto">
