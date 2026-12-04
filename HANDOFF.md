@@ -1,6 +1,6 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `board-and-books` (this app, single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
+Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
 ## Working rules (always)
 - Confirm what will be built and **mock it up before building**. Once agreed, push live without asking.
@@ -314,3 +314,11 @@ Official rate sheets "Ver 6.26" (sagaftra.org/sites/default/files/{UPA,SPA,MPA,L
 - She attached NYU's SAG-AFTRA guidance (Production Office, dated 10/26/2026). Key points: three student-friendly agreements (Micro-Budget, Student, Student Commercial); Student Agreement also limits 20 filming days and a 6-week production period; ~4-week application before ANY work (incl. table reads, rehearsals, travel); Director is the contact on the Preliminary Info Sheet; professor countersigns via DocuSign within 48 hours; SAG clears only once at least one union performer is cast; closing paperwork (Time Report/Exhibit G, contracts, receipt of contracts, final cast list, final budget) must be filed or SAG blocks future union work; Micro clears instantly, paperwork kept but filed only on distribution or paid-platform posting; paying actors means a payroll service + taxes, workers' comp, P&H; stunt coordinators can't be deferred; Equity members on student films are covered by the SAG-AFTRA Student Agreement; no filming outside the US; Florida goes through the Florida office; online posting under the Student Agreement needs Internet Consent forms; FTV may withhold a grade until the film is shared with the cast; certain first-year courses must use Micro.
 - **Answered (04:01):** NYU rules ship as a SCHOOL RULE SET that applies only when a production is marked as that school's project (not built-in for everyone). Do NOT include the Student Commercial Agreement. Casting an EQUITY member triggers the agreement prompt ONLY on a student film (where SAG-AFTRA's Student Agreement covers Equity members); elsewhere only a SAG-AFTRA Member triggers it.
 - Next: fresh session → (1) mock the open-can redesign, (2) verify every rate directly from the official PDFs, then (3) build step 1.
+
+---
+
+## Dec 4 (04:03–04:30)
+- **Canvas approval is LAYOUT ONLY.** Arsh approved which items appear where on each mockup screen, not the site's full visual design. The real design still needs her review as it's built.
+- **Open can log-in art: DONE, no more iteration.** Final layout (her direction, after a reference photo of an open Kodak can): a closed tin stacked under the open can (raises it); the film reel visible inside the open can; the lid (current CF seal, unrotated, level and readable, nearly face-on) propped upright in front, the SAME size as the cans, overlapping heavily so it hides most of the reel and much of the stack; thin cans. Files: `design/login/wm_open_stack.png` (transparent, ink #bb4a00), `_black.png` (login preview, alpha ×1.35), `_cream.png`; script `design/login/open_can_stack.py`. Not yet swapped onto the canvas (Login1.dc.html); use it on the real log-in page in step 1. Repo watermark files unchanged.
+- **Lesson:** do not make design judgment calls on her art; do exactly what she describes. She wants focus on the site.
+- Next: verify SAG-AFTRA rates from the official PDFs, then build step 1.
