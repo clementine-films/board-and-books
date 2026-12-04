@@ -35,15 +35,30 @@ h=Image.new('RGBA',(W,H)); hd=ImageDraw.Draw(h)
 for k in range(-H,W,6): hd.line([(k,0),(k+H,H)],fill=INK,width=2)
 cv.paste(h,mask=sh)
 r=Image.new('RGBA',(W,H)); rd=ImageDraw.Draw(r)
-E(rd,CX,FCY,FR,fry,4)
-for t in np.linspace(.32,.86,10): E(rd,CX,FCY,FR*t,fry*t,1)
-for a in (90,210,330):
-    for o in (-13,13):
-        tt=math.radians(a+o); rd.line([(CX+FR*.3*math.cos(tt),FCY+fry*.3*math.sin(tt)),(CX+FR*.9*math.cos(tt),FCY+fry*.9*math.sin(tt))],fill=INK,width=4)
-E(rd,CX,FCY,FR*.28,fry*.28,4); E(rd,CX,FCY,12,7,1,fill=INK)
+def P(t,ang): return (CX+FR*t*math.cos(math.radians(ang)),FCY+fry*t*math.sin(math.radians(ang)))
+# wound film under the flange: dense fine rings
+film=Image.new('RGBA',(W,H)); fd=ImageDraw.Draw(film)
+for t in np.linspace(.30,.90,13): E(fd,CX,FCY,FR*t,fry*t,2)
+# metal flange: solid plate with six cut-out windows (old split reel)
+plate=M(CX,FCY,FR,fry); win=Image.new('L',(W,H),0); wd=ImageDraw.Draw(win)
+for c in range(6):
+    a0=c*60+8; a1=c*60+52
+    pts=[P(.40,x) for x in np.linspace(a0,a1,24)]+[P(.86,x) for x in np.linspace(a1,a0,24)]
+    wd.polygon(pts,fill=255)
+metal=ImageChops.subtract(plate,win)
+hh=Image.new('RGBA',(W,H)); hd2=ImageDraw.Draw(hh)
+for k in range(-H,W,9): hd2.line([(k,0),(k+H*.35,H)],fill=(187,74,0,70),width=1)
+r.alpha_composite(Image.composite(hh,Image.new('RGBA',(W,H)),metal))
+r.alpha_composite(Image.composite(film,Image.new('RGBA',(W,H)),win))
+for c in range(6):
+    a0=c*60+8; a1=c*60+52
+    pts=[P(.40,x) for x in np.linspace(a0,a1,24)]+[P(.86,x) for x in np.linspace(a1,a0,24)]
+    rd.line(pts+[pts[0]],fill=INK,width=3)
+E(rd,CX,FCY,FR,fry,5); E(rd,CX,FCY,FR*.95,fry*.95,2)   # rolled flange edge
+E(rd,CX,FCY,FR*.28,fry*.28,4); E(rd,CX,FCY,FR*.18,fry*.18,2); E(rd,CX,FCY,12,7,1,fill=INK)
 cv.paste(r,mask=ImageChops.multiply(inner,M(CX,FCY,FR+3,fry+3)))
 # --- lid propped in front, facing viewer, upright
-seal=Image.open('/home/claude/clementine-films/the-grove/wm_closed_r14.png').convert('RGBA')
+seal=Image.open('../../wm_closed_r14.png').convert('RGBA')
 LR=265; SQ=0.93; LCX,LCY=520,470
 s=seal.crop((452-353,450-353,452+353,450+353)).resize((2*LR,int(2*LR*SQ)),Image.LANCZOS)
 # rim thickness (lid leaning back: bottom edge shows)

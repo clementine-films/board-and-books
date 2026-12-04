@@ -339,5 +339,6 @@ Official rate sheets "Ver 6.26" (sagaftra.org/sites/default/files/{UPA,SPA,MPA,L
 ## Dec 4 (05:10–) — Step 1 build begun: log-in page
 - Built the real log-in (`login.js`, art `login-art.png` = design/login/wm_open_stack_black.png cropped). Layout follows canvas Login1 (Open can): art left, "The Grove" + Continue with Google / email / password / Sign in / Create an account · Forgot password? / "One account for The Grove, Script Desk and Shot Plot." Create-account (name, email, password ≥8) and reset-password modes on the same panel. Stacks art over form under 900 px wide.
 - Sign-in is now required: `boot()` holds a black screen until the account answers, shows the log-in when signed out, and returns to it on sign-out. Offline before ever signing in shows a message.
-- On branch `step1-login`, NOT live. Waiting for Arsh's look at the real design; once she OKs it, merge to main and push (cache board-v1796341342).
+- On branch `step1-login`, NOT live. Waiting for Arsh's look at the real design; once she OKs it, merge to main and push (cache board-v1796341343).
 - Next after that: the shell (Home with four tabs) and the shared record layer.
+- Dec 4 05:14: the reel inside the open can was too faint to read (rings + two lines). Redrew ONLY the reel (rolled flange edge, solid spokes, cut-out windows with wound film); everything else unchanged. Arsh approved. Updated `design/login/*` and `login-art.png`.
