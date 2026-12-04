@@ -442,6 +442,14 @@ Her rule: small surface tweaks and clunky bits wait until the whole Grove is bui
 - **No-lighting shoots (Arsh, Dec 4 15:25):** many shoots use no lighting beyond grip, practicals or natural light. The Shot List Sequencer must work fully WITHOUT a Lighting Plan or any Light ID. For those shots, a **G&E** column where someone adds reusable G&E chips per shot (same chip library as the Lighting Plan's grip / modifier entries; these chips feed the one gear list). **Her answer (15:27): a Layouts tab in the Shot List Sequencer (like the Schedule's Layouts) where Light ID can be removed; removing it switches the Sequencer to the no-lighting way of working (G&E chips column shows, timing stops using Light IDs).** Mixed shoots (Arsh, 15:28): the Light ID switch differs BY SCENE (some scenes lit with Light IDs, others no-lighting with G&E chips). Still OPEN for step 5: the no-Light-ID timing default below. Earlier open points, now mostly answered by the Layouts switch: (1) where the column sits (Shot List vs shooting order; shown always, or only when a shot has no Light ID); (2) timing for shots with no Light ID: the reframe / turnaround / re-light math has nothing to compare, so propose a default (e.g. treat shots in the same scene as the same light, using the natural-light minutes) and confirm.
 - "Once a user has a shot list and a lighting plan, they jump into the sequencer and put everything together" = the intended workflow order; the Sequencer's pages should lead there.
 
+**Rules & Validation — added to step 5 by Arsh (Dec 4, 16:40). Her notes, digested; NOT built. Confirm the open points with her before building.**
+- BUG (fix first): adding or deleting rules doesn't work.
+- New layout, a grid: each rule listed ONCE on the left. Don't show where a rule came from. Only "REQUIRED" tags stay, on agreement rules and the template rule.
+- Right side: one column per shoot day (Day 1, Day 2, Day 3… as many as the shoot has). Each cell = Pass, or Fail with a brief reason.
+- A rule that applies to one specific thing (not per day) shows just Pass or Fail. No long lists like today's page; she says the current layout doesn't work for her.
+- New: **AND rules**, two (or more) things tied together that can't be broken apart (e.g. two scenes, or a scene and a cast member, that must stay together).
+- Open, ask her: (1) what "agreement rules" and "the template rule" mean exactly (SAG-AFTRA agreement rules? the rules from her scheduling template?); (2) what an AND rule can tie together (scenes, cast, locations, days?) and what "can't be broken" means: a warning when split, or the Board refusing the move; (3) whether the Sequencer's sequenced-day checks, which also live in Rules & Validation, use the same day grid.
+
 **People, Locations, Clearances (pre-production trackers)**
 - People: forms she can customize (which fields are included), two versions: Crew and Cast. OPEN QUESTION: forms cast/crew fill in themselves (sent out, answers flow back) or the layout of the record she fills? Ask when People is designed.
 - Crew Deal Memo lives in People (casting → **deal** → availability → contact list). Two versions: NYU's template, live only on NYU productions (school rule set), and a general one that scales across productions. Uses the documents backbone (draft / sent / signed / filed). Ask her for the NYU template then.
@@ -491,5 +499,5 @@ Arsh (15:44): no screenshots for this step; build, test, push.
 - **Flagged for later (Arsh, Dec 4):** wide DOODs with many shoot days still run off the right edge in print; no sideways page split yet.
 
 ## NEXT SESSION — start here
-Steps 2, 3 and 4 are DONE (above). Next: step 5 (Sequencer review with her notes above). Polish items wait for the very end.
+Steps 2, 3 and 4 are DONE (above). Next: step 5 (her Sequencer notes AND her Rules & Validation notes, both under "Step 5" above) (Sequencer review with her notes above). Polish items wait for the very end.
 Test setup to rebuild in the cloud workspace: firebase-tools + the Firestore/Auth emulators with `firestore.rules`, Playwright driving `/usr/bin/google-chrome`, `window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}`, fonts from @fontsource (see "Two-account test" above).
