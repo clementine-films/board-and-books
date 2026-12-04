@@ -90,6 +90,27 @@ details summary{cursor:pointer;font-weight:700;margin-top:8px}.how{font-size:12p
 .credit{font-size:11.5px;margin-top:4px;padding:3px 6px;background:#eef6ec;border-left:3px solid var(--ok)}
 /* pages */
 .rules{max-width:1000px}
+.rgw{display:flex;flex-direction:column;gap:12px}.rgw .ph1{margin-bottom:0}.rgw .builder{margin:0}
+.rgs{overflow-x:auto;border:1px solid var(--line)}
+.rg{border-collapse:separate;border-spacing:0;width:100%;background:#fff;font-size:12px}
+.rg th{background:#3c4650;color:#fff;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:6px 8px;white-space:nowrap;vertical-align:bottom}
+.rg th small{display:block;font-size:10px;text-transform:none;letter-spacing:0;font-weight:400}
+.rg th.rule{position:sticky;left:0;z-index:2}
+.rg td{border-bottom:1px solid #e4ddd0;border-left:1px solid #e4ddd0;padding:6px 8px;vertical-align:top}
+.rg td.rule{position:sticky;left:0;background:#fff;border-left:0;width:360px;min-width:330px;max-width:380px;z-index:1}
+.rg tr.sep td{border-top:2px solid #111}
+.rg .tag{display:inline-block;min-width:44px;text-align:center;font-size:10.5px;font-weight:900;color:#fff;padding:1px 4px}
+.rg .tag.PASS{background:#1f6b2a}.rg .tag.FAIL{background:#b00012}.rg .tag.WARN{background:#9a5800}.rg .tag.ACC{background:#5b4a8a}.rg .tag.OFF{background:#111}
+.rg .req{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.6px;border:1.5px solid #111;padding:0 4px;margin-left:6px;vertical-align:1px}
+.rg .str{display:inline-block;font-size:10.5px;font-weight:900;margin-left:6px}
+.rg .why1{font-size:11.5px;margin-top:4px}
+.rg .ctl{display:flex;gap:12px;align-items:center;margin-top:5px;font-size:11.5px;font-weight:700;flex-wrap:wrap}
+.rg .ctl label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.rg .ctl button{background:none;border:0;padding:0;font:700 11.5px Lato,sans-serif;color:#111;cursor:pointer;text-decoration:underline}
+.rg .cell{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:0;font:400 11.5px/1.35 Lato,sans-serif;color:#111;cursor:pointer}
+.rg .cell.row{flex-direction:row;align-items:baseline;gap:8px}
+.rg td.f{background:#fdecee}.rg td.w{background:#fbf1e3}.rg td.a{background:#efecf6}
+.rg td.f:hover,.rg td.w:hover{outline:2px solid #111;outline-offset:-2px}
 .rrow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff}
 .rrow .s{font-weight:700}.rrow .src{font-size:11px;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.5px}
 .rrow .reason{font-size:12px;margin-top:2px}.rrow .ctl{display:flex;gap:6px;align-items:center}
@@ -694,19 +715,19 @@ function castTimes(L){const ct={};
 function castFix(){for(const k in S)for(const c of (S[k].cast||[]))if(c!=null&&!CAST[c])CAST[c]={ch:'',actor:''}}
 function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
  for(const d in L){const l=L[d],len=(l.wrap-l.call)/60;
-  res.push({src:'Agreement',text:`Day ${d} is no longer than ${P.maxDay} hours`,st:len<=P.maxDay?'PASS':'FAIL',day:+d,row:'END',reason:`Day length ${hm(l.wrap-l.call)}`});
-  if(l.meal){const a=l.meal.start-l.call;res.push({src:'Agreement',text:`Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${hm(a)} after call (limit ${P.meal}:00)`});}
-  else res.push({src:'Agreement',text:`Day ${d} has a meal`,st:(l.wrap-l.call)/60>P.meal?'FAIL':'PASS',day:+d,row:'END',reason:'No MEAL banner on this day'});}
- for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${off}`,st:w?'FAIL':'PASS',day:off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:''})}
+  res.push({src:'Agreement',k:'len',text:`Day ${d} is no longer than ${P.maxDay} hours`,st:len<=P.maxDay?'PASS':'FAIL',day:+d,row:'END',reason:`Day length ${hm(l.wrap-l.call)}`,brief:dur(l.wrap-l.call)});
+  if(l.meal){const a=l.meal.start-l.call;res.push({src:'Agreement',k:'meal',text:`Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${hm(a)} after call (limit ${P.meal}:00)`,brief:`Meal ${dur(a)} after call`});}
+  else res.push({src:'Agreement',k:'hasmeal',text:`Day ${d} has a meal`,st:(l.wrap-l.call)/60>P.meal?'FAIL':'PASS',day:+d,row:'END',reason:'No MEAL banner on this day',brief:'No meal'});}
+ for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',k:'avail',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${off}`,st:w?'FAIL':'PASS',day:+off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:'',brief:`${who1(c)} · unavailable`})}
  {const dk=Object.keys(L).map(Number).sort((a,b)=>a-b);for(let i=0;i+1<dk.length;i++){const a=dk[i],b=dk[i+1],ra=L[b].call+1440-L[a].wrap;
-  res.push({src:'Agreement',text:`Crew turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCrew} hours`,st:ra/60>=P.turnCrew?'PASS':'FAIL',day:b,reason:`Day ${a} wraps ${clock(L[a].wrap)} and Day ${b} calls ${clock(L[b].call)}: ${hm(ra)} of rest.`});
-  for(const c in (ct[a]||{}))if(ct[b]&&ct[b][c]&&CAST[c]){const rc=ct[b][c].call+1440-ct[a][c].out;if(rc/60<P.turnCast)res.push({src:'Agreement',text:`${CAST[c].ch} (cast #${c}) turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCast} hours`,st:'FAIL',day:b,reason:`Released ${clock(ct[a][c].out)} on Day ${a} and called ${clock(ct[b][c].call)} on Day ${b}: ${hm(rc)} of rest.`})}}}
- res.push({src:'Template',text:'Every scene scheduled exactly once',st:BONE.length?'FAIL':'PASS',reason:BONE.length?`Unscheduled: Sc ${BONE.join(', ')}`:''});
+  res.push({src:'Agreement',k:'crest',brief:`${dur(ra)} of rest`,text:`Crew turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCrew} hours`,st:ra/60>=P.turnCrew?'PASS':'FAIL',day:b,reason:`Day ${a} wraps ${clock(L[a].wrap)} and Day ${b} calls ${clock(L[b].call)}: ${hm(ra)} of rest.`});
+  for(const c in (ct[a]||{}))if(ct[b]&&ct[b][c]&&CAST[c]){const rc=ct[b][c].call+1440-ct[a][c].out;if(rc/60<P.turnCast)res.push({src:'Agreement',k:'castrest',brief:`${who1(c)} · ${dur(rc)}`,text:`${CAST[c].ch} (cast #${c}) turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCast} hours`,st:'FAIL',day:b,reason:`Released ${clock(ct[a][c].out)} on Day ${a} and called ${clock(ct[b][c].call)} on Day ${b}: ${hm(rc)} of rest.`})}}}
+ res.push({src:'Template',k:'once',text:'Every scene scheduled exactly once',st:BONE.length?'FAIL':'PASS',reason:BONE.length?`Unscheduled: Sc ${BONE.join(', ')}`:'',brief:BONE.length?`${listAnd(BONE.map(x=>'Sc '+x))} ${BONE.length>1?"aren't":"isn't"} on a day`:''});
  RULES=RULES.filter(r=>!ruleGone(r));
- for(const r of RULES){let st='PASS',reason='',sc=null,day=null;try{{
+ for(const r of RULES){let st='PASS',reason='',brief='',sc=null,day=null;try{{
   if(r.type==='Cast released by'){const x=ct[r.day]&&ct[r.day][r.subj];day=r.day;
    if(!x){st='NS';reason=`${CAST[r.subj].ch} isn't working Day ${r.day}`}
-   else if(x.out>r.val){st='FAIL';sc=L[r.day].rows.filter(q=>q.t==='STRIP'&&S[q.sc].cast.includes(+r.subj)).at(-1).sc;reason=`Sc ${sc} ends ${clock(x.last)}, so ${CAST[r.subj].ch} is released ${clock(x.out)}. Must be ${clock(r.val)}.`}
+   else if(x.out>r.val){st='FAIL';sc=L[r.day].rows.filter(q=>q.t==='STRIP'&&S[q.sc].cast.includes(+r.subj)).at(-1).sc;reason=`Sc ${sc} ends ${clock(x.last)}, so ${CAST[r.subj].ch} is released ${clock(x.out)}. Must be ${clock(r.val)}.`;brief=`Released ${clock(x.out)} (Sc ${sc} ends ${clock(x.last)})`}
    else reason=`Released ${clock(x.out)}`}
   if(r.type==='Before (same day)'){const a=dayOf(B,r.subj),b=dayOf(B,r.val);if(a==null||b==null){st='NS';reason='Not scheduled yet'}else if(a!==b){st='FAIL';sc=+r.subj;reason=`Sc ${r.subj} is on Day ${a}, Sc ${r.val} on Day ${b}`}else if(B[a].findIndex(q=>q.sc==r.subj)>B[a].findIndex(q=>q.sc==r.val)){st='FAIL';sc=+r.subj;reason=`Sc ${r.subj} is after Sc ${r.val}`}}
   if(r.type==='Location on day'){const bad=[];for(const d in B)for(const q of B[d])if(q.t==='STRIP'&&S[q.sc].loc===r.subj&&+d!==r.val)bad.push(q.sc);if(bad.length){st='FAIL';sc=bad[0];reason=`Sc ${bad.join(', ')} at ${r.subj} outside Day ${r.val}`}}
@@ -714,8 +735,15 @@ function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
   if(r.type==='Day wraps by'){const l=L[r.subj];day=+r.subj;const lim=r.val==='DUSK'?DAYS[r.subj].sunset+30:DAYS[r.subj].sunset;if(l&&l.wrap>lim){st='FAIL';reason=`Wraps ${clock(l.wrap)}, after ${r.val} (${clock(lim)})`}else if(l)reason=`Wraps ${clock(l.wrap)}`}
   }}catch(e){st='NS';reason='Can\'t be checked right now'}
   if(st==='FAIL'&&!r.must)st='WARN';if(!r.on)st='OFF';else if(r.acc&&(st==='FAIL'||st==='WARN'))st='ACC';
-  res.push({src:'Your rule',rule:r,text:ruleText(r),st,reason,sc,day});}
+  res.push({src:'Your rule',k:'u'+r.id,rule:r,text:ruleText(r),st,reason,brief:brief||reason,sc,day});}
+ accApply(res,P.acc);
  return {res,L,ct};}
+// built-in (REQUIRED) checks accepted for now: {key:[days]} (day 0 = a whole-row check)
+function accApply(res,A){A=A||{};for(const r of res)if(r.k&&r.st==='FAIL'&&A[r.k]&&A[r.k].includes(r.day==null?0:+r.day))r.st='ACC'}
+const dur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h?`${h} hr${n?` ${n} min`:''}`:`${n} min`};
+const who1=c=>`${CAST[c]&&CAST[c].ch?castName(CAST[c].ch):'Cast'} (#${c})`;
+const castName=n=>String(n).toLowerCase().replace(/(^|[\s'-])([a-z])/g,(a,b,c)=>b+c.toUpperCase());
+const listAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 // a rule whose cast member, scene, location or day is no longer in the production goes away (Arsh, Dec 4)
 function ruleGone(r){const t=r.type,blank=v=>v==null||v==='';
  if(t==='Cast released by'){if(blank(r.subj)||!CAST[r.subj])return `Cast #${r.subj||'?'} is no longer in this production`;if(!DAYS[r.day])return `Day ${r.day} is no longer in the schedule`}
@@ -753,9 +781,9 @@ function stripColor(s){return scCell(s).bg}
 function stripFg(s){return scCell(s).fg}
 function applyBanVars(){const r=document.documentElement.style;for(const [k,v] of Object.entries(SC.ban)){const id=k.replace(/\s/g,'');r.setProperty('--b-'+id,v.bg);r.setProperty('--f-'+id,v.fg)}}
 const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'AVOID',OFF:'OFF',ACC:'ACCEPTED',NS:'—'}[s]);
-function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();const E=window._E=evaluate(BOARD),fails=E.res.filter(r=>r.st==='FAIL').length;
- side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" onclick="go('${i}')">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
- main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E)+valHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Layouts'?lyHTML():page==='Print & Reports'?prHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
+function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();const E=window._E=evaluate(BOARD),fails=rgCount(E.res.filter(r=>r.src!=='Sequencer')).FAIL,qfails=rgCount(E.res.filter(r=>r.src==='Sequencer')).FAIL;
+ side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" onclick="go('${i}')">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Checks'&&qfails?`<span class="badge">${qfails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
+ main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Layouts'?lyHTML():page==='Print & Reports'?prHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
  renderPanel(E);if(page==='Rules & Validation')render2();chrome();scnChrome();requestAnimationFrame(drawLeads);saveSoon();}
 const film=()=>P.format==='Film';
 const COLS=[['hd',28,''],['sc',52,'Scene'],['ie',46,'I/E'],['dn',92,'D/N'],['syn',0,'Set & synopsis'],['loc',130,'Shooting location'],['pg',56,'Pages','r'],['cast',58,'Cast'],['bg',40,'BG','r'],['es',70,'Setups<div class="unit">(est.)</div>','r ga'],['blk',122,'Block & Rehearse','r gb'],['adj',68,'Adjust','r'],['dur',96,'Duration<div class="unit">(hh:mm)</div>','r'],['st',80,'Start','r'],['en',80,'End','r']];
@@ -993,13 +1021,56 @@ function setP(path,v){const ks=path.split('.');let o=P;while(ks.length>1)o=o[ks.
 // ===== rules / validation =====
 function ruleTypes(){const sc=Object.keys(S).length,cast=Object.keys(CAST).filter(k=>CAST[k]).length,days=Object.keys(DAYS).length,locs=Object.values(S).some(x=>x.loc);
  return [['Cast released by',cast&&days],['Before (same day)',sc>1],['Scene on day',sc&&days],['Location on day',locs&&days],['Day wraps by',days]].filter(x=>x[1]).map(x=>x[0])}
-function rulesHTML(E){const mine=E.res.filter(r=>r.rule),other=E.res.filter(r=>!r.rule);
- return `<div class="rules"><div class="ph1"><h1>Rules</h1><span class="hint">Must = hard rule. Avoid = a preference. Rules apply to every version.</span></div>
+// Rules & Validation as a grid (Arsh, Dec 4): each rule once on the left; one column per shoot day where a rule is
+// checked per day; a rule about one specific thing shows a single Pass / Fail across the row.
+const BUILTIN=()=>[['len',`Day is no longer than ${P.maxDay} hours`,0],['meal',`Meal starts within ${P.meal} hours of crew call`,0,'NA'],['hasmeal','Day has a meal',0],['avail','Cast are available',0],
+ ['crest',`Crew rest: at least ${P.turnCrew} hours before call`,1],['castrest',`Cast rest: at least ${P.turnCast} hours before call`,1],['once','Every scene is scheduled exactly once',2]];
+const SEQBUILTIN=()=>[['q-len',`Day is no longer than ${P.maxDay} hours`,0],['q-meal',`Meal starts within ${P.meal} hours of crew call`,0,'NA'],['q-hasmeal','Day has a meal',0],['q-avail','Cast are available',0],['q-scenes',"Shots are on their scene's day in the schedule",0]];
+const RANK={FAIL:4,WARN:3,ACC:2,PASS:1};
+function rgCell(es,blank){if(!es.length)return {st:blank||'PASS'};const st=es.reduce((a,r)=>RANK[r.st]>RANK[a]?r.st:a,'PASS');
+ const bad=es.filter(r=>r.st===st&&st!=='PASS');return {st,txt:bad.map(r=>esc(r.brief||r.reason||'')).filter(Boolean).join('<br>'),sc:(bad.find(r=>r.sc)||{}).sc,day:(bad[0]||{}).day}}
+function rgTag(st){return `<span class="tag ${st}">${st==='ACC'?'ACCEPTED':st==='WARN'?'WARN':st}</span>`}
+function rgTd(c,cols,fn){const span=cols>1?` colspan="${cols}"`:'';if(c.st==='NA')return `<td${span}>—</td>`;
+ const cls={FAIL:'f',WARN:'w',ACC:'a'}[c.st]||'';if(c.st==='PASS'||c.st==='OFF')return `<td${span}>${rgTag(c.st)}${c.txt&&c.st==='PASS'?'':''}</td>`;
+ const row=cols>1?' row':'';
+ if(c.st==='ACC')return `<td${span} class="a"><div class="cell${row}" style="cursor:default">${rgTag('ACC')}${c.txt?`<span>${c.txt}</span>`:''}</div></td>`;
+ return `<td${span} class="${cls}"><button type="button" class="cell${row}" onclick="${fn}(${c.sc!=null?`'${esc(c.sc)}'`:'null'},${c.day!=null?+c.day:'null'})">${rgTag(c.st)}${c.txt?`<span>${c.txt}</span>`:''}</button></td>`}
+// accepted-for-now built-in checks: P.acc (Schedule) / SEQ.acc (Sequencer) = {key:[days]}; the box shows only while failing
+function rgAccBox(A,k,res,setFn){const es=res.filter(r=>r.k===k&&(r.st==='FAIL'||r.st==='ACC'));if(!es.length)return '';const on=es.every(r=>r.st==='ACC');
+ return `<div class="ctl"><label><input type="checkbox" ${on?'checked':''} onchange="${setFn}('${k}',this.checked)"> Accept for now</label></div>`}
+function rgPrune(A,res){for(const k in A){A[k]=A[k].filter(d=>res.some(r=>r.k===k&&(r.day==null?0:+r.day)===d&&r.st==='ACC'));if(!A[k].length)delete A[k]}}
+function rgGrid(defs,res,days,accName,goFn,cnt){const tally=c=>{if(cnt&&cnt[c.st]!=null)cnt[c.st]++;return c};const A=accName==='P'?(P.acc=P.acc||{}):(SEQ.acc=SEQ.acc||{});
+ let body='';
+ for(const [k,label,kind,blank] of defs){const es=res.filter(r=>r.k===k);
+  let cells='';if(kind===2)cells=rgTd(tally(rgCell(es)),days.length||1,goFn);
+  else days.forEach((d,i)=>{if(kind===1&&i===0){cells+='<td>—</td>';return}cells+=rgTd(tally(rgCell(es.filter(r=>+r.day===d),blank)),1,goFn)});
+  body+=`<tr${kind===2?' class="sep"':''}><td class="rule"><b>${esc(label)}</b><span class="req">REQUIRED</span>${rgAccBox(A,k,res,accName==='P'?'raccSet':'qaccSet')}</td>${cells}</tr>`}
+ return body}
+function dayCols(list){return list.map(d=>`<th scope="col">Day ${d}${DAYS[d]&&DAYS[d].date?`<small>${esc(DAYS[d].date)}</small>`:''}</th>`).join('')}
+function rgCount(res){const seen=new Map();for(const r of res){if(!r.k)continue;const id=r.k+'|'+(r.k[0]==='u'||r.k==='once'?'':r.day);const v=seen.get(id);if(!v||RANK[r.st]>RANK[v])seen.set(id,r.st)}
+ const c={FAIL:0,WARN:0,ACC:0,PASS:0};for(const v of seen.values())if(c[v]!=null)c[v]++;return c}
+function gridText(r){const who=k=>CAST[k]?`${castName(CAST[k].ch)} (#${k})`:`Cast #${k}`;
+ if(r.type==='Cast released by')return `${who(r.subj)} released by ${clock(r.val)} on Day ${r.day}`;
+ if(r.type==='Before (same day)')return `Sc ${r.subj} before Sc ${r.val} (same day)`;
+ if(r.type==='Scene on day')return `Sc ${r.subj} on Day ${r.val}`;
+ if(r.type==='Location on day')return `${r.subj} on Day ${r.val}`;
+ if(r.type==='Day wraps by')return `Day ${r.subj} wraps by ${r.val}`;return ruleText(r)}
+let whyOpen={};
+function rulesHTML(E){const res=E.res.filter(r=>r.src!=='Sequencer');rgPrune(P.acc=P.acc||{},res);
+ const days=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const c={FAIL:0,WARN:0,ACC:0,PASS:0};
+ let body=rgGrid(BUILTIN(),res,days,'P','ruleGo',c);
+ for(const r of res.filter(x=>x.rule)){const R=r.rule;const open=whyOpen[R.id];
+  const cell=R.on?rgCell([r]):{st:'OFF'};if(c[cell.st]!=null)c[cell.st]++;
+  body+=`<tr><td class="rule"><b>${esc(gridText(R))}</b><span class="str">${R.must===false?'AVOID':'MUST'}</span>${open&&R.why?`<div class="why1"><i>Why:</i> ${esc(R.why)}</div>`:''}
+   <div class="ctl"><label><input type="checkbox" ${R.on?'checked':''} onchange="tog(${R.id},'on')"> On</label>${R.on&&['FAIL','WARN','ACC'].includes(r.st)?`<label><input type="checkbox" ${R.acc?'checked':''} onchange="tog(${R.id},'acc')"> Accept for now</label>`:''}${R.why?`<button type="button" onclick="whyOpen[${R.id}]=!whyOpen[${R.id}];render()">${open?'Hide why':'Why'}</button>`:''}<button type="button" onclick="if(this.dataset.ok){delRule(${R.id})}else{this.dataset.ok=1;this.textContent='Confirm delete'}">Delete</button></div></td>${rgTd(cell,days.length||1,'ruleGo')}</tr>`}
+ return `<div class="rgw"><div class="ph1"><h1>Rules &amp; Validation</h1><span class="hint"><b>${c.FAIL} failing</b> · ${c.WARN} warn · ${c.ACC} accepted · ${c.PASS} passing</span></div>
  <div class="builder" ${ruleTypes().length?'':'hidden'}><b>Add a rule</b><select id="bt" onchange="render2()">${ruleTypes().map(t=>`<option>${t}</option>`).join('')}</select><span id="bsub"></span>
  <select id="bm"><option value="1">Must</option><option value="0">Avoid</option></select><input id="bw" placeholder="Why (optional)" style="width:170px"><button class="btn or" onclick="addRule()">Add</button></div>
- <div class="rgrp">Your scheduling rules</div>${mine.map(r=>rrow(r,true)).join('')}<div class="rgrp">From Setup and Cast</div>${other.map(r=>rrow(r,false)).join('')}</div>`}
-function rrow(r,mine){const R=r.rule;return `<div class="rrow"><span class="st ${r.st}">${lab(r.st)}</span><div><div class="src">${r.src}${R?' · '+(R.must?'Must':'Avoid'):''}</div><div class="s">${r.text}</div>${r.reason?`<div class="reason">${r.reason}</div>`:''}${R&&R.why?`<div class="reason"><i>Why:</i> ${R.why}</div>`:''}</div>
- <div class="ctl">${mine?`<label class="sw"><input type="checkbox" ${R.on?'checked':''} onchange="tog(${R.id},'on')"> On</label>${['FAIL','WARN','ACC'].includes(r.st)?`<label class="sw"><input type="checkbox" ${R.acc?'checked':''} onchange="tog(${R.id},'acc')"> Accept for now</label>`:''}<button class="btn" onclick="delRule(${R.id})">Delete</button>`:''}${r.sc?`<button class="btn" onclick="jump('${r.sc}')">Show strip</button>`:''}</div></div>`}
+ <div class="rgs"><table class="rg"><thead><tr><th scope="col" class="rule">Rule</th>${dayCols(days)}</tr></thead><tbody>${body}</tbody></table></div></div>`}
+function raccSet(k,on){const res=window._E.res.filter(r=>r.k===k&&(r.st==='FAIL'||r.st==='ACC'));const A=P.acc=P.acc||{};if(on)A[k]=[...new Set(res.map(r=>r.day==null?0:+r.day))];else delete A[k];render()}
+function qaccSet(k,on){const res=window._E.res.filter(r=>r.k===k&&(r.st==='FAIL'||r.st==='ACC'));const A=SEQ.acc=SEQ.acc||{};if(on)A[k]=[...new Set(res.map(r=>r.day==null?0:+r.day))];else delete A[k];render()}
+// a failing cell opens its strip, or its day on the stripboard
+function ruleGo(sc,d){if(sc!=null&&S[sc]){jump(sc);return}if(d!=null&&DAYS[d]){page='Schedule';pickDay(d);requestAnimationFrame(()=>{const el=document.querySelector(`tr.dh[data-day="${d}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})})}else go('Schedule')}
 function render2(){const t=document.getElementById('bt');if(!t)return;const v=t.value,sc=Object.keys(S),days=Object.keys(DAYS),opt=(a,f=x=>x)=>a.map(x=>`<option value="${x}">${f(x)}</option>`).join('');let h='';
  if(v==='Cast released by')h=`<select id="b1">${opt(Object.keys(CAST),c=>c+' · '+CAST[c].ch)}</select> by <input id="b2" value="12:00 PM" style="width:76px"> on <select id="b3">${opt(days,d=>'Day '+d)}</select>`;
  if(v==='Before (same day)')h=`<select id="b1">${opt(sc,s=>'Sc '+s)}</select> before <select id="b2">${opt(sc,s=>'Sc '+s)}</select>`;
@@ -1012,9 +1083,6 @@ function addRule(){if(!document.getElementById('bt')||!bt.value||!window.b1||b1.
  RULES.push(r);toast('Rule added and checked');render()}
 function tog(id,k){const r=RULES.find(x=>x.id===id);r[k]=!r[k];render()}
 function delRule(id){RULES=RULES.filter(r=>r.id!==id);render()}
-function valHTML(E){const g={};for(const r of E.res)(g[r.src]=g[r.src]||[]).push(r);
- return `<div class="rules"><div class="ph1"><h1>Validation</h1><span class="hint">${E.res.filter(r=>r.st==='PASS').length} pass · ${E.res.filter(r=>r.st==='FAIL').length} fail · ${E.res.filter(r=>r.st==='WARN').length} avoid · ${E.res.filter(r=>r.st==='ACC').length} accepted</span></div>`+Object.entries(g).map(([k,a])=>`<div class="rgrp">${k}</div>`+a.map(r=>rrow(r,false)).join('')).join('')+'</div>'}
-
 // ===== actions =====
 function go(p){page=p;render()}function pick(sc){selSc=sc;selDay=null;selB=null;render()}function jump(sc){page='Schedule';selSc=sc;render()}
 function setS(sc,k,v){S[sc][k]=v;render()}
@@ -1775,7 +1843,7 @@ function seqDefault(){return {
  lens:['21mm','35mm','50mm','85mm','18-110mm Zoom'],
  rigs:{'Sticks':5,'Baby Legs':5,'Hi-Hat':5,'Handheld':5,'Shoulder Rig':5,'Easy Rig':5,'Ground / Sandbag':5,'Apple Box':5,'Dolly (Track)':30,'Doorway Dolly':15,'Wheelchair Dolly':15,'Slider':10,'Gimbal':15,'Steadicam':15,'Jib':30,'Crane':45,'Car Mount':45,'Hostess Tray':45,'Process Trailer':60,'Drone':20,'Dolly + Hi-Hat':30},
  reset:{'Normal':1,'Wardrobe':15,'Wet-down':12,'SFX / stunt':15},
- key:{},shots:{},days:{}}}
+ key:{},shots:{},days:{},acc:{}}}
 let SEQ=seqDefault(),seqSel=null,seqDay=null,seqDrag=null;
 function seqFix(o){const d=seqDefault();o=o||d;for(const k in d)if(o[k]==null)o[k]=d[k];for(const k in d.t)if(o.t[k]==null)o.t[k]=d.t[k];['light','block','reh'].forEach(g=>{for(const k in d.t[g])if(o.t[g][k]==null)o.t[g][k]=d.t[g][k]});return o}
 const scKey=x=>{const m=String(x).match(/^(\d+)(.*)$/);return m?[+m[1],m[2]]:[1e9,String(x)]};
@@ -1916,15 +1984,22 @@ function sceneTotHTML(){const by={};seqShots().forEach(x=>(by[x.sc]=by[x.sc]||[]
  return `<div class="ph1"><h1>Scene Totals</h1></div><table class="sqt" style="max-width:900px"><thead><tr><th>Scene</th><th class="r">Shots</th><th class="r">New lighting</th><th class="r">Turnarounds</th><th class="r">Reframes</th><th class="r">Inserts</th><th class="r">Sequenced time<div class="u">(hh:mm)</div></th><th class="r">Shots not scheduled</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No shots yet.</td></tr>'}</tbody></table>`}
 // Rules & Validation: check the Sequencer's days against the schedule's rules
 {const _ev=evaluate;evaluate=function(B){const E=_ev(B);const pE=window._E;window._E=E;try{for(const d in SEQ.days){if(!DAYS[d])continue;const C=seqCalc(d);if(!C.n)continue;const len=C.end-C.call;
-  E.res.push({src:'Sequencer',text:`Sequenced Day ${d} is no longer than ${P.maxDay} hours`,st:len/60<=P.maxDay?'PASS':'FAIL',day:+d,reason:`Crew call ${clock(C.call)} to ${clock(C.end)}: ${hm(len)}`});
+  E.res.push({src:'Sequencer',k:'q-len',text:`Sequenced Day ${d} is no longer than ${P.maxDay} hours`,st:len/60<=P.maxDay?'PASS':'FAIL',day:+d,reason:`Crew call ${clock(C.call)} to ${clock(C.end)}: ${hm(len)}`,brief:dur(len)});
   const meal=C.rows.find(o=>o.r.t==='BAN'&&/MEAL|LUNCH/i.test(o.r.label));
-  if(meal){const a=meal.start-C.call;E.res.push({src:'Sequencer',text:`Sequenced Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,reason:`Meal at ${clock(meal.start)}, ${hm(a)} after call`})}
-  else if(len/60>P.meal)E.res.push({src:'Sequencer',text:`Sequenced Day ${d} has a meal`,st:'FAIL',day:+d,reason:'No MEAL banner in the shooting order'});
+  if(meal){const a=meal.start-C.call;E.res.push({src:'Sequencer',k:'q-meal',text:`Sequenced Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,reason:`Meal at ${clock(meal.start)}, ${hm(a)} after call`,brief:`Meal ${dur(a)} after call`})}
+  else E.res.push({src:'Sequencer',k:'q-hasmeal',text:`Sequenced Day ${d} has a meal`,st:len/60>P.meal?'FAIL':'PASS',day:+d,reason:'No MEAL banner in the shooting order',brief:'No meal'});
   const onDay=new Set((E.L[d]?E.L[d].rows:[]).filter(r=>r.t==='STRIP').map(r=>String(r.sc)));
-  const off=[...new Set(C.rows.filter(o=>o.sh&&!onDay.has(String(o.sh.sc))).map(o=>o.sh.sc))];if(off.length)E.res.push({src:'Sequencer',text:`Sequenced Day ${d} only has scenes the schedule puts on Day ${d}`,st:'FAIL',day:+d,reason:`Sc ${off.join(', ')} ${off.length>1?'are':'is'} on a different day in the schedule`});
-  for(const c in CAST)for(const off2 of CAST[c].off||[])if(+off2===+d&&C.rows.some(o=>o.sh&&(o.sh.cast||[]).includes(+c)))E.res.push({src:'Sequencer',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${d}`,st:'FAIL',day:+d,reason:`A shot on sequenced Day ${d} uses ${CAST[c].ch}`});}}catch(e){}window._E=pE;return E}}
+  const off=[...new Set(C.rows.filter(o=>o.sh&&!onDay.has(String(o.sh.sc))).map(o=>o.sh.sc))];if(off.length)E.res.push({src:'Sequencer',k:'q-scenes',text:`Sequenced Day ${d} only has scenes the schedule puts on Day ${d}`,st:'FAIL',day:+d,reason:`Sc ${off.join(', ')} ${off.length>1?'are':'is'} on a different day in the schedule`,brief:`${listAnd(off.map(x=>'Sc '+x))} ${off.length>1?'are':'is'} on another day`});
+  for(const c in CAST)for(const off2 of CAST[c].off||[])if(+off2===+d&&C.rows.some(o=>o.sh&&(o.sh.cast||[]).includes(+c)))E.res.push({src:'Sequencer',k:'q-avail',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${d}`,st:'FAIL',day:+d,reason:`A shot on sequenced Day ${d} uses ${CAST[c].ch}`,brief:`${who1(c)} · unavailable`});}
+  accApply(E.res.filter(r=>r.src==='Sequencer'),SEQ.acc)}catch(e){console.warn('sequencer checks',e)}window._E=pE;return E}}
+// the Sequencer's own checks page: same grid, sequenced days as columns
+function seqChecksHTML(){const E=window._E;const res=E.res.filter(r=>r.src==='Sequencer');rgPrune(SEQ.acc=SEQ.acc||{},res);
+ const days=Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&SEQ.days[d].rows.some(r=>r.t==='SHOT')).sort((a,b)=>a-b);const c={FAIL:0,ACC:0,PASS:0};const grid=days.length?rgGrid(SEQBUILTIN(),res,days,'SEQ','seqGo',c):'';
+ return `<div class="rgw"><div class="ph1"><h1>Checks</h1><span class="hint"><b>${c.FAIL} failing</b> · ${c.ACC} accepted · ${c.PASS} passing</span></div>
+ ${days.length?`<div class="rgs"><table class="rg"><thead><tr><th scope="col" class="rule">Rule</th>${dayCols(days)}</tr></thead><tbody>${grid}</tbody></table></div>`:'<div class="soon">Checks appear once a day has shots in its shooting order.</div>'}</div>`}
+function seqGo(sc,d){if(d!=null){seqDay=+d;page='Day Shooting Order';render()}}
 // page wiring
-{const _r=render;render=function(){_r();if(!PROD)return;const pg={'Shot List':shotListHTML,'Day Shooting Order':dayOrderHTML,'Scene Totals':sceneTotHTML,'Lighting Key':keyHTML,'Timing':timingHTML}[page];if(pg){main.innerHTML=pg();
+{const _r=render;render=function(){_r();if(!PROD)return;const pg={'Checks':seqChecksHTML,'Shot List':shotListHTML,'Day Shooting Order':dayOrderHTML,'Scene Totals':sceneTotHTML,'Lighting Key':keyHTML,'Timing':timingHTML}[page];if(pg){main.innerHTML=pg();
   const pnl=panel,pp=document.getElementById('pp');if((page==='Shot List'||page==='Day Shooting Order')&&seqSel&&SEQ.shots[seqSel]){pnl.classList.add('open');pp.innerHTML=`<div class="pclose" onclick="seqSel=null;render()">✕</div>`+seqPanel()}else{pnl.classList.remove('open');pp.innerHTML=''}}}}
 
 {const mkS=(sc,sh,type,lens,rig,mv,light,act,cast,o)=>Object.assign({id:'smp'+sc+sh,sc:String(sc),sh,type,lens,rig,mv,light,act,cast,dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''},o||{});
