@@ -1831,7 +1831,11 @@ function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc
 function seqNextShot(sc){const used=Object.values(SEQ.shots).filter(x=>x.sc==sc).map(x=>x.sh);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'X'}
 function seqAdd(sc){if(sc==null){const ks=Object.keys(S).sort(scCmp);modal(`<h2>New shot</h2><div class="f"><label>Scene</label><select id="nsS">${ks.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="closeModal();seqAdd(nsS.value)">Add</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);return}
  const id=seqId();SEQ.shots[id]={id,sc:String(sc),sh:seqNextShot(sc),type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''};seqSel=id;render()}
-function seqSet(id,k,v){const sh=SEQ.shots[id];if(!sh)return;if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
+function seqSet(id,k,v){const sh=SEQ.shots[id];if(!sh)return;
+ // shot names are free text but unique within a scene (Arsh, Dec 4)
+ const taken=(sc,nm)=>Object.values(SEQ.shots).some(x=>x.id!==id&&String(x.sc)===String(sc)&&String(x.sh)===String(nm));
+ if(k==='sh'){if(!v){render();return}if(taken(sh.sc,v)){toast(`Sc ${sh.sc} already has a shot ${sh.sc}${v}`);render();return}}
+ if(k==='sc'&&taken(v,sh.sh)){sh.sc=String(v);sh.sh=seqNextShot(v);render();return}if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
 function seqMulti(id,k,v){if(!v)return;const sh=SEQ.shots[id];if(v==='__new'){const lab=k==='type'?'type':'movement';const n=prompt('New '+lab);if(!n||!n.trim())return render();v=n.trim();const map=k==='type'?SEQ.types:SEQ.mv;if(map[v]==null)map[v]=k==='type'?SEQ.t.blank:0}
  sh[k]=sh[k]||[];if(!sh[k].includes(v))sh[k].push(v);render()}
 function seqOne(id,k,v){if(v==='__new'){const n=prompt(k==='lens'?'New lens':'New rig');if(!n||!n.trim())return render();v=n.trim();if(k==='lens'){if(!SEQ.lens.includes(v))SEQ.lens.push(v)}else if(SEQ.rigs[v]==null)SEQ.rigs[v]=5}seqSet(id,k,v)}
