@@ -505,6 +505,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <div class="wrap"><nav class="side" id="side"></nav><main class="main" id="main"></main><aside class="panel" id="panel"><div class="pp" id="pp"></div></aside></div>
 <div class="toast" id="toast"></div>
 <script src="cf-account.js"></script>
+<script src="login.js"></script>
 <script>
 // ===== SETUP (production defaults) =====
 let P={format:'Digital',sound:'Sync',overlap:2.0,takes:{Digital:5,Film:3},roll:{Sync:2,MOS:1.5},
@@ -2011,9 +2012,12 @@ function delDay(d){d=+d;for(const r of BOARD[d]||[])if(r.t==='STRIP')BONE.push(r
 {const _dp=dayPanel;dayPanel=function(E,d){return _dp(E,d)+`<div class="sec"><button class="btn danger" onclick="if(this.dataset.ok){delDay(${d})}else{this.dataset.ok=1;this.textContent='Confirm: delete Day ${d}'}">Delete this day</button><div class="why" style="margin-top:6px">Its scenes go to the boneyard; later days move up.</div></div>`}}
 {const _ss=sdSheet;sdSheet=function(ids){if(!ids.length)return `<div class="hempty">No scenes yet. Add them in the Table view, or bring them in from Script Desk.</div>`;return _ss(ids)}}
 // ---- start
-async function boot(){chrome();document.querySelector('.wrap').hidden=true;
- const last=LSget('bb.last',null);if(last&&LSget('bb.p.'+last,null))openProd(LSget('bb.p.'+last));else{home.hidden=false;renderHome()}
- try{await CFAccount.onChange(u=>{ACCT=u||null;chrome();if(!PROD)renderHome();else saveSoon()})}catch(e){}
+async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap').hidden=true;home.hidden=true;let started=false;
+ const start=()=>{if(started)return;started=true;const last=LSget('bb.last',null);if(last&&LSget('bb.p.'+last,null))openProd(LSget('bb.p.'+last));else{home.hidden=false;renderHome()}};
+ try{await CFAccount.onChange(u=>{const was=ACCT;ACCT=u||null;
+   if(!ACCT){if(PROD)saveNow();PROD=null;started=false;document.querySelector('.wrap').hidden=true;home.hidden=true;chrome();GroveLogin.show();return}
+   GroveLogin.hide();chrome();if(!started)start();else if(!PROD)renderHome();else saveSoon()})}
+ catch(e){GroveLogin.offline()}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 boot();
