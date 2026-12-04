@@ -2,7 +2,7 @@
    Once a scene is sequenced, the Sequencer leads:
    - Schedule → Sequencer: a scene the Schedule moves to another day (or unschedules) waits in the Sequencer with
      Accept · Deny · Ignore · Review Schedule. Accept moves its shots as one block, in their order, to where the Schedule
-     put the scene (outlined until adjusted). Deny keeps the shots and puts the scene back on the Schedule. Ignore parks it
+     put the scene. Deny keeps the shots and puts the scene back on the Schedule. Ignore parks it
      under Waiting (a later change to the same scene updates it). While it waits, the Schedule marks the scene
      "Not in the Sequencer yet".
    - Sequencer → Schedule: moving a scene's shots to another day moves the scene; reordering scenes on a day reorders
@@ -28,20 +28,17 @@
 .gsq-box .i b{font-size:13.5px}.gsq-box .i .s{font-size:12px;margin:2px 0 6px}
 .gsq-box .u{display:flex;gap:10px;align-items:baseline}.gsq-box .u>div{flex:1}
 .gsq-box .u button{background:none;border:0;padding:0;color:#bd5103;font:900 12.5px Lato,sans-serif;cursor:pointer}
-tr.gsq-mv>td{border-top:2px dashed #bd5103!important;border-bottom:2px dashed #bd5103!important}
-tr.gsq-mv>td:first-child{border-left:2px dashed #bd5103!important}tr.gsq-mv>td:last-child{border-right:2px dashed #bd5103!important}
-.gsq-leg{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;margin:6px 0 14px}.gsq-leg i{width:14px;height:10px;border:2px dashed #bd5103}
 .gsq-not{display:inline-block;margin-left:6px;font:900 10px Lato,sans-serif;border:1.5px solid #bd5103;color:#bd5103;background:#fff;padding:0 4px;vertical-align:2px;white-space:nowrap}
 #gsqBack{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;background:#111;color:#fff;display:flex;gap:14px;align-items:center;padding:10px 16px;font:700 13px Lato,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #gsqBack button{background:#bd5103;color:#fff;border:0;font:900 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer}
 .gsq-upd{margin:0 0 14px;background:#fff;border:1px solid #d9d2c4;padding:8px 12px;font-size:12.5px}
 .gsq-upd summary{font-weight:900;cursor:pointer}.gsq-upd .u{display:flex;gap:12px;padding:6px 0;border-top:1px solid #eee5d6}.gsq-upd .u span{flex:1}
 .gsq-upd .u button{background:none;border:0;padding:0;color:#bd5103;font:900 12.5px Lato,sans-serif;cursor:pointer}
-@media print{.gsq-in,.gsq-side,.gsq-leg,.gsq-not,#gsqBack,.gsq-upd{display:none!important}tr.gsq-mv>td{border-style:solid!important;border-color:#ddd!important}}`;
+@media print{.gsq-in,.gsq-side,.gsq-not,#gsqBack,.gsq-upd{display:none!important}}`;
   function ensure(){if($('gsqCss'))return;const s=document.createElement('style');s.id='gsqCss';s.textContent=css;document.head.appendChild(s)}
   const H=()=>window.GroveBoard&&GroveBoard.handle();
   const tool=()=>window.GroveBoard&&GroveBoard.tool();
-  const st=()=>{SEQ.base=SEQ.base||{};SEQ.wait=SEQ.wait||{};SEQ.inc=SEQ.inc||{};SEQ.moved=SEQ.moved||{};SEQ.sent=SEQ.sent||[];return SEQ};
+  const st=()=>{SEQ.base=SEQ.base||{};SEQ.wait=SEQ.wait||{};SEQ.inc=SEQ.inc||{};SEQ.sent=SEQ.sent||[];delete SEQ.moved;return SEQ};
   const clone=o=>JSON.parse(JSON.stringify(o));
   const bday=sc=>{const d=dayOf(BOARD,sc);return d==null?'bone':String(d)};
   const dayName=d=>d==='bone'?'unscheduled':'Day '+d;
@@ -75,7 +72,7 @@ tr.gsq-mv>td:first-child{border-left:2px dashed #bd5103!important}tr.gsq-mv>td:l
       for(let i=sd.rows.length-1;i>=0;i--)if(before.includes(scOf(sd.rows[i]))){at=i+1;break}
       if(at<0)for(let i=0;i<sd.rows.length;i++)if(after.includes(scOf(sd.rows[i]))){at=i;break}
       if(at<0){at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--)if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}
-      sd.rows.splice(at,0,...rows);rows.forEach(r=>SEQ.moved[r.id]=+I.to)}
+      sd.rows.splice(at,0,...rows)}
     SEQ.base[sc]=I.to;delete SEQ.wait[sc];delete SEQ.inc[sc];const h=H();if(h)h.note('seq',`Took Sc ${sc} on ${dayName(I.to)} from the Schedule`);render()}
   function deny(sc){const I=incoming(false).find(x=>x.sc===sc);if(!I||!canSched())return;putStrip(sc,I.from,(SEQ.pos||{})[sc]);SEQ.base[sc]=I.from;delete SEQ.wait[sc];delete SEQ.inc[sc];
     if(I.from!=='bone')reorder(I.from,true);const h=H();if(h)h.note('base',`Sc ${sc} put back on ${dayName(I.from)} (the Sequencer kept its shots there)`);render()}
@@ -133,8 +130,6 @@ tr.gsq-mv>td:first-child{border-left:2px dashed #bd5103!important}tr.gsq-mv>td:l
     const cards=now.map(x=>`<div class="gsq-c"><div class="t"><div class="k">FROM THE SCHEDULE</div><div class="m"><b>Sc ${e(x.sc)}</b> ${x.to==='bone'?`was unscheduled from ${e(dayName(x.from))}`:`moved from ${e(dayName(x.from))} to <b>Day ${e(x.to)}</b>`}</div><div class="w">${e([x.w.by,x.w.at?when(x.w.at):'',x.n+' shot'+(x.n===1?'':'s')].filter(Boolean).join(' · '))}</div></div>${btns(x)}</div>`).join('');
     const ph=main.querySelector('.ph1');if(cards){const box=document.createElement('div');box.className='gsq-in';box.innerHTML=cards;if(ph)ph.after(box);else main.prepend(box)}
     if(page==='Day Shooting Order'){
-      const mv=Object.keys(SEQ.moved||{});let any=false;main.querySelectorAll('tr[data-cm^="shot:"]').forEach(r=>{const id=r.dataset.cm.slice(5);if(SEQ.moved[id]!=null&&+SEQ.moved[id]===+seqDay){r.classList.add('gsq-mv');any=true}});
-      if(any){const tb=main.querySelector('table.sqt.so');if(tb)tb.insertAdjacentHTML('afterend','<div class="gsq-leg"><i></i>Moved in from the Schedule</div>')}void mv;
       const sent=(SEQ.sent||[]).slice(0,8);
       if(wait.length||sent.length){const side=document.createElement('aside');side.className='gsq-side';
         side.innerHTML=(wait.length?`<div class="gsq-box"><div class="h">WAITING · ${wait.length}</div>${wait.map(x=>`<div class="i"><b>Sc ${e(x.sc)} → ${e(x.to==='bone'?'unscheduled':'Day '+x.to)}</b><div class="s">From the Schedule${x.w.by?' · '+e(x.w.by):''}${x.w.at?' · '+e(when(x.w.at)):''}</div>${btns(x,true)}</div>`).join('')}</div>`:'')+
@@ -144,11 +139,6 @@ tr.gsq-mv>td:first-child{border-left:2px dashed #bd5103!important}tr.gsq-mv>td:l
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-q]');if(!b||!b.closest('#main'))return;const q=b.dataset.q,sc=b.dataset.sc;
     if(q==='acc')accept(sc);else if(q==='den')deny(sc);else if(q==='ign')ignore(sc);else if(q==='rev')review(sc);else if(q==='undo')undo(b.dataset.id)});
 
-  // the outline stays until the day is adjusted
-  const clearDay=d=>{for(const id in SEQ.moved||{})if(+SEQ.moved[id]===+d)delete SEQ.moved[id]};
-  {const f=seqDrop;seqDrop=function(d){clearDay(d);return f.apply(this,arguments)}}
-  {const f=seqRm;seqRm=function(d){clearDay(d);return f.apply(this,arguments)}}
-  {const f=seqOv;seqOv=function(d){clearDay(d);return f.apply(this,arguments)}}
   {const _r=render;render=function(){_r();try{after()}catch(x){console.error(x)}}}
   window.GroveSeqSync={incoming,accept,deny,ignore,review,undo};
 })();
