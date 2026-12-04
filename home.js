@@ -131,12 +131,31 @@
 #gHome .gh-rule dd{margin:0;padding:7px 0;border-top:1px solid #ddd6c9;font-size:12.5px}
 #gHome .gh-rule .src{margin-top:12px;font-size:11.5px}
 #gHome .gh-rbar{background:#fff;border:1px solid #ddd6c9;padding:14px 20px;margin-bottom:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#gHome details.gh-body{background:#fff;border:1px solid #ddd6c9;margin-bottom:12px}
+#gHome details.gh-body>summary,#gHome details.gh-ag2>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#gHome details.gh-body>summary::-webkit-details-marker,#gHome details.gh-ag2>summary::-webkit-details-marker{display:none}
+#gHome details.gh-body>summary{padding:14px 20px}
+#gHome details.gh-body>summary .nm{font:600 24px/1.1 "EB Garamond",serif}
+#gHome details.gh-body>summary .sm{font-size:12.5px}
+#gHome summary .ar{margin-left:auto;font-weight:900;font-size:13px}
+#gHome summary .ar::before{content:"▸"}#gHome details[open]>summary .ar::before{content:"▾"}
+#gHome details.gh-body>summary:hover,#gHome details.gh-ag2>summary:hover{background:#fbf6ef}
+#gHome details.gh-body .in{padding:0 20px 16px}
+#gHome details.gh-ag2{border-top:1px solid #ddd6c9}
+#gHome details.gh-ag2>summary{padding:12px 4px}
+#gHome details.gh-ag2>summary .nm{font:600 19px/1.2 "EB Garamond",serif;flex:0 0 210px}
+#gHome details.gh-ag2>summary .sm{font-size:12.5px;font-weight:700}
+#gHome details.gh-ag2 dl{margin:0 0 6px;display:grid;grid-template-columns:190px 1fr}
+#gHome details.gh-ag2 dt{font-size:11.5px;font-weight:900;text-transform:uppercase;padding:7px 10px 7px 4px;border-top:1px dashed #ddd6c9}
+#gHome details.gh-ag2 dd{margin:0;padding:7px 0;border-top:1px dashed #ddd6c9;font-size:12.5px}
+#gHome details.gh-ag2 .src{font-size:11.5px;padding:0 4px 14px}
+#gHome mark{background:#f6d2b0;color:#111;padding:0 1px}
 /* rate dialog */
 .gh-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gh-form label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px}
 .gh-form label.w{grid-column:1/-1}
 .gh-form input,.gh-form select,.gh-form textarea{font:13px Lato,sans-serif;padding:7px 8px;border:1px solid #111;background:#fff;color:#111;border-radius:0}
-@media (max-width:700px){#gHome .gh-f>.l{flex-basis:100%}.gh-form{grid-template-columns:1fr}#gHome .gh-list{position:static;max-height:none}#gHome .gh-rule dl{grid-template-columns:1fr}}`;
+@media (max-width:700px){#gHome details.gh-ag2 dl{grid-template-columns:1fr}#gHome details.gh-ag2>summary .nm{flex-basis:100%}#gHome .gh-f>.l{flex-basis:100%}.gh-form{grid-template-columns:1fr}#gHome .gh-list{position:static;max-height:none}#gHome .gh-rule dl{grid-template-columns:1fr}}`;
 
   const STAGES=['Development','Pre-Production','Physical Production','Post-Production','Distribution'];
   const SD_URL='https://clementine-films.github.io/script-desk/',SP_URL='https://clementine-films.github.io/shot-plot/';
@@ -386,16 +405,28 @@
       add('If released further',[`${money(s.amount)} per ${s.unit} worked, plus ${String(s.plus).replace(/^plus\s+/,'')}.`,dot(s.covers),dot(s.applies),'P&H: '+dot(s.ph),dot(s.employer),'Due '+dot(s.due.charAt(0).toLowerCase()+s.due.slice(1))].join(' '))}
     add('Not covered',Array.isArray(r.excluded)?r.excluded.join(' · '):null);
     return L}
+  let ruQ='';const ruOpen=(()=>{try{return JSON.parse(localStorage.getItem('g.rulesOpen')||'{}')}catch(e){return {}}})();
+  function ruToggle(k,el){ruOpen[k]=el.open;try{localStorage.setItem('g.rulesOpen',JSON.stringify(ruOpen))}catch(e){}}
+  function agSummary(r){const L=['up to '+money(r.budget_max)];
+    if(r.runtime_max_min)L.push('up to '+r.runtime_max_min+' min');else if(r.runtime_min_min)L.push('at least '+r.runtime_min_min+' min');
+    if(r.filming_days_max)L.push('up to '+r.filming_days_max+' filming days');return L.join(' · ')}
+  function hl(t,q){t=esc(t);if(!q)return t;const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp(e,'gi'),m=>'<mark>'+m+'</mark>')}
+  function rulesList(){const q=ruQ.trim().toLowerCase();const end=coverEnd();const due=dueList().length;
+    const ags=AG_ORDER.filter(k=>data.rules[k]).map(k=>{const r=data.rules[k];const src=[...(r.sources||[]),...(r.source?[r.source]:[])];
+      const rowsL=ruleRows(r);const text=[AG_NAMES[k],'SAG-AFTRA',agSummary(r),...rowsL.flat(),...src].join(' ').toLowerCase();
+      if(q&&!text.includes(q))return '';const key='sag.'+k;
+      return `<details class="gh-ag2"${q||ruOpen[key]?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('${key}',this)`}"><summary><span class="nm">${hl(AG_NAMES[k],q)}</span><span class="sm">${hl(agSummary(r),q)}</span><span class="ar"></span></summary>
+        <dl>${rowsL.map(([l,v])=>`<dt>${hl(l,q)}</dt><dd>${hl(v,q)}</dd>`).join('')}</dl><div class="src">Source: ${src.map(x=>hl(x,q)).join(' · ')}</div></details>`}).join('');
+    const sagMatch=!q||ags||'sag-aftra screen actors guild'.includes(q);
+    const unions=sagMatch?`<details class="gh-body"${q||ruOpen.sag?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('sag',this)`}"><summary><span class="nm">SAG-AFTRA</span>
+      <span class="sm">Rates effective ${fmtDate(data.effective[0])} through ${fmtDate(end.toISOString())} · ${AG_ORDER.length} agreements</span>${due?'<span class="gh-due">Due for an update</span>':''}<span class="ar"></span></summary>
+      <div class="in"><div class="gh-note" style="margin:0 0 10px">${esc(data.rules.ALL.filming)} on every agreement. <a onclick="GroveHome.tab('rates')">See the rates</a></div>${ags||'<div class="gh-note">No agreements match.</div>'}</div></details>`:'';
+    return `<h2 class="gh-sec" style="margin:0 0 10px">Unions</h2>${unions||'<div class="gh-empty" style="text-align:left">No unions match.</div>'}
+      <h2 class="gh-sec" style="margin:30px 0 10px">Permits</h2><div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`}
   function renderRules(){const b=$('ghBody');if(!b)return;if(!data){b.innerHTML='<main>Loading…</main>';return}
-    const end=coverEnd();const due=dueList().length;
-    b.innerHTML=`<main><div class="gh-head" style="margin-bottom:18px"><h1>Union &amp; Permit Rules</h1></div>
-     <div class="gh-rbar"><div style="flex:1 1 300px"><div style="font-weight:900;font-size:14px">SAG-AFTRA</div><div style="font-size:12.5px;margin-top:2px">Rates effective ${fmtDate(data.effective[0])} through ${fmtDate(end.toISOString())} (${esc(data.source_version)}) · ${esc(data.rules.ALL.filming)} on every agreement below</div></div>
-     ${due?'<span class="gh-due" style="font-size:12px;padding:3px 8px">Due for an update</span>':''}<button class="gh-btn" onclick="GroveHome.tab('rates')">See the rates</button></div>
-     <div class="gh-rules">${AG_ORDER.map(k=>{const r=data.rules[k];if(!r)return '';const src=[...(r.sources||[]),...(r.source?[r.source]:[])];
-       return `<div class="gh-rule"><h3>${AG_NAMES[k]}</h3><div class="cap">Budget cap ${money(r.budget_max)}${r.budget_basis?' '+esc(r.budget_basis):''}</div>
-       <dl>${ruleRows(r).map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-       <div class="src">Source: ${src.map(esc).join(' · ')}</div></div>`}).join('')}</div>
-     <h2 class="gh-sec" style="margin:34px 0 10px">Permit rules</h2><div class="gh-empty" style="text-align:left">None recorded yet.</div></main>`}
+    b.innerHTML=`<main><div class="gh-head" style="margin-bottom:18px"><h1>Union &amp; Permit Rules</h1>
+      <input type="search" placeholder="Search" aria-label="Search union and permit rules" value="${esc(ruQ)}" oninput="GroveHome.ruSearch(this.value)" style="width:240px"></div>
+      <div id="ghRules">${rulesList()}</div></main>`}
 
   // ---------- public
   window.GroveHome={render:()=>{rows=[];return render()},hide,
@@ -434,6 +465,7 @@
       await remove('pv',id);sel=null;renderPV()},
     // rates
     rtMode(m){rtMode=m;renderRates()},
+    ruToggle,ruSearch(v){ruQ=v;const r=$('ghRules');if(r)r.innerHTML=rulesList()},
     rtSearch(v){rtQ=v;const q=v.trim().toLowerCase();const a=$('ghYour'),b=$('ghVer');if(a)a.innerHTML=yourTable(q);if(b)b.innerHTML=verifiedTable(q)},
     rate:rateDialog,rateSave,
     async rateDel(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm: delete';return}await remove('rt',id);closeModal();renderRates()},
