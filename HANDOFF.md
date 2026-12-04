@@ -1,6 +1,6 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `board-and-books` (this app, single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3)
+Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `board-and-books` (this app, single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
 ## Working rules (always)
 - Confirm what will be built and **mock it up before building**. Once agreed, push live without asking.
