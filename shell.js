@@ -194,7 +194,7 @@
       changes=changes.concat(men.map(c=>({ar:c.ar,on:c.on||'',men:true,who:c.who,at:c.at,notes:['Mentioned you'+(c.on&&window.GroveComments?' on '+GroveComments.short(c.on):'')+': “'+String(c.text).slice(0,90)+(c.text.length>90?'…':'')+'”']}))).sort((a,b)=>b.at-a.at)}
     if(!w&&!changes.length){hub();H.markSeen();return}
     hub();prompt(w,changes)}
-  function wire(h){h.on(ids=>{if(H!==h)return;if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
+  function wire(h){GroveBoard.sdWatch(h);h.on(ids=>{if(H!==h)return;if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
       if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)hub();else if(view==='stage'&&!$('gShell').hidden)stagePage(stage);else if(GroveBoard.tool())toolChrome()}});}
   function prompt(w,changes){const t=w&&D().tool(w.tool);
     const box=document.createElement('div');box.className='gpr';box.id='gPrompt';
@@ -284,8 +284,8 @@
       if(np===null&&days&&places)void 0;
       const first=h.doc.settings.first;if(first){st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'New York, NY',lat:40.7128,lng:-74.006,events:[],deadlines:[]},st.P.cal||{},{start:first})}
       await GroveBoard.seed(h,st,{sd:null})}
-    if(sdm){tool('sched','Scene Data');try{await GroveBoard.linkScriptDesk(sdm.id)}catch(x){}}
-    else hub()}
+    if(sdm){try{await GroveBoard.sdLink(h,sdm.id)}catch(x){console.warn('script desk',x)}}
+    hub()}
 
   window.GroveShell={open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
     tool,home,jump,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,

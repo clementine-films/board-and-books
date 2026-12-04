@@ -212,8 +212,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     L[i]=x;if(redraw){putCal({deadlines:L});setTimeout(drawSettings,30)}else soon(()=>putCal({deadlines:L}))}
   function dlAdd(){const c=calOf();putCal({deadlines:(c.deadlines||[]).concat([{name:'',fixed:new Date().toISOString().slice(0,10),days:5,biz:true,day:1}])});setTimeout(drawSettings,30)}
   function dlDel(i){const c=calOf();const L=(c.deadlines||[]).slice();L.splice(i,1);putCal({deadlines:L});setTimeout(drawSettings,30)}
-  function unlink(){const r=rec('link')||{};r.sd=null;H.put('link',{t:'link',ar:'base',w:B,d:r});setTimeout(drawSettings,30)}
-  async function link(id){if(!id)return;S().tool('sched','Scene Data');try{await GroveBoard.linkScriptDesk(id)}catch(x){}}
+  function unlink(){GroveBoard.sdUnlink(H);setTimeout(drawSettings,30)}
+  async function link(id){if(!id)return;const n=$('gtSdN');if(n)n.textContent='Linking…';try{await GroveBoard.sdLink(H,id)}catch(x){if(n)n.textContent='That script couldn’t be loaded. Open it in Script Desk, then try again.';return}drawSettings()}
   async function stage(k,v){await H.setStage(k,v);drawSettings()}
   async function archive(){await D().archive(H.id,!H.doc.arch);if(!H.doc.arch)S().home();else drawSettings()}
   let armed=0;function arm(id,t){if(Date.now()-armed<4000){armed=0;return true}armed=Date.now();const b=$(id);if(b)b.textContent=t;return false}

@@ -25,7 +25,7 @@
     {id:'call',name:'Call Sheets',stages:['phys']},
     {id:'dpr',name:'DPRs',stages:['phys']},
     {id:'onset',name:'On-Set Paperwork',stages:['phys']},
-    {id:'needs',name:'Production & Set Needs',stages:['phys']},
+    {id:'needs',name:'Production & Set Needs',stages:['pre','phys']},
     {id:'travel',name:'Distant Location',stages:['phys'],travelOnly:true},
     {id:'wrap',name:'Wrap',stages:['phys']},
     {id:'postsch',name:'Post Schedule',stages:['post']},

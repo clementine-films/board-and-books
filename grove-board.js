@@ -26,7 +26,7 @@
     const SQ=Object.assign({},st.SEQ||{});const shots=SQ.shots||{};delete SQ.shots;
     for(const k in shots)add('shot~'+enc(k),'shot','seq',['seq'],{k,s:shots[k]});
     add('seq','seq','seq',['seq'],SQ);
-    add('link','link','base',B,{sd:(prod&&prod.sd)||null});
+    add('link','link','base',B,{sd:(prod&&prod.sd)||null,applied:(prod&&prod.sdApplied)||''});
     for(const v of (prod&&prod.versions)||[])add('ver~'+enc(v.id),'ver','sched',['sched'],v);
     return R}
 
@@ -42,7 +42,7 @@
     if(one.sched){st.P=one.sched.P||st.P;st.RULES=one.sched.RULES||[];st.SC=one.sched.SC||st.SC;st.ECATS=one.sched.ECATS||st.ECATS}
     st.SEQ=Object.assign(seqDefault(),one.seq||{},{shots});
     const sd=one.link&&one.link.sd||null;st.sd=sd;
-    const prod={id:H.id,title:H.doc.title||'Untitled production',created:H.doc.created||Date.now(),updated:Date.now(),sd,
+    const prod={id:H.id,title:H.doc.title||'Untitled production',created:H.doc.created||Date.now(),updated:Date.now(),sd,sdApplied:(one.link&&one.link.applied)||'',
       versions:vers.sort((a,b)=>(b.at||0)-(a.at||0))};
     return {prod,st}}
 
@@ -56,10 +56,55 @@
   function where(pid){try{return JSON.parse(localStorage.getItem('g.where')||'{}')[pid]||null}catch(e){return null}}
 
   function applyRemote(){clearTimeout(remoteT);if(!H||!PROD)return;if(SCN){remoteT=setTimeout(applyRemote,2000);return}
-    push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.versions=prod.versions;PROD.title=prod.title;
+    push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.versions=prod.versions;PROD.title=prod.title;
     undoBusy=true;try{setData(st)}finally{undoBusy=false}
-    last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));try{curSnap=dataSnap()}catch(e){}
+    last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
+    if(sdTake()){undoBusy=false;push()}
+    try{curSnap=dataSnap()}catch(e){}
     render()}
+
+  // ---- the linked Script Desk script: take in its newest copy (the `sdsrc` record) when it differs from what this
+  // production last took in. Works on the open tool's data; the caller saves.
+  function sdTake(){if(!H||!PROD||!PROD.sd||SCN)return false;const src=H.get('sdsrc');const d=src&&src.d;
+    if(!d||!d.o||d.id!==PROD.sd.id||d.h===PROD.sdApplied)return false;
+    const pre=dataSnap();undoBusy=true;let r;try{r=GroveSD.merge(d.o)}finally{undoBusy=false}
+    PROD.sdApplied=d.h;PROD.sd=Object.assign({},PROD.sd,{title:d.o.title||PROD.sd.title||'',draft:d.o.draft||'',at:Date.now()});
+    // anything removed: keep the board as it was first (at most one such copy every 30 min)
+    if(r.removed){const V=versions();const lastV=V.find(v=>v.auto&&v.sd);if(!lastV||Date.now()-lastV.at>30*60000)V.unshift({id:'v'+Date.now().toString(36),name:'Before Script Desk update',at:Date.now(),auto:true,sd:true,st:JSON.parse(pre)})}
+    for(const t of r.notes)H.note('base',t);
+    return true}
+  // a production that isn't open in the Schedule or Sequencer right now: take the copy in on its records directly
+  function sdTakeOn(h){if(H===h&&PROD){if(sdTake()){render();saveNow()}return}
+    if(!h.canEdit(['sched','seq']))return;const src=h.get('sdsrc'),lk=h.get('link');
+    if(!src||!src.d||!lk||!lk.d||!lk.d.sd||src.d.id!==lk.d.sd.id||src.d.h===lk.d.applied)return;
+    const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy;
+    try{H=h;const {prod,st}=fromRecs();PROD=prod;undoBusy=true;setData(st);
+      last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
+      if(sdTake())push()}
+    catch(e){console.warn('script desk',e)}
+    finally{H=H0;PROD=P0;last=L0;setData(old);undoBusy=u0}}
+  // link a Script Desk script (the person's own) to a production, then take it in
+  async function sdLink(h,id){const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
+    const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};
+    h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});
+    if(H===h&&PROD){PROD.sd=sd;PROD.sdApplied='';saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:{sd,applied:''}});
+    GroveSD.feeds(id,h.id,true);if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:{id,title:sd.title,draft:sd.draft}})});
+    sdTakeOn(h);await h.flush()}
+  function sdUnlink(h){const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;if(!sd)return;
+    if(H===h&&PROD){PROD.sd=null;saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:Object.assign({},lk.d,{sd:null})});
+    if(sd.by===CFAccount.user().uid)GroveSD.feeds(sd.id,h.id,false);if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:null})})}
+  // while a production is open: take in Script Desk copies as they arrive. The person who linked the script also
+  // listens to their own copy, so changes arrive even from a Script Desk that doesn't write into productions.
+  function sdWatch(h){let mine=null,un=null,busy=false;
+    const pull=async(id,up)=>{if(busy)return;busy=true;try{const src=h.get('sdsrc');if(src&&src.d&&src.d.id===id&&src.d.up===up)return;
+        const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const cur=h.get('sdsrc');
+        if(!cur||!cur.d||cur.d.h!==hsh||cur.d.id!==id){h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});sdTakeOn(h)}}
+      catch(e){}finally{busy=false}};
+    const follow=()=>{const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;const id=sd&&sd.by===(CFAccount.user()||{}).uid?sd.id:null;
+      if(id===mine)return;if(un){un();un=null}mine=id;if(!id)return;const col=CFAccount.collection('scriptdesk');if(!col)return;
+      un=col.doc('l_'+id).onSnapshot(s=>{if(s.exists)pull(id,s.data().updated||0)},()=>{});h._ls.push(()=>{if(un)un()})};
+    h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('link')){follow();if(!(H===h&&PROD))setTimeout(()=>sdTakeOn(h),300)}});
+    follow();sdTakeOn(h)}
 
   // ---- the Board program's save and open, now on shared records
   saveNow=function(){if(!PROD||!H)return;push();remember()};
@@ -76,7 +121,7 @@
     if(!offRemote||!same){if(offRemote)offRemote();offRemote=H.on((ids,src)=>{
       if(src==='local'){setSave(H.pending()?'Saving…':'Saved');return}
       if(ids.some(i=>i[0]!=='$')){clearTimeout(remoteT);remoteT=setTimeout(applyRemote,300)}})}
-    if(!same){const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]))}
+    if(!same){const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));if(sdTake())setTimeout(()=>{try{curSnap=dataSnap()}catch(e){}saveNow()},0)}
     else document.querySelector('.wrap').hidden=false;
     page=pg||FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length)page='Scene Data';
     render();remember();setSave(H.pending()?'Saving…':'Saved')}
@@ -97,6 +142,5 @@
     div.querySelectorAll('[onclick],[onchange],[oninput]').forEach(x=>{x.removeAttribute('onclick');x.removeAttribute('onchange');x.removeAttribute('oninput')});
     return div.innerHTML}
   window.GroveBoard={show,leave,seed,where,dayHTML,tool:()=>TOOL,handle:()=>H,
-    // Script Desk link for a production that was just created
-    linkScriptDesk(id){const b={querySelector:()=>({})};return sdPick(id,0,b)}};
+    sdLink,sdUnlink,sdWatch,sdTakeOn};
 })();

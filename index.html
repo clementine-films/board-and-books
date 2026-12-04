@@ -1230,7 +1230,7 @@ function verHTML(){const V=versions();const ok=id=>id==='current'||V.some(v=>v.i
  let h=`<div class="ph1"><h1>Versions &amp; History</h1></div><div class="hnew"><input id="vN" placeholder="Name this version, e.g. Locations locked" onkeydown="if(event.key==='Enter'){saveVersion(this.value.trim());render()}"><button class="btn or" onclick="saveVersion(vN.value.trim());render()">Save current board as a version</button></div>
  <div class="vlist">${V.map(v=>`<div class="vrow"><div><b>${esc(v.name)}</b>${v.auto?' <span class="vauto">automatic</span>':''}<div class="vsub">${new Date(v.at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})} · ${Object.keys(v.st.DAYS).length} days · ${Object.keys(v.st.S).length} scenes</div></div>
   <span><button class="btn sm" onclick="cmpA='${v.id}';cmpB='current';render()">Compare with current</button> <button class="btn sm" onclick="restoreVer('${v.id}',this)">Restore</button> <button class="btn sm" onclick="renVer('${v.id}')">Rename</button> <button class="btn sm danger" onclick="delVer('${v.id}',this)">Delete</button></span></div>`).join('')||'<div class="hempty">No versions yet. Save one before a big change, like locking locations or a cast change, so you can compare and go back.</div>'}</div>
- <div class="hint" style="margin:6px 0 22px">Restoring keeps a copy of the board you're replacing, and every Script Desk update saves one automatically, so nothing is lost.</div>`;
+ <div class="hint" style="margin:6px 0 22px">Restoring keeps a copy of the board you're replacing, and a Script Desk update that removes anything saves one first, so nothing is lost.</div>`;
  if(V.length){const opts=sel=>['current'].concat(V.map(v=>v.id)).map(id=>`<option value="${id}" ${id===sel?'selected':''}>${esc(vName(id))}</option>`).join('');
   h+=`<h2 class="cmph">Compare</h2><div class="hnew"><select onchange="cmpA=this.value;render()">${opts(cmpA)}</select><span style="align-self:center">with</span><select onchange="cmpB=this.value;render()">${opts(cmpB)}</select></div>`;
   const a=stOf(cmpA),b=stOf(cmpB);if(a&&b&&cmpA!==cmpB)h+=cmpHTML(metrics(a),metrics(b))}
@@ -2024,6 +2024,7 @@ async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap')
 
 boot();
 </script>
+<script src="grove-sdsync.js"></script>
 <script src="grove-board.js"></script>
 <script src="shell.js"></script>
 <script src="grove-comments.js"></script>
