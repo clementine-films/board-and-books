@@ -3,8 +3,8 @@
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
 ## Working rules (always)
-- Confirm what will be built and **mock it up before building**. Once agreed, push live without asking.
-- Collect all feedback on a mockup in one round before building.
+- **Build and push without waiting (Dec 4, 06:47):** anything already mocked on the canvas or agreed in this handoff gets built and pushed live without waiting for Arsh. Send screenshots after it's live; she flags fixes. Only stop to mock up and ask first for screens that aren't on the canvas AND have open design questions.
+- For those unmocked screens: mock first, collect all feedback in one round, then build and push.
 - Mac key conventions (no Home/End). No gray text. American spelling ("colors").
 - Anything typed recalculates automatically: no extra buttons, no notices.
 - Times on the Board display as hh:mm. "(hh:mm)" is labeled only under the stripboard Duration column. In explanations, never write ambiguous times like 0:45; say "45 min".
