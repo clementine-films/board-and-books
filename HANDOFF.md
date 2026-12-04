@@ -291,3 +291,25 @@ Small shell + one file per tool loaded on open; offline and installed app keep w
    Original list: add Log-in (two directions), the opening prompt with Review changes, Production settings (Days & dates, key dates, Script section, Agreement field), Members & access, Home with four tabs and Creator/Owner badges, the Waiting / Accept · Deny · Ignore · Review pattern in the Sequencer, People & Vendors record (dated multi-values, collapsed sizes), Rate Library (Verified vs Your rates). One round of feedback, then approval.
 2. SAG-AFTRA research, reviewed with Arsh.
 3. Then build step 1.
+
+---
+
+## Dec 4 (03:40–04:00) — Open can art + SAG-AFTRA research
+
+**Open can log-in art: NEW DIRECTION (do in a fresh session, mock first).** The reconnected strip (31 px, tucked under the rim at x≈260–277, y≈487–512; script was in the session workspace, not the repo) was rejected. New brief from Arsh: REMOVE the film strip entirely. Open the can further so the reel inside is clearly visible and unmistakably a film reel inside a canister. Real depth and shape: the can reads as a deep cylinder, with the lid coming off more (lifted/tilted away). Keep the engraved stipple style, #bb4a00 / burnt orange, CF seal on the lid, black login background (login copy alpha ×1.35). Show her before swapping into Login1.dc.html on the canvas (https://claude.ai/artifact/Q53vTeokDeyUwrYvrcJfUS, asset /_blob/18287115…). Repo watermark files unchanged.
+
+**SAG-AFTRA research (presented to her; NOT in The Grove yet).** Contract in force: 2026 TV/Theatrical Agreement, 7/1/2026–6/30/2030, minimums +3% each July 1. Basic day rate $1,283 (7/1/26), $1,321, $1,361, $1,402. P&H 22% performers / 21.5% background from 9/6/2026 (was 21% / 20.5%).
+Official rate sheets "Ver 6.26" (sagaftra.org/sites/default/files/{UPA,SPA,MPA,LBA}%20Rate%20Sheet.pdf), 7/1/26 · 7/1/27 · 7/1/28 · 7/1/29:
+- UPA ($300K cap, 20% of scale, 8-hr day): $257 · $264 · $272 · $280.
+- SPA ($50K, ≤40 min, ≤30 shoot days; pay negotiated, minimum DEFERRED comp owed on subsequent use): performer $257 · $264 · $272 · $280; background $173 · $179 · $184 · $189.
+- MPA ($700K; $950K diversity incentive; 35%): day $449 · $462 · $476 · $491; week $1,560 · $1,607 · $1,655 · $1,705.
+- LBA ($2M; $3M diversity; 65%; theatrical release, ≥80 min): day $834 · $859; week $2,896 · $2,984 read from the official sheet; later years only seen on SAGindie ($885/$911; $3,073/$3,166) — re-verify from the PDF.
+- Background (MPA/LBA when covered) $231 · $238 · $245 · $252. Stunt coordinator daily $1,283; flat deal $1,996/day, $7,872/week (UPA sheet + AMPTP K-III); MPA/LBA sheets appeared swapped — verify.
+- Micro ($20K): rates negotiable, no reference rate; every performer/background signs the acknowledgement.
+- Student ($35K, <35 min): pay deferred; no official current rate sheet found.
+
+**Her answers (03:58):**
+1. Load all four years of rates, each with its start date — ONLY rates positively verified. Before loading, read each official PDF directly (not via summaries) and check every figure; anything unverified stays out.
+2. The agreement prompt lists ALL agreements, with guidance on which fits the production.
+- She attached NYU's SAG-AFTRA guidance (Production Office, dated 10/26/2026). Key points: three student-friendly agreements (Micro-Budget, Student, Student Commercial); Student Agreement also limits 20 filming days and a 6-week production period; ~4-week application before ANY work (incl. table reads, rehearsals, travel); Director is the contact on the Preliminary Info Sheet; professor countersigns via DocuSign within 48 hours; SAG clears only once at least one union performer is cast; closing paperwork (Time Report/Exhibit G, contracts, receipt of contracts, final cast list, final budget) must be filed or SAG blocks future union work; Micro clears instantly, paperwork kept but filed only on distribution or paid-platform posting; paying actors means a payroll service + taxes, workers' comp, P&H; stunt coordinators can't be deferred; Equity members on student films are covered by the SAG-AFTRA Student Agreement; no filming outside the US; Florida goes through the Florida office; online posting under the Student Agreement needs Internet Consent forms; FTV may withhold a grade until the film is shared with the cast; certain first-year courses must use Micro.
+- Open questions sent to her: whether the Student Commercial Agreement is listed too; whether NYU-specific rules ship built-in for everyone or as a school rule set; whether casting an EQUITY member should also trigger the agreement prompt.
