@@ -704,7 +704,7 @@ function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
   res.push({src:'Agreement',text:`Crew turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCrew} hours`,st:ra/60>=P.turnCrew?'PASS':'FAIL',day:b,reason:`Day ${a} wraps ${clock(L[a].wrap)} and Day ${b} calls ${clock(L[b].call)}: ${hm(ra)} of rest.`});
   for(const c in (ct[a]||{}))if(ct[b]&&ct[b][c]&&CAST[c]){const rc=ct[b][c].call+1440-ct[a][c].out;if(rc/60<P.turnCast)res.push({src:'Agreement',text:`${CAST[c].ch} (cast #${c}) turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCast} hours`,st:'FAIL',day:b,reason:`Released ${clock(ct[a][c].out)} on Day ${a} and called ${clock(ct[b][c].call)} on Day ${b}: ${hm(rc)} of rest.`})}}}
  res.push({src:'Template',text:'Every scene scheduled exactly once',st:BONE.length?'FAIL':'PASS',reason:BONE.length?`Unscheduled: Sc ${BONE.join(', ')}`:''});
- for(const r of RULES){let st='PASS',reason='',sc=null,day=null;
+ for(const r of RULES){let st='PASS',reason='',sc=null,day=null;try{const gone=ruleGone(r);if(gone){st='NS';reason=gone}else{
   if(r.type==='Cast released by'){const x=ct[r.day]&&ct[r.day][r.subj];day=r.day;
    if(!x){st='NS';reason=`${CAST[r.subj].ch} isn't working Day ${r.day}`}
    else if(x.out>r.val){st='FAIL';sc=L[r.day].rows.filter(q=>q.t==='STRIP'&&S[q.sc].cast.includes(+r.subj)).at(-1).sc;reason=`Sc ${sc} ends ${clock(x.last)}, so ${CAST[r.subj].ch} is released ${clock(x.out)}. Must be ${clock(r.val)}.`}
@@ -713,9 +713,19 @@ function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
   if(r.type==='Location on day'){const bad=[];for(const d in B)for(const q of B[d])if(q.t==='STRIP'&&S[q.sc].loc===r.subj&&+d!==r.val)bad.push(q.sc);if(bad.length){st='FAIL';sc=bad[0];reason=`Sc ${bad.join(', ')} at ${r.subj} outside Day ${r.val}`}}
   if(r.type==='Scene on day'){const a=dayOf(B,r.subj);if(a==null){st='NS';reason='Not scheduled yet'}else if(a!==r.val){st='FAIL';sc=+r.subj;reason=`Sc ${r.subj} is on Day ${a}`}}
   if(r.type==='Day wraps by'){const l=L[r.subj];day=+r.subj;const lim=r.val==='DUSK'?DAYS[r.subj].sunset+30:DAYS[r.subj].sunset;if(l&&l.wrap>lim){st='FAIL';reason=`Wraps ${clock(l.wrap)}, after ${r.val} (${clock(lim)})`}else if(l)reason=`Wraps ${clock(l.wrap)}`}
+  }}catch(e){st='NS';reason='Can\'t be checked right now'}
   if(st==='FAIL'&&!r.must)st='WARN';if(!r.on)st='OFF';else if(r.acc&&(st==='FAIL'||st==='WARN'))st='ACC';
   res.push({src:'Your rule',rule:r,text:ruleText(r),st,reason,sc,day});}
  return {res,L,ct};}
+// a rule whose cast member, scene, location or day is no longer in the production can't be checked; say why
+// instead of breaking the page
+function ruleGone(r){const t=r.type,blank=v=>v==null||v==='';
+ if(t==='Cast released by'){if(blank(r.subj)||!CAST[r.subj])return `Cast #${r.subj||'?'} is no longer in this production`;if(!DAYS[r.day])return `Day ${r.day} is no longer in the schedule`}
+ if(t==='Before (same day)'){for(const k of [r.subj,r.val])if(blank(k)||!S[k])return `Sc ${k||'?'} is no longer in this production`}
+ if(t==='Scene on day'){if(blank(r.subj)||!S[r.subj])return `Sc ${r.subj||'?'} is no longer in this production`;if(!DAYS[r.val])return `Day ${r.val} is no longer in the schedule`}
+ if(t==='Location on day'){if(blank(r.subj)||!Object.values(S).some(x=>x.loc===r.subj))return `${r.subj||'That location'} is no longer used by any scene`;if(!DAYS[r.val])return `Day ${r.val} is no longer in the schedule`}
+ if(t==='Day wraps by'){if(!DAYS[r.subj])return `Day ${r.subj||'?'} is no longer in the schedule`}
+ return ''}
 function ruleText(r){const who=k=>CAST[k]?`${CAST[k].ch} (cast #${k})`:`cast #${k}`;const pre=r.must===false?'Try to ':'';const low=t=>pre?t[0].toLowerCase()+t.slice(1):t;
  let t;if(r.type==='Cast released by')t=`Release ${who(r.subj)} by ${clock(r.val)} on Day ${r.day}`;
  else if(r.type==='Before (same day)')t=`Shoot Sc ${r.subj} before Sc ${r.val} when they're on the same day`;
@@ -983,9 +993,11 @@ function setupHTML(){
 function setP(path,v){const ks=path.split('.');let o=P;while(ks.length>1)o=o[ks.shift()];o[ks[0]]=+v;render()}
 
 // ===== rules / validation =====
+function ruleTypes(){const sc=Object.keys(S).length,cast=Object.keys(CAST).filter(k=>CAST[k]).length,days=Object.keys(DAYS).length,locs=Object.values(S).some(x=>x.loc);
+ return [['Cast released by',cast&&days],['Before (same day)',sc>1],['Scene on day',sc&&days],['Location on day',locs&&days],['Day wraps by',days]].filter(x=>x[1]).map(x=>x[0])}
 function rulesHTML(E){const mine=E.res.filter(r=>r.rule),other=E.res.filter(r=>!r.rule);
  return `<div class="rules"><div class="ph1"><h1>Rules</h1><span class="hint">Must = hard rule. Avoid = a preference. Rules apply to every version.</span></div>
- <div class="builder"><b>Add a rule</b><select id="bt" onchange="render2()">${['Cast released by','Before (same day)','Scene on day','Location on day','Day wraps by'].map(t=>`<option>${t}</option>`).join('')}</select><span id="bsub"></span>
+ <div class="builder" ${ruleTypes().length?'':'hidden'}><b>Add a rule</b><select id="bt" onchange="render2()">${ruleTypes().map(t=>`<option>${t}</option>`).join('')}</select><span id="bsub"></span>
  <select id="bm"><option value="1">Must</option><option value="0">Avoid</option></select><input id="bw" placeholder="Why (optional)" style="width:170px"><button class="btn or" onclick="addRule()">Add</button></div>
  <div class="rgrp">Your scheduling rules</div>${mine.map(r=>rrow(r,true)).join('')}<div class="rgrp">From Setup and Cast</div>${other.map(r=>rrow(r,false)).join('')}</div>`}
 function rrow(r,mine){const R=r.rule;return `<div class="rrow"><span class="st ${r.st}">${lab(r.st)}</span><div><div class="src">${r.src}${R?' · '+(R.must?'Must':'Avoid'):''}</div><div class="s">${r.text}</div>${r.reason?`<div class="reason">${r.reason}</div>`:''}${R&&R.why?`<div class="reason"><i>Why:</i> ${R.why}</div>`:''}</div>
@@ -997,7 +1009,7 @@ function render2(){const t=document.getElementById('bt');if(!t)return;const v=t.
  if(v==='Location on day')h=`<select id="b1">${opt([...new Set(Object.values(S).map(s=>s.loc))])}</select> on <select id="b2">${opt(days,d=>'Day '+d)}</select>`;
  if(v==='Day wraps by')h=`<select id="b1">${opt(days,d=>'Day '+d)}</select> by <select id="b2"><option>SUNSET</option><option>DUSK</option></select>`;
  bsub.innerHTML=h}
-function addRule(){const t=bt.value,id=Math.max(0,...RULES.map(r=>r.id))+1,r={id,type:t,subj:b1.value,must:bm.value==='1',why:bw.value,on:true,acc:false};
+function addRule(){if(!document.getElementById('bt')||!bt.value||!window.b1||b1.value===''||(window.b2&&b2.value===''))return;const t=bt.value,id=Math.max(0,...RULES.map(r=>r.id))+1,r={id,type:t,subj:b1.value,must:bm.value==='1',why:bw.value,on:true,acc:false};
  if(t==='Cast released by'){r.val=toClock(b2.value);r.day=+b3.value;if(r.val==null){toast('Type a time like 1:30 PM');return}}else if(t==='Before (same day)'||t==='Day wraps by')r.val=b2.value;else r.val=+b2.value;
  RULES.push(r);toast('Rule added and checked');render()}
 function tog(id,k){const r=RULES.find(x=>x.id===id);r[k]=!r[k];render()}
