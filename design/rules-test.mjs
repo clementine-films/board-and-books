@@ -5,11 +5,12 @@ const env=await initializeTestEnvironment({projectId:'grove-test',firestore:{rul
 const FUT=Date.now()+7*864e5;
 const mem=(n,r,a,s,b,ed,inv)=>({n,e:n+'@x.com',r,a,s,b,ed,...(inv?{inv}:{})});
 const ALL={sched:'e',seq:'e',budget:'e',loc:'e',call:'e'};
-const base=()=>({title:'Orchard Hours',creator:'A',owners:['A','D'],memberIds:['A','D','L','G','S'],
+const base=()=>({title:'Orchard Hours',creator:'A',owners:['A','D'],memberIds:['A','D','L','G','S','C'],
   members:{A:mem('a','Producer',ALL,{pay:'e',contact:'e',money:'e'},true,Object.keys(ALL)),
            D:mem('d','Co-producer',ALL,{pay:'e',contact:'e',money:'e'},true,Object.keys(ALL)),
            L:Object.assign(mem('l','1st AD',{sched:'o',seq:'e',loc:'v'},{contact:'v'},true,['sched','seq']),{ow:['sched']}),
            S:mem('s','2nd AD',{},{},false,[]),
+           C:mem('c','Script Supervisor',{sched:'c',seq:'v'},{},true,[]),
            G:mem('g','Gaffer',{},{},false,[],'tG')}});
 async function seed(){await env.clearFirestore();await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();
  await setDoc(doc(d,'productions/P'),base());
@@ -19,7 +20,9 @@ async function seed(){await env.clearFirestore();await env.withSecurityRulesDisa
  await setDoc(doc(d,'productions/P/sens/c1'),{k:'contact',of:'person1'});
  await setDoc(doc(d,'productions/P/sens/p1'),{k:'pay',of:'person1'});
  await setDoc(doc(d,'productions/P/docs/cs3'),{ar:'call',cl:false,see:[],ed:[],own:[],st:'draft'});
- await setDoc(doc(d,'productions/P/docs/la1'),{ar:'loc',cl:true,see:['G'],ed:[],own:[],st:'signed'});
+ await setDoc(doc(d,'productions/P/docs/la1'),{ar:'loc',cl:true,see:['G'],cm:['G'],ed:[],own:[],st:'signed'});
+ await setDoc(doc(d,'productions/P/com/k1'),{ar:'sched',by:'L',text:'hi',res:false});
+ await setDoc(doc(d,'productions/P/com/k2'),{ar:'loc',doc:'la1',by:'A',text:'hi',res:false});
  await setDoc(doc(d,'productions/P/docs/cs3/sent/1'),{j:'snap'});
  await setDoc(doc(d,'productions/P/invites/tN'),{by:'A',email:'new@x.com',r:'Gaffer',a:{},s:{},b:false,ed:[],own:false,status:'open',exp:FUT,dv:['cs3'],de:[]});
  await setDoc(doc(d,'productions/P/invites/tG'),{by:'A',email:'g@x.com',r:'Gaffer',a:{},s:{},b:false,ed:[],own:false,status:'claimed',exp:FUT,dv:['la1'],de:[]});
@@ -64,8 +67,8 @@ await T('creator passes the Creator role',()=>ok(updateDoc(doc(as('A'),P),{creat
 await T('creator archives for everyone',()=>ok(updateDoc(doc(as('A'),P),{arch:true})));
 await T('co-owner changes someone\'s access',()=>ok(updateDoc(doc(as('D'),P),{'members.L.a.loc':'e'})));
 await T('AD cannot change his own access',()=>no(updateDoc(doc(as('L'),P),{'members.L.a.budget':'e'})));
-await T('AD leaves',async()=>{const b=base();delete b.members.L;b.memberIds=['A','D','G','S'];await ok(setDoc(doc(as('L'),P),b));});
-await T('creator cannot leave',async()=>{const b=base();delete b.members.A;b.memberIds=['D','L','G','S'];b.owners=['D'];await no(setDoc(doc(as('A'),P),b));});
+await T('AD leaves',async()=>{const b=base();delete b.members.L;b.memberIds=['A','D','G','S','C'];await ok(setDoc(doc(as('L'),P),b));});
+await T('creator cannot leave',async()=>{const b=base();delete b.members.A;b.memberIds=['D','L','G','S','C'];b.owners=['D'];await no(setDoc(doc(as('A'),P),b));});
 await T('co-owner cannot delete for everyone',()=>no(deleteDoc(doc(as('D'),P))));
 await T('creator deletes for everyone',()=>ok(deleteDoc(doc(as('A'),P))));
 const join=(u,email,ver,tweak)=>{const b=base();b.memberIds=[...b.memberIds,u];b.members[u]=Object.assign({n:'n',e:email,r:'Gaffer',a:{},s:{},b:false,ed:[],inv:'tN'},tweak||{});return setDoc(doc(as(u,email,ver),P),b);};
@@ -102,4 +105,19 @@ await T('Schedule owner cannot share a Budget document',async()=>{await env.with
 await T('an invite from a Schedule owner cannot open a Budget document',async()=>{
   await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await setDoc(doc(d,P+'/docs/bd1'),{ar:'budget',cl:false,see:[],ed:[],own:[]});await setDoc(doc(d,P+'/invites/tN'),{by:'L',email:'new@x.com',r:'Gaffer',a:{},s:{},b:false,ed:[],own:false,status:'open',exp:FUT,dv:['bd1'],de:[]});});
   await ok(join('N','new@x.com',true));await no(updateDoc(doc(as('N','new@x.com'),P+'/docs/bd1'),{see:['N']}));});
+
+const cm=(u,id,data)=>setDoc(doc(as(u),P+'/com/'+id),data);
+await T('Commenter adds a note on the Schedule',()=>ok(cm('C','n1',{ar:'sched',by:'C',text:'Sc 12 runs long',res:false})));
+await T('Viewer cannot add a note on the Sequencer',()=>no(cm('C','n2',{ar:'seq',by:'C',text:'x',res:false})));
+await T('Commenter replies to someone else\'s note',()=>ok(cm('C','n3',{ar:'sched',by:'C',text:'agreed',res:false,parent:'k1'})));
+await T('Commenter cannot rewrite someone else\'s note',()=>no(updateDoc(doc(as('C'),P+'/com/k1'),{text:'changed'})));
+await T('Commenter resolves a note',()=>ok(updateDoc(doc(as('C'),P+'/com/k1'),{res:true,resBy:'C',resAt:1})));
+await T('Commenter cannot delete someone else\'s note',()=>no(deleteDoc(doc(as('C'),P+'/com/k1'))));
+await T('Schedule owner deletes a Schedule note',()=>ok(deleteDoc(doc(as('L'),P+'/com/k1'))));
+await T('Commenter reads Schedule notes',()=>ok(getDocs(query(collection(as('C'),P+'/com'),where('ar','==','sched')))));
+await T('Commenter cannot read Budget notes',()=>no(getDocs(query(collection(as('C'),P+'/com'),where('ar','==','budget')))));
+await T('gaffer reads notes on his one document',()=>ok(getDocs(query(collection(as('G'),P+'/com'),where('doc','==','la1')))));
+await T('gaffer comments on his one document',()=>ok(cm('G','n4',{ar:'loc',doc:'la1',by:'G',text:'gate code?',res:false})));
+await T('gaffer cannot comment on Locations in general',()=>no(cm('G','n5',{ar:'loc',by:'G',text:'x',res:false})));
+await T('AD (Locations View) cannot comment on Locations',()=>no(cm('L','n6',{ar:'loc',by:'L',text:'x',res:false})));
 console.log(`\n${pass} passed, ${fail} failed`);await env.cleanup();process.exit(fail?1:0);

@@ -201,6 +201,8 @@ service cloud.firestore {
       function gSee(ar) { return gOwn() || (gTools() && (ar == 'base' || gMe().a.get(ar, 'n') in ['v', 'c', 'e', 'o'])); }
       // can edit a record that any of the areas in w may edit
       function gEdit(w) { return gOwn() || (gTools() && w.hasAny(gMe().get('ed', []))); }
+      // can comment in an area: Comment, Edit or Owner there
+      function gTalk(ar) { return gOwn() || (gTools() && gMe().a.get(ar, 'n') in ['c', 'e', 'o']); }
       function gSens(k, need) {
         return gOwn() || (gIn() && (need == 'v' ? gMe().s.get(k, 'n') in ['v', 'c', 'e', 'o'] : gMe().s.get(k, 'n') in ['e', 'o']));
       }
@@ -302,7 +304,7 @@ service cloud.firestore {
 
       // documents (call sheets, agreements, releases, permits...): status draft / sent / signed / filed.
       // cl = false: whoever can see the area sees it. cl = true: only the people in see.
-      // see / ed / own = people given this one document (view / edit / can share it on), whatever their area access.
+      // see / cm / ed / own = people given this one document (view / comment / edit / can share it on), whatever their area access.
       match /docs/{d} {
         function gDocJoin() {
           let uid = request.auth.uid;
@@ -310,8 +312,11 @@ service cloud.firestore {
           let by = inv.by;
           return gIn() && !(uid in resource.data.see)
             && (by in gProd().owners || resource.data.ar in gProd().members[by].get('ow', []) || by in resource.data.get('own', []))
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['see', 'ed'])
-            && (d in inv.get('dv', []) || d in inv.get('de', []))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['see', 'cm', 'ed'])
+            && (d in inv.get('dv', []) || d in inv.get('dc', []) || d in inv.get('de', []))
+            && (d in inv.get('dc', [])
+                ? request.resource.data.cm.toSet() == resource.data.get('cm', []).toSet().union([uid].toSet())
+                : request.resource.data.get('cm', []) == resource.data.get('cm', []))
             && request.resource.data.see.toSet() == resource.data.see.toSet().union([uid].toSet())
             && (d in inv.get('de', [])
                 ? request.resource.data.ed.toSet() == resource.data.get('ed', []).toSet().union([uid].toSet())
@@ -320,6 +325,7 @@ service cloud.firestore {
         function gSame() {
           return request.resource.data.ar == resource.data.ar && request.resource.data.cl == resource.data.cl
             && request.resource.data.see == resource.data.see && request.resource.data.get('ed', []) == resource.data.get('ed', [])
+            && request.resource.data.get('cm', []) == resource.data.get('cm', [])
             && request.resource.data.get('own', []) == resource.data.get('own', []);
         }
         allow read: if gOwn()
@@ -328,6 +334,7 @@ service cloud.firestore {
         allow create: if gOwn()
           || (gIn() && request.resource.data.ar in gMe().get('ow', []))
           || (request.resource.data.cl == false && request.resource.data.see == [] && request.resource.data.get('ed', []) == []
+              && request.resource.data.get('cm', []) == []
               && request.resource.data.get('own', []) == [] && gEdit([request.resource.data.ar]));
         allow update: if gOwn()
           || (gIn() && request.auth.uid in resource.data.get('own', []) && request.resource.data.ar == resource.data.ar)
@@ -344,6 +351,26 @@ service cloud.firestore {
             || (gParent().cl == false && gEdit([gParent().ar]));
           allow delete: if gOwn();
         }
+      }
+
+      // comments and replies. ar = the tool/area; doc = a single document's id when the note is on one.
+      // Comment, Edit and Owner can write; anyone who can see it can read it; resolving is open to anyone who can comment.
+      match /com/{x} {
+        function gDocOf(id) { return get(/databases/$(database)/documents/productions/$(p)/docs/$(id)).data; }
+        function gDocTalk(id) {
+          let dd = gDocOf(id);
+          return gIn() && (request.auth.uid in dd.get('cm', []) || request.auth.uid in dd.get('ed', []) || request.auth.uid in dd.get('own', []));
+        }
+        function gCanTalk(c) { return gTalk(c.ar) || (c.get('doc', '') != '' && gDocTalk(c.doc)); }
+        allow read: if gSee(resource.data.ar)
+          || (resource.data.get('doc', '') != '' && gIn() && request.auth.uid in gDocOf(resource.data.doc).see);
+        allow create: if request.resource.data.by == request.auth.uid && request.resource.data.res == false && gCanTalk(request.resource.data);
+        allow update: if gCanTalk(resource.data) && request.resource.data.ar == resource.data.ar
+          && request.resource.data.get('doc', '') == resource.data.get('doc', '') && request.resource.data.by == resource.data.by
+          && (resource.data.by == request.auth.uid
+              || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res', 'resBy', 'resAt']));
+        allow delete: if gOwn() || (gSigned() && resource.data.by == request.auth.uid)
+          || (gIn() && resource.data.ar in gMe().get('ow', []));
       }
 
       // who changed what and when (feeds Review changes). Anyone on the production adds their own; no one rewrites history.
