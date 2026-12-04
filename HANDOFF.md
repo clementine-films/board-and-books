@@ -353,3 +353,13 @@ Canvas files to follow for LAYOUT (slug bad2f6ff-2b31-413a-91bc-f7417ef33cc7, re
 6. **Union & Permit Rules:** SAG-AFTRA agreements + rules from the JSON with sources and dates; NYU school rule set shown only for productions marked as NYU's.
 - Screenshot every tab for Arsh before pushing (fonts: Google Fonts is blocked in the cloud sandbox, so load EB Garamond/Lato from npm @fontsource for screenshots).
 - **Heads-up for the record layer after Home:** shared team productions need NEW Firestore security rules (projects/{id} with a member list and locked sensitive records). Arsh has to paste them into the Firebase console herself; write them and give her exact steps.
+
+## Dec 4 (05:20–) — Home screen BUILT on branch `home-screen`, NOT live yet (awaiting Arsh's look)
+- `home.js` (own file, loaded after login.js; added to sw.js cache list with data/sag-aftra-rates-2026.json). Signing in now lands on Home (no auto-open of the last production; the "Where you left off / Hub" prompt comes with the hub).
+- Header: mark + The Grove, Script Desk / Shot Plot (open in a new tab), avatar → Account settings (name saves as typed) / Sign out.
+- Productions: cards from existing Board productions; stage bar shows Pre-Production Active for all (MY ASSUMPTION until stages exist in the record layer); Creator chip, "Just you", Script Desk line, last opened (stored locally + `opened` on the board m_ doc). ⋯ menu → delete (two clicks). "Shared with you" hidden until sharing exists; "Due for an update" only shows when the SAG rates pass 6/30/2030 (cadence rule = coverage end; MY ASSUMPTION).
+- People & Vendors: users/{uid}/grove docs `pv_<id>`; all Part 6 fields; dated multi-values (+ Add / Make current / Remove); Last worked with = month + year selects (Safari has no month picker). "Add to a production" left OFF until the record layer (no dead button).
+- Rate Library: Your rates = `rt_<id>` docs + crew day rates + vendor rates from People & Vendors; grouped by role/item or person/vendor with range in the group header; editing an amount or date keeps the old one as its own dated row; "Over a year old · check". Verified = SPA/UPA/MPA/LBA all four years, current year highlighted, P&H + source; Micro/Student pay row.
+- Union & Permit Rules: six agreement cards from the JSON with sources. NYU school rule set not shown (no production can be marked as a school's yet; its content isn't in the JSON yet). Permit rules: "None recorded yet" (research pending).
+- Fixed: leaving a production scheduled an account save that used PROD after it was cleared, and could re-save a production right after it was deleted.
+- To go live: merge home-screen into main, push (cache already bumped).
