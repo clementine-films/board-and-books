@@ -31,8 +31,8 @@
 .gstg button{display:flex;align-items:center;gap:7px;padding:12px 16px;background:none;border:0;border-bottom:3px solid transparent;font-size:13px;color:#111;font-weight:400}
 .gstg button.on{font-weight:900;border-bottom-color:#bd5103}.gstg button.done{font-weight:700}.gstg button.cur{background:#f6ece3}
 .gstg .dot{width:8px;height:8px;border-radius:50%;background:#bd5103}.gstg .ck{color:#1f6b2a;font-weight:900}
-.gstg .hat{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 18px;background:#161616;color:#f3e7d2;font:600 italic 18px "EB Garamond",serif;border:0}
-.gstg .hat span{font:700 10.5px Lato,sans-serif;font-style:normal;border:1px solid #f3e7d2;padding:0 5px}
+.gstg .hat{margin-left:auto;align-self:center;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;background:#bd5103;color:#fff;font:600 italic 16px "EB Garamond",serif;border:0}
+.gstg .hat span{font:700 10px Lato,sans-serif;font-style:normal;border:1px solid #fff;padding:0 5px}
 #gShell main{max-width:1240px;margin:0 auto;padding:26px 24px 60px}
 #gShell h1{font:600 34px/1.1 "EB Garamond",serif;margin:0}
 .gsec{background:#fff;border:1px solid #ddd6c9;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
