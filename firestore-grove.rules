@@ -7,6 +7,7 @@
     //   s   sensitive parts {pay:'v', contact:'n', money:'e'}
     //   b   true when the person can open at least one tool (false for someone shown only single documents)
     //   ed  the tools/areas they can edit, as a list (kept in step with a by the owners' app)
+    //   ow  the tools/areas and sensitive parts they're Owner of: they can decide who sees and uses those (and only those)
     //   inv the invite they joined with
     // Owners are listed in owners and can do everything. The creator is always an owner and can't be removed.
     match /productions/{p} {
@@ -17,11 +18,11 @@
       function gOwn() { return gSigned() && request.auth.uid in gProd().owners; }
       function gTools() { return gIn() && gMe().get('b', false) == true; }
       // can see an area's records: owners always; 'base' (scenes, days, cast and location names) for anyone with a tool
-      function gSee(ar) { return gOwn() || (gTools() && (ar == 'base' || gMe().a.get(ar, 'n') in ['v', 'c', 'e'])); }
+      function gSee(ar) { return gOwn() || (gTools() && (ar == 'base' || gMe().a.get(ar, 'n') in ['v', 'c', 'e', 'o'])); }
       // can edit a record that any of the areas in w may edit
       function gEdit(w) { return gOwn() || (gTools() && w.hasAny(gMe().get('ed', []))); }
       function gSens(k, need) {
-        return gOwn() || (gIn() && (need == 'v' ? gMe().s.get(k, 'n') in ['v', 'c', 'e'] : gMe().s.get(k, 'n') == 'e'));
+        return gOwn() || (gIn() && (need == 'v' ? gMe().s.get(k, 'n') in ['v', 'c', 'e', 'o'] : gMe().s.get(k, 'n') in ['e', 'o']));
       }
 
       function gOwnerUpdate() {
@@ -35,6 +36,27 @@
           // only the creator passes the Creator role, archives or un-archives for everyone
           && (n.creator == o.creator || uid == o.creator)
           && (n.get('arch', false) == o.get('arch', false) || uid == o.creator);
+      }
+      // an Owner of some tools or sensitive parts changes one teammate's access to those, and nothing else
+      function gToolOwnerUpdate() {
+        let uid = request.auth.uid;
+        let mine = resource.data.members[uid].get('ow', []);
+        let o = resource.data;
+        let n = request.resource.data;
+        let t = n.get('touch', '');
+        let who = n.members.diff(o.members).affectedKeys();
+        let om = o.members[t];
+        let nm = n.members[t];
+        return gSigned() && uid in o.memberIds && mine.size() > 0
+          && n.diff(o).affectedKeys().hasOnly(['members', 'updated', 'touch'])
+          && who == [t].toSet() && t in o.memberIds && !(t in o.owners)
+          && nm.diff(om).affectedKeys().hasOnly(['a', 's', 'ed', 'ow', 'b'])
+          && nm.a.diff(om.a).affectedKeys().hasOnly(mine)
+          && nm.s.diff(om.s).affectedKeys().hasOnly(mine)
+          && nm.get('ed', []).toSet().difference(om.get('ed', []).toSet()).hasOnly(mine)
+          && om.get('ed', []).toSet().difference(nm.get('ed', []).toSet()).hasOnly(mine)
+          && nm.get('ow', []).toSet().difference(om.get('ow', []).toSet()).hasOnly(mine)
+          && om.get('ow', []).toSet().difference(nm.get('ow', []).toSet()).hasOnly(mine);
       }
       function gJoining() {
         let uid = request.auth.uid;
@@ -50,7 +72,8 @@
           && inv.status == 'open' && inv.exp > request.time.toMillis()
           && request.auth.token.email.lower() == inv.email
           && request.auth.token.email_verified == true
-          && m.r == inv.r && m.a == inv.a && m.s == inv.s && m.b == inv.b && m.ed == inv.ed;
+          && m.r == inv.r && m.a == inv.a && m.s == inv.s && m.b == inv.b && m.ed == inv.ed
+          && m.get('ow', []) == inv.get('ow', []);
       }
       function gLeaving() {
         let uid = request.auth.uid;
@@ -68,7 +91,7 @@
         && request.resource.data.owners == [request.auth.uid]
         && request.resource.data.memberIds == [request.auth.uid]
         && request.resource.data.members.keys().hasOnly([request.auth.uid]);
-      allow update: if gOwnerUpdate() || gJoining() || gLeaving();
+      allow update: if gOwnerUpdate() || gToolOwnerUpdate() || gJoining() || gLeaving();
       // only the creator deletes a production for everyone (anyone else leaves it instead)
       allow delete: if gSigned() && request.auth.uid == resource.data.creator;
 
@@ -104,7 +127,9 @@
         function gDocJoin() {
           let uid = request.auth.uid;
           let inv = get(/databases/$(database)/documents/productions/$(p)/invites/$(gMe().inv)).data;
+          let by = inv.by;
           return gIn() && !(uid in resource.data.see)
+            && (by in gProd().owners || resource.data.ar in gProd().members[by].get('ow', []) || by in resource.data.get('own', []))
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['see', 'ed'])
             && (d in inv.get('dv', []) || d in inv.get('de', []))
             && request.resource.data.see.toSet() == resource.data.see.toSet().union([uid].toSet())
@@ -121,10 +146,12 @@
           || (gIn() && request.auth.uid in resource.data.see)
           || (resource.data.cl == false && gSee(resource.data.ar));
         allow create: if gOwn()
+          || (gIn() && request.resource.data.ar in gMe().get('ow', []))
           || (request.resource.data.cl == false && request.resource.data.see == [] && request.resource.data.get('ed', []) == []
               && request.resource.data.get('own', []) == [] && gEdit([request.resource.data.ar]));
         allow update: if gOwn()
           || (gIn() && request.auth.uid in resource.data.get('own', []) && request.resource.data.ar == resource.data.ar)
+          || (gIn() && resource.data.ar in gMe().get('ow', []) && request.resource.data.ar == resource.data.ar)
           || (gIn() && request.auth.uid in resource.data.get('ed', []) && gSame())
           || (resource.data.cl == false && gEdit([resource.data.ar]) && gSame())
           || gDocJoin();
@@ -146,10 +173,19 @@
         allow delete: if gOwn();
       }
 
-      // invites: the link holder can read theirs; owners make and cancel them
+      // invites: the link holder can read theirs. Owners invite with any access; an Owner of some tools or parts
+      // (or of a single document) invites with access to those only. by = who made the invite.
       match /invites/{t} {
+        function gInvOK() {
+          let i = request.resource.data;
+          let mine = gMe().get('ow', []);
+          return gIn() && i.by == request.auth.uid && i.own == false
+            && i.a.keys().hasOnly(mine) && i.s.keys().hasOnly(mine)
+            && i.ed.hasOnly(mine) && i.get('ow', []).hasOnly(mine);
+        }
         allow get: if true;
-        allow list, create, delete: if gOwn();
+        allow list, delete: if gOwn() || (gIn() && resource.data.by == request.auth.uid);
+        allow create: if (gOwn() && request.resource.data.by == request.auth.uid) || gInvOK();
         allow update: if gOwn()
           || (gIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'claimedBy', 'claimedAt'])
               && request.resource.data.status == 'claimed' && request.resource.data.claimedBy == request.auth.uid);
