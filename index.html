@@ -505,7 +505,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sqban td{background:#eeece1;font-weight:700}.sqban.prep td{background:#d6d6d6}
 .hdl{cursor:grab;font-weight:900;user-select:none;width:14px}
 .sqx{cursor:pointer;margin-left:6px;font-weight:900}
-.sqflag{font-weight:900;color:var(--bad);white-space:nowrap;margin-right:4px}
+.sqflag{font-weight:900;color:#bd5103;white-space:nowrap;margin-right:4px;display:inline-flex;gap:3px;align-items:center}
 .sqtot{cursor:pointer;border-bottom:1px dotted #111;font-weight:900}
 .tmg{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;align-items:start}.tmg h3{font-size:11px;text-transform:uppercase;letter-spacing:.7px;margin:12px 0 6px}
 .sqn{width:60px;text-align:right;font:inherit;border:1px solid #bdb5a6;padding:1px 4px}
@@ -1836,16 +1836,25 @@ const BASEP=JSON.parse(JSON.stringify(P));
 // ---- Sequencer (shot list, lighting key, timing, day shooting order, scene totals)
 function seqDefault(){return {
  t:{fmt:'Digital',sound:'Sync',cams:1,fps:24,mag:400,tkFilm:3,tkDig:5,rollMOS:1.5,rollSync:2,reload:5,play:3,blank:60,
-  light:{newL:25,turn:15,reframe:10,insert:8,natNew:15,natTurn:5,natReframe:2,natInsert:2},
+  light:{newL:25,relight:10,turn:25,reframe:10,insert:8,natNew:15,natTurn:7,natReframe:2,natInsert:3},
   block:{first:20,newL:10,turn:8,reframe:5,insert:5},reh:{first:20,newL:10,turn:0,reframe:5,insert:2}},
  types:{'EWS':45,'Wide':45,'Wide Zoom':45,'Full Shot':45,'Establishing':45,'Master':45,'MW':30,'MW Zoom':30,'Cowboy':30,'Medium':30,'Two Shot':30,'Three Shot / Group':30,'MCU':20,'MCU Zoom':20,'CU':20,'CU Zoom':20,'Single':20,'Clean Single':20,'Dirty Single':20,'OTS':20,'Reverse':20,'ECU':10,'Insert':15,'Overhead':20,'High Angle':20,'Low Angle':20,'Dutch':20,'POV':20,'Reaction':20,'Cutaway':5},
  mv:{'Static':0,'Tracking':5,'Dolly In':5,'Dolly Out':5,'Push In':5,'Pull Out':5,'Truck':5,'Arc':5,'Follow':10,'Lead':5,'Pan':2,'Tilt':2,'Pan & Tilt':2,'Whip Pan':2,'Boom Up':8,'Boom Down':8,'Crane Up':8,'Crane Down':8,'Zoom In':2,'Zoom Out':2,'Dolly Zoom':8,'Rack Focus':2,'Handheld Float':5,'Dutch Roll':10},
  lens:['21mm','35mm','50mm','85mm','18-110mm Zoom'],
  rigs:{'Sticks':5,'Baby Legs':5,'Hi-Hat':5,'Handheld':5,'Shoulder Rig':5,'Easy Rig':5,'Ground / Sandbag':5,'Apple Box':5,'Dolly (Track)':30,'Doorway Dolly':15,'Wheelchair Dolly':15,'Slider':10,'Gimbal':15,'Steadicam':15,'Jib':30,'Crane':45,'Car Mount':45,'Hostess Tray':45,'Process Trailer':60,'Drone':20,'Dolly + Hi-Hat':30},
  reset:{'Normal':1,'Wardrobe':15,'Wet-down':12,'SFX / stunt':15},
- key:{},shots:{},days:{},acc:{},rules:[]}}
+ key:{},shots:{},days:{},acc:{},rules:[],pwr:{},lib:null,noL:{},tv:2}}
+// Lighting Plan chip libraries (names only; a fixture's watts are whatever the user enters)
+function lpLibDefault(){return {role:['Key','Fill','Back','Kicker','Rim','Hair','Practical','Ambient','Background'],fix:{},
+ grip:['Barn doors','Flag','4x4 Floppy','Bounce 4x4 white','Muslin bounce','Negative fill','Silk','Softbox','Grid','Lantern','Diffusion frame'],
+ gel:['1/4 CTO','1/2 CTO','Full CTO','1/4 CTB','1/2 CTB','Full CTB','216 Diffusion','250 Diffusion','Opal','ND .3','ND .6','ND .9']}}
+const TURNSVG=(w)=>`<svg width="${w}" height="${w}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 28V14a10 10 0 0 1 20 0v14"></path><path d="M21 23l5 5 5-5"></path><text x="16" y="21" text-anchor="middle" font-family="Lato, sans-serif" font-size="7.5" font-weight="900" fill="currentColor" stroke="none">180°</text></svg>`;
 let SEQ=seqDefault(),seqSel=null,seqDay=null,seqDrag=null;
-function seqFix(o){const d=seqDefault();o=o||d;for(const k in d)if(o[k]==null)o[k]=d[k];for(const k in d.t)if(o.t[k]==null)o.t[k]=d.t[k];['light','block','reh'].forEach(g=>{for(const k in d.t[g])if(o.t[g][k]==null)o.t[g][k]=d.t[g][k]});return o}
+function seqFix(o){const d=seqDefault();o=o||d;
+ // agreed timing defaults (Dec 4): turnaround 25, natural turnaround 7, natural insert 3; values still at the old defaults move to the new ones
+ if(o.t&&o.t.light&&!o.tv){const l=o.t.light;if(l.turn===15)l.turn=25;if(l.natTurn===5)l.natTurn=7;if(l.natInsert===2)l.natInsert=3}
+ if(o.key)for(const L in o.key){const k=o.key[L];if(k.build!=null){if(k.turn==null)k.turn=k.build==='Turnaround';delete k.build}if(!k.rows)k.rows=[];if(k.note==null)k.note=''}
+ o.tv=2;if(!o.lib)o.lib=lpLibDefault();if(!o.pwr)o.pwr={};if(!o.noL)o.noL={};if(!o.rules)o.rules=[];for(const k in d)if(o[k]==null)o[k]=d[k];for(const k in d.t)if(o.t[k]==null)o.t[k]=d.t[k];['light','block','reh'].forEach(g=>{for(const k in d.t[g])if(o.t[g][k]==null)o.t[g][k]=d.t[g][k]});return o}
 const scKey=x=>{const m=String(x).match(/^(\d+)(.*)$/);return m?[+m[1],m[2]]:[1e9,String(x)]};
 const scCmp=(a,b)=>{const A=scKey(a),B=scKey(b);return A[0]-B[0]||A[1].localeCompare(B[1])};
 const seqId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -1864,24 +1873,43 @@ function seqSeed(d){const E=window._E;const L=E&&E.L[d];const rows=[];
  return {call:null,rows}}
 function seqDayOf(d){if(!SEQ.days[d])SEQ.days[d]=seqSeed(d);return SEQ.days[d]}
 function seqCall(d){const sd=seqDayOf(d);if(sd.call!=null)return sd.call;const E=window._E;return E&&E.L[d]?E.L[d].call:(DAYS[d]&&DAYS[d].call)||420}
-function seqCalc(d){const sd=seqDayOf(d),T=SEQ.t;let t=seqCall(d),pL=null,pR=null;const used=[],scs=[];let n=0,relight=0,rigs=0;
+// Timing in each day's shooting order (Arsh, Dec 4). A shot's Light ID comes from the Lighting Plan.
+//  Lit:     Lighting = first Light ID of the scene that day · Re-light = a different Light ID, not a turnaround ·
+//           Turnaround = a Light ID marked 180°, or going back to an earlier Light ID after a turnaround · Reframe / Insert = same Light ID
+//  Natural: Lighting · Turnaround · Reframe / Insert. No re-light: a different natural Light ID that isn't a turnaround costs like a reframe.
+//  No Light ID (no-lighting scenes): first shot of the scene that day = natural Lighting; G&E different from the shot before = natural
+//           turnaround; otherwise reframe / insert at the natural minutes.
+const gneKey=sh=>(sh.gne||[]).map(String).sort().join('|');
+function seqCalc(d){const sd=seqDayOf(d),T=SEQ.t;let t=seqCall(d),pL=null,pR=null,pG=null,pSc=null;const scL={},scs=[];let n=0,turns=0,rigs=0,relights=0;
+ const lastUse={};let lastTurn=-1;
  const out=sd.rows.map((r,i)=>{const start=t;
-  if(r.t==='BAN'){const m=+r.min||0;t+=m;if(r.move||/MOVE/i.test(r.label)){pL=null;pR=null}return {i,r,start,tot:m}}
+  if(r.t==='BAN'){const m=+r.min||0;t+=m;if(r.move||/MOVE/i.test(r.label)){pL=null;pR=null;pG=null}return {i,r,start,tot:m}}
   const sh=SEQ.shots[r.id];if(!sh)return {i,r,start,tot:0,missing:true};n++;
-  const L=sh.light||pL,R=sh.rig||pR,ins=isIns(sh),same=!!L&&L===pL,first=!scs.includes(sh.sc);
-  const k=SEQ.key[L]||{},turn=k.build==='Turnaround',nat=!!k.nat,rl=!same&&!!L&&used.includes(L);
-  const c={};
-  c.b=sh.blk!==''&&sh.blk!=null?+sh.blk:ins?T.block.insert:first?T.block.first:same?T.block.reframe:turn?T.block.turn:T.block.newL;
-  c.l=same?(ins?(nat?T.light.natInsert:T.light.insert):(nat?T.light.natReframe:T.light.reframe)):turn?(nat?T.light.natTurn:T.light.turn):(nat?T.light.natNew:T.light.newL);
+  const L=sh.light&&SEQ.key[sh.light]?sh.light:'',R=sh.rig||pR,ins=isIns(sh),first=!scs.includes(sh.sc);
+  const k=L?SEQ.key[L]:{},nat=!L||!!k.nat;let kind;
+  if(!L){const g=gneKey(sh);kind=first?'light':(pSc===sh.sc&&!pL&&g!==pG)?'turn':ins?'insert':'reframe';pG=g}
+  else{const used=scL[sh.sc]||[];
+   if(L===pL)kind=ins?'insert':'reframe';
+   else if(!used.length)kind='light';
+   else if(k.turn||(lastUse[L]!=null&&lastTurn>lastUse[L]))kind='turn';
+   else kind=nat?(ins?'insert':'reframe'):'relight';
+   (scL[sh.sc]=used).includes(L)||used.push(L);pG=null}
+  const lt=T.light;const c={};
+  c.l=kind==='light'?(nat?lt.natNew:lt.newL):kind==='turn'?(nat?lt.natTurn:lt.turn):kind==='relight'?lt.relight:kind==='insert'?(nat?lt.natInsert:lt.insert):(nat?lt.natReframe:lt.reframe);
+  const cat=ins?'insert':first?'first':kind==='turn'?'turn':kind==='relight'||kind==='light'?'newL':'reframe';
+  c.b=sh.blk!==''&&sh.blk!=null?+sh.blk:T.block[cat];
   c.r=R&&R!==pR?(+SEQ.rigs[R]||0):0;
-  c.h=(sh.reh!==''&&sh.reh!=null?+sh.reh:ins?T.reh.insert:first?T.reh.first:same?T.reh.reframe:turn?T.reh.turn:T.reh.newL)+mvMin(sh);
+  c.h=(sh.reh!==''&&sh.reh!=null?+sh.reh:T.reh[cat])+mvMin(sh);
   c.k=seqTakes(sh);
   const ov=r.ov||{};const v={};for(const x of ['b','l','r','h','k'])v[x]=ov[x]!=null&&ov[x]!==''?+ov[x]:c[x];
-  let tot=r.tot!=null&&r.tot!==''?+r.tot:sh.ov!==''&&sh.ov!=null?+sh.ov:v.b+v.l+v.r+v.h+v.k;
-  if(rl)relight+=v.l;rigs+=v.r;
-  if(L)used.push(L);if(!scs.includes(sh.sc))scs.push(sh.sc);pL=L;pR=R;t+=tot;
-  return {i,r,sh,start,c,v,tot,L,R,rl,nat,num:n}});
- return {rows:out,call:seqCall(d),end:t,n,relight,rigs}}
+  // the shot's own override replaces its own time (blocking, rehearsal, takes); lighting and rig changes stay
+  // automatic from its place in the day. Clicking the Total on the shooting order freezes the whole row (that day only).
+  const own=sh.ov!==''&&sh.ov!=null?+sh.ov:v.b+v.h+v.k;
+  let tot=r.tot!=null&&r.tot!==''?+r.tot:own+v.l+v.r;
+  if(kind==='turn'){turns++;lastTurn=i}if(kind==='relight')relights++;rigs+=v.r;
+  if(L)lastUse[L]=i;if(first)scs.push(sh.sc);pL=L;pR=R;pSc=sh.sc;t+=tot;
+  return {i,r,sh,start,c,v,tot,L,R,kind,nat,num:n}});
+ return {rows:out,call:seqCall(d),end:t,n,turns,relights,rigs}}
 function seqSched(id){const ds=[];for(const d in SEQ.days)if(SEQ.days[d].rows.some(r=>r.id===id))ds.push(+d);return ds.sort((a,b)=>a-b)}
 const parseClk=s=>{const m=String(s).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])?/i);if(!m)return null;let h=+m[1]%12,mm=+(m[2]||0);if(/p/i.test(m[3]||''))h+=12;else if(!m[3]&&+m[1]===12)h=12;return h*60+mm};
 const parseHM=s=>{s=String(s).trim();if(!s)return null;const m=s.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:+s};
@@ -1891,10 +1919,10 @@ function ltTag(L){const k=SEQ.key[L]||{};return L?`<span class="sqlt${k.nat?' na
 function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc]=by[s.sc]||[]).push(s));
  const scs=[...new Set([...Object.keys(S),...Object.keys(by)])].sort(scCmp);
  let h=`<div class="ph1"><h1>Shot List</h1></div><div class="sqbar"><button class="btn or" onclick="seqAdd()">+ Shot</button></div>
- <table class="sqt"><thead><tr><th>Shot</th><th>Type</th><th>Lens</th><th>Rig</th><th>Movement</th><th>Light</th><th style="width:28%">Action on screen</th><th>Cast</th><th class="r">Blocking<div class="u">(min)</div></th><th class="r">Rehearsal<div class="u">(min)</div></th><th class="r">Takes</th><th>Reset</th><th>Scheduled</th></tr></thead><tbody>`;
+ <table class="sqt"><thead><tr><th>Shot</th><th>Type</th><th>Lens</th><th>Rig</th><th>Movement</th><th style="width:30%">Action on screen</th><th>Cast</th><th class="r">Blocking<div class="u">(min)</div></th><th class="r">Rehearsal<div class="u">(min)</div></th><th class="r">Takes</th><th>Reset</th><th>Scheduled</th></tr></thead><tbody>`;
  for(const sc of scs){const s=S[sc]||{};const list=by[sc]||[];
-  h+=`<tr class="sqsc"><td colspan="13">Sc ${esc(sc)}${s.set?' · '+esc(s.set):''}${s.ie?' · '+esc(s.ie):''}${s.dn?' · '+esc(s.dn):''}${s.e8!=null?' · '+pages(s.e8)+' pg':''}<button class="sqadd" onclick="seqAdd('${esc(sc)}')">+ Shot</button></td></tr>`;
-  h+=list.map(x=>`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" onclick="seqSel='${x.id}';render()"><td><b>${esc(x.sc)}${esc(x.sh)}</b></td><td>${esc((x.type||[]).join(', '))}</td><td>${esc(x.lens||'')}</td><td>${esc(x.rig||'')}</td><td>${esc((x.mv||[]).join(', '))}</td><td>${ltTag(x.light)}</td><td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td><td>${(x.cast||[]).map(c=>`<span class="sqchip">${c}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')}</td><td class="r">${x.blk??''}</td><td class="r">${x.reh??''}</td><td class="r">${x.tk??''}</td><td>${esc(x.reset||'Normal')}</td><td>${seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled'}</td></tr>`).join('')}
+  h+=`<tr class="sqsc"><td colspan="12">Sc ${esc(sc)}${s.set?' · '+esc(s.set):''}${s.ie?' · '+esc(s.ie):''}${s.dn?' · '+esc(s.dn):''}${s.e8!=null?' · '+pages(s.e8)+' pg':''}<button class="sqadd" onclick="seqAdd('${esc(sc)}')">+ Shot</button></td></tr>`;
+  h+=list.map(x=>`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" onclick="seqSel='${x.id}';render()"><td><b>${esc(x.sc)}${esc(x.sh)}</b></td><td>${esc((x.type||[]).join(', '))}</td><td>${esc(x.lens||'')}</td><td>${esc(x.rig||'')}</td><td>${esc((x.mv||[]).join(', '))}</td><td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td><td>${(x.cast||[]).map(c=>`<span class="sqchip">${c}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')}</td><td class="r">${x.blk??''}</td><td class="r">${x.reh??''}</td><td class="r">${x.tk??''}</td><td>${esc(x.reset||'Normal')}</td><td>${seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled'}</td></tr>`).join('')}
  return h+`</tbody></table>`}
 function seqNextShot(sc){const used=Object.values(SEQ.shots).filter(x=>x.sc==sc).map(x=>x.sh);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'X'}
 function seqAdd(sc){if(sc==null){const ks=Object.keys(S).sort(scCmp);modal(`<h2>New shot</h2><div class="f"><label>Scene</label><select id="nsS">${ks.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="closeModal();seqAdd(nsS.value)">Add</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);return}
@@ -1919,10 +1947,9 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  <div class="g2"><div class="f"><label>Lens</label><select onchange="seqOne('${id}','lens',this.value)"><option value="">—</option>${opt(SEQ.lens,x.lens)}<option value="__new">New lens…</option></select></div>
  <div class="f"><label>Rig</label><select onchange="seqOne('${id}','rig',this.value)"><option value="">Same as the shot before</option>${opt(Object.keys(SEQ.rigs),x.rig)}<option value="__new">New rig…</option></select></div></div>
  <div class="f"><label>Movement</label><div class="ms">${chips('mv')}<select onchange="seqMulti('${id}','mv',this.value)"><option value="">+ Add</option>${Object.keys(SEQ.mv).filter(t=>!(x.mv||[]).includes(t)).map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__new">New movement…</option></select></div></div>
- <div class="g2"><div class="f"><label>Light</label><select onchange="seqSet('${id}','light',this.value)"><option value="">Same as the shot before</option>${seqLetters().map(L=>`<option value="${esc(L)}" ${L===x.light?'selected':''}>${esc(L)} · ${SEQ.key[L].build}${SEQ.key[L].nat?', natural light':''}</option>`).join('')}</select>${seqLetters().length?'':'<div class="why">Add letters on the Lighting Key page.</div>'}</div>
- <div class="f"><label>Reset</label><select onchange="seqSet('${id}','reset',this.value)">${opt(Object.keys(SEQ.reset),x.reset||'Normal')}</select></div></div>
+ <div class="g2"><div class="f"><label>Reset</label><select onchange="seqSet('${id}','reset',this.value)">${opt(Object.keys(SEQ.reset),x.reset||'Normal')}</select></div></div>
  <div class="g4"><div class="f"><label>Blocking</label><input type="number" min="0" value="${x.blk??''}" onchange="seqSet('${id}','blk',this.value)"></div><div class="f"><label>Rehearsal</label><input type="number" min="0" value="${x.reh??''}" onchange="seqSet('${id}','reh',this.value)"></div><div class="f"><label>Takes</label><input type="number" min="1" value="${x.tk??''}" placeholder="${SEQ.t.fmt==='Digital'?SEQ.t.tkDig:SEQ.t.tkFilm}" onchange="seqSet('${id}','tk',this.value)"></div><div class="f"><label>Override</label><input type="number" min="0" value="${x.ov??''}" onchange="seqSet('${id}','ov',this.value)"></div></div>
- <div class="why">Blank boxes follow the Timing page. Override (in minutes) replaces the shot's whole time.</div></div>
+ <div class="why">Blank boxes follow the Timing page. Override (in minutes) replaces the shot's own time (blocking, rehearsal, takes); lighting and rig changes still come from its place in the day.</div></div>
  <div class="sec"><h3>Cast in this shot</h3>${(s.cast||[]).map(c=>`<label class="chk"><input type="checkbox" ${(x.cast||[]).includes(c)?'checked':''} onchange="seqCast('${id}',${c},this.checked)"> ${c} · ${esc((CAST[c]||{}).ch||'')}</label>`).join('')||'<div class="why">No cast on this scene.</div>'}</div>
  <div class="sec"><h3>Department notes</h3>${(x.dn||[]).map((n,i)=>`<div class="sqdept"><select onchange="SEQ.shots['${id}'].dn[${i}][0]=this.value;render()">${opt(DEPTS.filter(k=>k!=='Production notes'),n[0])}</select><input value="${esc(n[1])}" onchange="SEQ.shots['${id}'].dn[${i}][1]=this.value;render()"><b onclick="SEQ.shots['${id}'].dn.splice(${i},1);render()">✕</b></div>`).join('')}<button class="btn sm" onclick="(SEQ.shots['${id}'].dn=SEQ.shots['${id}'].dn||[]).push(['Props','']);render()">+ Note</button></div>
  <div class="sec"><h3>Director notes</h3><textarea rows="2" style="width:100%" onchange="seqSet('${id}','notes',this.value)">${esc(x.notes||'')}</textarea></div>
@@ -1943,10 +1970,10 @@ function timingHTML(){const T=SEQ.t;const num=(path,v)=>`<input type="number" st
  const map=(obj,name,unit)=>`<table class="sqt"><thead><tr><th>${name}</th><th class="r">${unit}</th><th></th></tr></thead><tbody>${Object.keys(obj).map(k=>`<tr><td>${esc(k)}</td><td class="r"><input type="number" min="0" class="sqn" value="${obj[k]}" onchange="SEQ.${name==='Type'?'types':name==='Movement'?'mv':name==='Rig'?'rigs':'reset'}[${JSON.stringify(k).replace(/"/g,'&quot;')}]=+this.value;render()"></td><td>${['Normal'].includes(k)?'':`<b style="cursor:pointer" onclick="delete SEQ.${name==='Type'?'types':name==='Movement'?'mv':name==='Rig'?'rigs':'reset'}[${JSON.stringify(k).replace(/"/g,'&quot;')}];render()">✕</b>`}</td></tr>`).join('')}</tbody></table>`;
  return `<div class="ph1"><h1>Timing</h1></div><div class="tmg">
  <div><h3>Format</h3><table class="sqt"><tbody>${row('Capture format',sel('fmt',T.fmt,['Digital','16mm','35mm']))+row('Sound',sel('sound',T.sound,['Sync','MOS']))+(film?row('Cameras rolling',num('cams',T.cams),'cameras')+row('Frame rate',num('fps',T.fps),'fps')+row('Mag / roll length',num('mag',T.mag),'ft')+row('Minutes per mag',(T.mag*(T.fmt==='16mm'?40:16)/T.fps/60).toFixed(1),'min')+row('Takes per shot',num('tkFilm',T.tkFilm),'takes')+row('Film reload per mag',num('reload',T.reload),'min'):row('Takes per shot',num('tkDig',T.tkDig),'takes')+row('Playback check per shot',num('play',T.play),'min'))+row('Roll time per take, MOS',num('rollMOS',T.rollMOS),'min')+row('Roll time per take, sync',num('rollSync',T.rollSync),'min')+row('Take length when Type is blank',num('blank',T.blank),'sec')}</tbody></table>
- <h3>Lighting <span class="hint">(charged on the shooting order)</span></h3><table class="sqt"><thead><tr><th></th><th class="r">Lit<div class="u">(min)</div></th><th class="r">Natural light<div class="u">(min)</div></th></tr></thead><tbody>
- <tr><td>New lighting</td><td class="r">${num('light.newL',T.light.newL)}</td><td class="r">${num('light.natNew',T.light.natNew)}</td></tr><tr><td>Turnaround</td><td class="r">${num('light.turn',T.light.turn)}</td><td class="r">${num('light.natTurn',T.light.natTurn)}</td></tr><tr><td>Reframe (same light as the shot before)</td><td class="r">${num('light.reframe',T.light.reframe)}</td><td class="r">${num('light.natReframe',T.light.natReframe)}</td></tr><tr><td>Insert / Cutaway (same light)</td><td class="r">${num('light.insert',T.light.insert)}</td><td class="r">${num('light.natInsert',T.light.natInsert)}</td></tr></tbody></table>
+ <h3>Lighting <span class="hint">(charged on the shooting order)</span></h3><div class="why">Shots with no Light ID use the natural-light minutes.</div><table class="sqt"><thead><tr><th></th><th class="r">Lit<div class="u">(min)</div></th><th class="r">Natural light<div class="u">(min)</div></th></tr></thead><tbody>
+ <tr><td>Lighting (first Light ID of the scene that day)</td><td class="r">${num('light.newL',T.light.newL)}</td><td class="r">${num('light.natNew',T.light.natNew)}</td></tr><tr><td>Re-light (a different Light ID)</td><td class="r">${num('light.relight',T.light.relight)}</td><td class="r">—</td></tr><tr><td>Turnaround (180°)</td><td class="r">${num('light.turn',T.light.turn)}</td><td class="r">${num('light.natTurn',T.light.natTurn)}</td></tr><tr><td>Reframe (same Light ID as the shot before)</td><td class="r">${num('light.reframe',T.light.reframe)}</td><td class="r">${num('light.natReframe',T.light.natReframe)}</td></tr><tr><td>Insert / Cutaway (same Light ID)</td><td class="r">${num('light.insert',T.light.insert)}</td><td class="r">${num('light.natInsert',T.light.natInsert)}</td></tr></tbody></table>
  <h3>Blocking and rehearsal</h3><table class="sqt"><thead><tr><th></th><th class="r">Blocking<div class="u">(min)</div></th><th class="r">Rehearsal<div class="u">(min)</div></th></tr></thead><tbody>
- ${[['first','First shot of a scene today'],['newL','New lighting, same scene'],['turn','Turnaround'],['reframe','Reframe'],['insert','Insert / Cutaway']].map(([k,n])=>`<tr><td>${n}</td><td class="r">${num('block.'+k,T.block[k])}</td><td class="r">${num('reh.'+k,T.reh[k])}</td></tr>`).join('')}</tbody></table><div class="why">Rehearsal also adds each movement's minutes. A shot's own Blocking or Rehearsal replaces these.</div>
+ ${[['first','First shot of a scene today'],['newL','Re-light, same scene'],['turn','Turnaround'],['reframe','Reframe'],['insert','Insert / Cutaway']].map(([k,n])=>`<tr><td>${n}</td><td class="r">${num('block.'+k,T.block[k])}</td><td class="r">${num('reh.'+k,T.reh[k])}</td></tr>`).join('')}</tbody></table><div class="why">Rehearsal also adds each movement's minutes. A shot's own Blocking or Rehearsal replaces these.</div>
  <h3>Reset between takes</h3>${map(SEQ.reset,'Reset','min')}</div>
  <div><h3>Take length by type</h3>${map(SEQ.types,'Type','sec')}</div>
  <div><h3>Camera movement <span class="hint">(adds rehearsal)</span></h3>${map(SEQ.mv,'Movement','min')}<h3>Rigs <span class="hint">(build time on a rig change)</span></h3>${map(SEQ.rigs,'Rig','min')}<h3>Lenses</h3><div>${SEQ.lens.map((l,i)=>`<span class="sqchip">${esc(l)} <b style="cursor:pointer" onclick="SEQ.lens.splice(${i},1);render()">✕</b></span>`).join('')}</div></div></div>`}
@@ -1958,14 +1985,14 @@ function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
  const tin=(i,k,val,calc)=>`<input class="tin" value="${val}" onchange="seqOv(${d},${i},'${k}',this.value)">`;
  let h=`<div class="ph1"><h1>Day Shooting Order</h1></div><div class="sqbar"><select class="btn" onchange="seqDay=+this.value;render()">${ks.map(k=>`<option value="${k}" ${k===d?'selected':''}>Day ${k}${DAYS[k].date?' · '+esc(DAYS[k].date):''}</option>`).join('')}</select>
  <select class="btn or" onchange="if(this.value)seqPut(${d},this.value)"><option value="">+ Shot</option>${fr.map(x=>`<option value="${x.id}">${esc(x.sc)}${esc(x.sh)}${x.act?' · '+esc(x.act.slice(0,40)):''}</option>`).join('')}</select><button class="btn" onclick="seqBan(${d})">+ Banner</button></div>
- <div class="sqdh" data-cm="day:${d}"><h2>Day ${d} of ${ks.length}${D.date?' · '+esc(D.date):''}</h2><span><span class="k">Crew call</span><input value="${clock(C.call)}" onchange="seqSetCall(${d},this.value)"></span><span><span class="k">Shots</span><b>${C.n}</b></span><span><span class="k">Day ends</span><b>${clock(C.end)}</b></span><span><span class="k">Re-lights</span><b>${C.relight} min</b></span><span><span class="k">Rig changes</span><b>${C.rigs} min</b></span></div>
- <table class="sqt so"><thead><tr><th></th><th>#</th><th>Sc.</th><th>Shot</th><th>Slugline</th><th>D/N</th><th>Type</th><th>Lens</th><th>Rig</th><th>Movement</th><th>Light</th><th style="width:16%">Action on screen</th><th>Cast</th><th class="r">Est. start</th><th class="r">Blocking<div class="u">(min)</div></th><th class="r">Lighting<div class="u">(min)</div></th><th class="r">Rig chg.<div class="u">(min)</div></th><th class="r">Rehearsal<div class="u">(min)</div></th><th class="r">Takes<div class="u">(min)</div></th><th class="r">Total<div class="u">(hh:mm)</div></th><th></th></tr></thead><tbody>`;
+ <div class="sqdh" data-cm="day:${d}"><h2>Day ${d} of ${ks.length}${D.date?' · '+esc(D.date):''}</h2><span><span class="k">Crew call</span><input value="${clock(C.call)}" onchange="seqSetCall(${d},this.value)"></span><span><span class="k">Shots</span><b>${C.n}</b></span><span><span class="k">Day ends</span><b>${clock(C.end)}</b></span><span><span class="k">Turnarounds</span><b>${C.turns}</b></span><span><span class="k">Rig changes</span><b>${C.rigs} min</b></span></div>
+ <table class="sqt so"><thead><tr><th></th><th>#</th><th>Sc.</th><th>Shot</th><th>Slugline</th><th>D/N</th><th>Type</th><th>Lens</th><th>Rig</th><th>Movement</th><th>Light</th><th style="width:16%">Action on screen</th><th>Cast</th><th class="r">Est. start</th><th class="r">Duration<div class="u">(hh:mm)</div></th><th class="r">Blocking<div class="u">(min)</div></th><th class="r">Lighting<div class="u">(min)</div></th><th class="r">Rig chg.<div class="u">(min)</div></th><th class="r">Rehearsal<div class="u">(min)</div></th><th class="r">Takes<div class="u">(min)</div></th><th></th></tr></thead><tbody>`;
  for(const o of C.rows){const i=o.i;const drag=`draggable="true" ondragstart="seqDrag=${i}" ondragover="event.preventDefault()" ondrop="seqDrop(${d},${i})"`;
-  if(o.r.t==='BAN'){h+=`<tr class="sqban${/CREW CALL|WRAP/i.test(o.r.label)?' prep':''}" ${drag}><td class="hdl">⋮⋮</td><td></td><td colspan="11"><input class="ci" style="font-weight:700;width:60%" value="${esc(o.r.label)}" onchange="seqBanSet(${d},${i},'label',this.value)"></td><td class="r">${clock(o.start)}</td><td colspan="5"></td><td class="r"><input class="tin tt" value="${hm(o.tot)}" onchange="seqBanSet(${d},${i},'min',parseHM(this.value))"></td><td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
+  if(o.r.t==='BAN'){h+=`<tr class="sqban${/CREW CALL|WRAP/i.test(o.r.label)?' prep':''}" ${drag}><td class="hdl">⋮⋮</td><td></td><td colspan="11"><input class="ci" style="font-weight:700;width:60%" value="${esc(o.r.label)}" onchange="seqBanSet(${d},${i},'label',this.value)"></td><td class="r">${clock(o.start)}</td><td class="r"><input class="tin tt" value="${hm(o.tot)}" onchange="seqBanSet(${d},${i},'min',parseHM(this.value))"></td><td colspan="5"></td><td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   if(o.missing){h+=`<tr ${drag}><td class="hdl">⋮⋮</td><td colspan="19">Shot removed from the Shot List</td><td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   const x=o.sh,s=S[x.sc]||{};
-  h+=`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" ${drag}><td class="hdl">⋮⋮</td><td>${o.num}</td><td><b>${esc(x.sc)}</b></td><td><b onclick="seqSel='${x.id}';render()" style="cursor:pointer">${esc(x.sh)}</b></td><td>${esc((s.ie?s.ie+' ':'')+(s.set||''))}</td><td>${esc(s.dn||'')}</td><td>${esc((x.type||[]).join(', '))}</td><td>${esc(x.lens||'')}</td><td>${esc(o.R||'')}</td><td>${esc((x.mv||[]).join(', '))}</td><td>${ltTag(o.L)}</td><td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td><td>${(x.cast||[]).join(', ')}</td><td class="r">${clock(o.start)}</td>
-  ${['b','l','r','h','k'].map(k=>`<td class="r">${tin(i,k,o.v[k])}</td>`).join('')}<td class="r"><b class="sqtot" onclick="seqTot(${d},${i},${o.tot})">${hm(o.tot)}</b></td><td>${o.rl?`<span class="sqflag">↺ re-light ${esc(o.L)}</span>`:''}<b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`}
+  h+=`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" ${drag}><td class="hdl">⋮⋮</td><td>${o.num}</td><td><b>${esc(x.sc)}</b></td><td><b onclick="seqSel='${x.id}';render()" style="cursor:pointer">${esc(x.sh)}</b></td><td>${esc((s.ie?s.ie+' ':'')+(s.set||''))}</td><td>${esc(s.dn||'')}</td><td>${esc((x.type||[]).join(', '))}</td><td>${esc(x.lens||'')}</td><td>${esc(o.R||'')}</td><td>${esc((x.mv||[]).join(', '))}</td><td>${ltTag(o.L)}</td><td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td><td>${(x.cast||[]).join(', ')}</td><td class="r">${clock(o.start)}</td><td class="r"><b class="sqtot" onclick="seqTot(${d},${i},${o.tot})">${hm(o.tot)}</b></td>
+  ${['b','l','r','h','k'].map(k=>`<td class="r">${tin(i,k,o.v[k])}</td>`).join('')}<td>${o.kind==='turn'?`<span class="sqflag" title="Turnaround">${TURNSVG(22)}</span>`:''}<b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`}
  return h+`</tbody></table>`}
 function seqPut(d,id){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
 function seqBan(d){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'BAN',label:'BANNER',min:15});render()}
@@ -1979,9 +2006,9 @@ function seqTotSet(d,i,v){const r=seqDayOf(d).rows[i];r.tot=v==null||isNaN(v)?nu
 // Scene totals
 function sceneTotHTML(){const by={};seqShots().forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));const seqT={};
  for(const d in SEQ.days){const C=seqCalc(d);C.rows.forEach(o=>{if(o.sh)seqT[o.sh.sc]=(seqT[o.sh.sc]||0)+o.tot})}
- const rows=Object.keys(by).sort(scCmp).map(sc=>{const L=by[sc];const lets=t=>new Set(L.filter(x=>x.light&&(SEQ.key[x.light]||{build:'New lighting'}).build===t).map(x=>x.light)).size;const nl=lets('New lighting'),ta=lets('Turnaround'),ins=L.filter(isIns).length;
+ const rows=Object.keys(by).sort(scCmp).map(sc=>{const L=by[sc];const lets=t=>new Set(L.filter(x=>x.light&&SEQ.key[x.light]&&!!SEQ.key[x.light].turn===t).map(x=>x.light)).size;const nl=lets(false),ta=lets(true),ins=L.filter(isIns).length;
   return `<tr><td><b>${esc(sc)}</b></td><td class="r">${L.length}</td><td class="r">${nl}</td><td class="r">${ta}</td><td class="r">${Math.max(0,L.length-nl-ta-ins)}</td><td class="r">${ins}</td><td class="r">${seqT[sc]!=null?hm(seqT[sc]):'—'}</td><td class="r">${L.filter(x=>!seqSched(x.id).length).length}</td></tr>`}).join('');
- return `<div class="ph1"><h1>Scene Totals</h1></div><table class="sqt" style="max-width:900px"><thead><tr><th>Scene</th><th class="r">Shots</th><th class="r">New lighting</th><th class="r">Turnarounds</th><th class="r">Reframes</th><th class="r">Inserts</th><th class="r">Sequenced time<div class="u">(hh:mm)</div></th><th class="r">Shots not scheduled</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No shots yet.</td></tr>'}</tbody></table>`}
+ return `<div class="ph1"><h1>Scene Totals</h1></div><table class="sqt" style="max-width:900px"><thead><tr><th>Scene</th><th class="r">Shots</th><th class="r">Light IDs</th><th class="r">Turnarounds</th><th class="r">Reframes</th><th class="r">Inserts</th><th class="r">Sequenced time<div class="u">(hh:mm)</div></th><th class="r">Shots not scheduled</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No shots yet.</td></tr>'}</tbody></table>`}
 // Rules & Validation: check the Sequencer's days against the schedule's rules
 {const _ev=evaluate;evaluate=function(B){const E=_ev(B);const pE=window._E;window._E=E;try{for(const d in SEQ.days){if(!DAYS[d])continue;const C=seqCalc(d);if(!C.n)continue;const len=C.end-C.call;
   E.res.push({src:'Sequencer',k:'q-len',text:`Sequenced Day ${d} is no longer than ${P.maxDay} hours`,st:len/60<=P.maxDay?'PASS':'FAIL',day:+d,reason:`Crew call ${clock(C.call)} to ${clock(C.end)}: ${hm(len)}`,brief:dur(len)});
@@ -2052,11 +2079,17 @@ function seqChecksHTML(){const E=window._E;const res=E.res.filter(r=>r.src==='Se
  ${body?`<div class="rgs"><table class="rg"><thead><tr><th scope="col" class="rule">Rule</th>${days.length?dayCols(days):'<th scope="col">Result</th>'}</tr></thead><tbody>${body}</tbody></table></div>`:'<div class="soon">The built-in checks appear once a day has shots in its shooting order.</div>'}</div>`}
 function seqGo(sc,d){if(d!=null){seqDay=+d;page='Day Shooting Order';render()}}
 // page wiring
-{const _r=render;render=function(){_r();if(!PROD)return;const pg={'Checks':()=>{setTimeout(qSub,0);return seqChecksHTML()},'Shot List':shotListHTML,'Day Shooting Order':dayOrderHTML,'Scene Totals':sceneTotHTML,'Lighting Key':keyHTML,'Timing':timingHTML}[page];if(pg){main.innerHTML=pg();
+{const _r=render;render=function(){_r();if(!PROD)return;const pg={'Checks':()=>{setTimeout(qSub,0);return seqChecksHTML()},'Shot List':shotListHTML,'Day Shooting Order':dayOrderHTML,'Scene Totals':sceneTotHTML,'Lighting Plan':planHTML,'Timing':timingHTML}[page];if(pg){main.innerHTML=pg();
   const pnl=panel,pp=document.getElementById('pp');if((page==='Shot List'||page==='Day Shooting Order')&&seqSel&&SEQ.shots[seqSel]){pnl.classList.add('open');pp.innerHTML=`<div class="pclose" onclick="seqSel=null;render()">✕</div>`+seqPanel()}else{pnl.classList.remove('open');pp.innerHTML=''}}}}
 
 {const mkS=(sc,sh,type,lens,rig,mv,light,act,cast,o)=>Object.assign({id:'smp'+sc+sh,sc:String(sc),sh,type,lens,rig,mv,light,act,cast,dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''},o||{});
- SEQ.key={A:{build:'New lighting',nat:false,note:'Kitchen, morning through the window'},B:{build:'Turnaround',nat:false,note:'Reverse on Theo'},C:{build:'New lighting',nat:true,note:'Bedroom, window light only'},D:{build:'New lighting',nat:false,note:'Practical lamp on'}};
+ SEQ.lib=lpLibDefault();Object.assign(SEQ.lib.fix,{'1K Fresnel':1000,'650 W Tungsten Fresnel':650,'Practical bulb 60 W':60});
+ SEQ.pwr={p1:{name:'Kitchen circuit 1',a:20,v:120},p2:{name:'Hallway circuit',a:15,v:120}};
+ const rw=(role,fix,grip,gel,dim,mount,pwr)=>({role,fix:fix.map(([n,q])=>({n,q})),grip,gel,dim,mount,pwr});
+ SEQ.key={A:{turn:false,nat:false,note:'Kitchen, morning through the window',rows:[rw(['Key'],[['1K Fresnel',1]],['Barn doors'],['1/4 CTO'],'70% · 5600K','C-stand outside window, camera left','p1'),rw(['Fill'],[['Practical bulb 60 W',2]],['Bounce 4x4 white'],[],'3200K','Counter lamps','p1')]},
+  B:{turn:true,nat:false,note:'Reverse on Theo',rows:[rw(['Key'],[['650 W Tungsten Fresnel',1]],['Flag'],['1/2 CTB'],'50% · 3200K','Hallway, through the doorway','p2')]},
+  C:{turn:false,nat:true,note:'Bedroom, window light only',rows:[rw(['Key'],[],['4x4 Floppy'],['ND .6'],'','Window, camera right','')]},
+  D:{turn:false,nat:false,note:'Practical lamp on',rows:[rw(['Practical'],[['Practical bulb 60 W',1]],[],[],'2700K','Bedside lamp','p1')]}};
  [mkS(12,'A',['Wide'],'21mm','Sticks',['Static'],'A','Nora enters, crosses to the kettle, finds the letter.',[1],{dn:[['Props','Letter (sealed), kettle']]}),
   mkS(12,'B',['MCU'],'50mm','Sticks',['Push In','Rack Focus'],'A','Nora reads; Theo appears in the doorway behind her.',[1,2]),
   mkS(12,'C',['MCU','OTS'],'50mm','Sticks',['Static'],'B','Theo watches her read; reverse.',[2],{tk:6,dn:[['Wardrobe','Theo work jacket, keys in hand']],notes:'Hold on him after she looks up.'}),
@@ -2172,4 +2205,5 @@ boot();
 <script src="grove-team.js"></script>
 <script src="grove-print.js"></script>
 <script src="grove-seqsync.js"></script>
+<script src="grove-light.js"></script>
 </body></html>

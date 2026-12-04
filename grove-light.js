@@ -1,0 +1,176 @@
+/* The Grove · Shot List Sequencer · Lighting Plan (agreed with Arsh Dec 4, canvas screen 22).
+   SEQ.key[L] = {nat, turn, note, rows:[{role:[], fix:[{n,q}], grip:[], gel:[], dim, mount, pwr}]}
+   A shot's Light ID is shot.light; it is set here only (one Light ID per shot). SEQ.lib holds the reusable chips
+   (fixtures carry their watts), SEQ.pwr the power sources {name, a (amps), v (volts)}. SEQ.noL[sc] = the "No Light ID
+   yet" row closed for that scene (its shots then work the no-lighting way). */
+(function(){
+  'use strict';
+  let pwOpen=false,pick=null,pickQ='';
+  const lib=()=>SEQ.lib||(SEQ.lib=lpLibDefault());
+  const keyOK=L=>!!SEQ.key[L];
+  const shotsOf=L=>seqShots().filter(x=>x.light===L);
+  // story order: by the first shot each Light ID covers; empty ones last
+  function order(){const first={};for(const x of seqShots())if(x.light&&keyOK(x.light)&&!(x.light in first))first[x.light]=x;
+    const ls=Object.keys(SEQ.key);const idx=x=>x?seqShots().indexOf(x):1e9;
+    return ls.sort((a,b)=>idx(first[a])-idx(first[b])||a.localeCompare(b,undefined,{numeric:true}))}
+  function nextLetter(){const used=Object.keys(SEQ.key);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'Z'+Date.now()}
+  const W=(n)=>+((lib().fix||{})[n])||0;
+  const fmtW=w=>w.toLocaleString('en-US')+' W';
+  const lidTag=(L,sm)=>`<span class="lid${SEQ.key[L]&&SEQ.key[L].nat?' nat':''}${sm?' sm':''}">${esc(L)}</span>`;
+  window.lidTag=lidTag;
+
+  // ---- power: each Light ID is lit on its own, so % is per Light ID against 80% of the circuit
+  function power(){const out=[];for(const id in SEQ.pwr||{}){const p=SEQ.pwr[id];const lim=(+p.a||0)*0.8*(+p.v||120);const lines=[];
+      for(const L of order()){const k=SEQ.key[L];if(k.nat)continue;const fx=[];let w=0;
+        for(const r of k.rows||[])if(r.pwr===id)for(const f of r.fix||[]){const q=+f.q||1;w+=W(f.n)*q;fx.push(`${f.n} ×${q}`)}
+        if(fx.length)lines.push({L,w,pct:lim?Math.round(w/lim*100):0,fx})}
+      out.push({id,p,lim,lines})}return out}
+  const overCount=()=>power().reduce((a,s)=>a+s.lines.filter(l=>l.pct>100).length,0);
+  window.lpPower=power;
+
+  function chipsCell(L,i,k){const r=SEQ.key[L].rows[i];const have=r[k]||[];const opts=(lib()[k]||[]).filter(x=>!have.includes(x));
+    return have.map((v,j)=>`<span class="chip">${esc(v)}<b class="cx" onclick="lpChipDel('${L}',${i},'${k}',${j})">✕</b></span>`).join('')+
+      `<select class="lpadd" onchange="lpChipAdd('${L}',${i},'${k}',this.value)"><option value="">+</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}<option value="__new">New…</option></select>`}
+  function fixCell(L,i){const r=SEQ.key[L].rows[i];const F=lib().fix||{};
+    return (r.fix||[]).map((f,j)=>`<span class="chip">${esc(f.n)} <i>×</i><input class="lpq" type="number" min="1" value="${+f.q||1}" aria-label="Quantity" onchange="lpFixQ('${L}',${i},${j},this.value)"><b class="cx" onclick="lpFixDel('${L}',${i},${j})">✕</b></span>`).join('')+
+      `<select class="lpadd" onchange="lpFixAdd('${L}',${i},this.value)"><option value="">+</option>${Object.keys(F).map(n=>`<option value="${esc(n)}">${esc(n)} · ${fmtW(+F[n]||0)}</option>`).join('')}<option value="__new">New fixture…</option></select>`}
+  function pwrCell(L,i){const r=SEQ.key[L].rows[i];const P=SEQ.pwr||{};
+    return `<select class="lpsrc" onchange="lpPwr('${L}',${i},this.value)"><option value="">—</option>${Object.keys(P).map(id=>`<option value="${id}" ${r.pwr===id?'selected':''}>${esc(P[id].name)} · ${P[id].a} A</option>`).join('')}<option value="__new">New power source…</option></select>`}
+  const used=k=>[...new Set(Object.values(SEQ.key).flatMap(x=>(x.rows||[]).map(r=>r[k]).filter(Boolean)))];
+
+  function idBody(L){const k=SEQ.key[L];const rows=k.rows||[];const span=rows.length?rows.length+1:1;const mine=shotsOf(L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
+    const scCell=Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')+
+      `<div style="margin-top:6px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div>`;
+    const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}" title="Double-click for natural light" ondblclick="lpNat('${L}')">${esc(L)}</button>
+      <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(40)}</button></div></div></div>`;
+    const tr=(r,i)=>`<td>${chipsCell(L,i,'role')}</td><td>${fixCell(L,i)}</td><td>${chipsCell(L,i,'grip')}</td><td>${chipsCell(L,i,'gel')}</td>
+      <td><input class="lpt" list="lpDim" value="${esc(r.dim||'')}" onchange="lpSet('${L}',${i},'dim',this.value)"></td><td><input class="lpt wide" list="lpMount" value="${esc(r.mount||'')}" onchange="lpSet('${L}',${i},'mount',this.value)"></td>
+      <td class="lpend">${pwrCell(L,i)}<b class="cx row" title="Remove row" onclick="lpRowDel('${L}',${i})">✕</b></td>`;
+    let h=`<tbody><tr><td class="lpg" rowspan="${span}">${lidCell}</td><td class="lpg" rowspan="${span}" style="min-width:150px">${scCell}</td>`;
+    if(rows.length)h+=tr(rows[0],0)+'</tr>'+rows.slice(1).map((r,i)=>`<tr>${tr(r,i+1)}</tr>`).join('')+`<tr><td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
+    else h+=`<td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
+    h+=`<tr class="foot"><td colspan="9"><div class="lpfoot"><b>Notes</b><input class="lpnote" aria-label="Notes for Light ID ${esc(L)}" value="${esc(k.note||'')}" onchange="SEQ.key['${L}'].note=this.value;render()">
+      <button type="button" class="lpdel" onclick="if(this.dataset.ok){lpDel('${L}')}else{this.dataset.ok=1;this.textContent='Confirm: delete Light ID ${esc(L)}'}">Delete Light ID</button></div></td></tr></tbody>`;
+    return h}
+  // shots of a scene that has Light IDs but not on one yet; closing it (✕) lets those shots work the no-lighting way
+  function waiting(){const out={};const byScene={};for(const x of seqShots())(byScene[x.sc]=byScene[x.sc]||[]).push(x);
+    for(const sc in byScene){const L=byScene[sc];if(SEQ.noL&&SEQ.noL[sc])continue;if(!L.some(x=>x.light&&keyOK(x.light)))continue;const w=L.filter(x=>!x.light||!keyOK(x.light));if(w.length)out[sc]=w}return out}
+  function waitBody(sc,list){return `<tbody><tr><td colspan="9" class="lpwait"><div><b>Sc ${esc(sc)} · No Light ID yet</b>${list.map(x=>`<span class="lpsh off">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}
+    <button type="button" aria-label="Close for Sc ${esc(sc)}" class="lpx" onclick="(SEQ.noL=SEQ.noL||{})['${esc(sc)}']=true;render()">✕</button></div></td></tr></tbody>`}
+
+  function powerPanel(){const P=power();
+    return `<aside class="lppw" aria-label="Power"><div class="lppwh"><div class="t">Power</div><label><input type="checkbox" ${SEQ.pwrPrint?'checked':''} onchange="SEQ.pwrPrint=this.checked;render()"> In print</label><button type="button" aria-label="Close power" onclick="lpPw(false)">×</button></div>
+    ${P.map(s=>`<div class="lppws"><div class="nm"><input value="${esc(s.p.name)}" aria-label="Power source name" onchange="SEQ.pwr['${s.id}'].name=this.value;render()">
+      <select aria-label="Amps" onchange="SEQ.pwr['${s.id}'].a=+this.value;render()">${[15,20,30,60,100].concat([+s.p.a]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(a=>`<option value="${a}" ${+s.p.a===a?'selected':''}>${a} A</option>`).join('')}</select></div>
+      <div class="sub"><input class="v" type="number" min="1" value="${+s.p.v||120}" aria-label="Volts" onchange="SEQ.pwr['${s.id}'].v=+this.value||120;render()"> V · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)${s.lines.length?'':` · <button type="button" class="add" onclick="lpPwrDel('${s.id}')">Remove</button>`}</div>
+      ${s.lines.map(l=>`<div class="lpln" title="${fmtW(l.w)} · ${(l.w/(+s.p.v||120)).toFixed(1)} A">${lidTag(l.L,1)}<span class="mt"><span style="width:${Math.min(100,l.pct)}%;background-size:${l.pct?Math.max(100,10000/Math.min(100,l.pct)):100}% 100%"></span></span><b class="pc${l.pct>100?' over':''}">${l.pct}%</b>
+        <span></span><span class="fx">${esc(l.fx.join(', '))} · ${fmtW(l.w)}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}</div>`).join('')}
+    <div class="lppws"><button type="button" class="add" onclick="lpPwrNew()">+ Power source</button></div></aside>`}
+
+  window.planHTML=function(){const ls=order();const W8=waiting();const placed=new Set();let body='';
+    for(const L of ls){body+=idBody(L);const scs=[...new Set(shotsOf(L).map(x=>String(x.sc)))];
+      for(const sc of scs){if(placed.has(sc)||!W8[sc])continue;const later=ls.slice(ls.indexOf(L)+1).some(M=>shotsOf(M).some(x=>String(x.sc)===sc));if(!later){body+=waitBody(sc,W8[sc]);placed.add(sc)}}}
+    const over=overCount();
+    return `<div class="ph1"><h1>Lighting Plan</h1><span class="hint">Story order · ${ls.length} Light ID${ls.length===1?'':'s'}</span></div>
+    <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
+    <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
+    ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table>
+    <datalist id="lpDim">${used('dim').map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="lpMount">${used('mount').map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
+    ${pwOpen?powerPanel():''}</div>`};
+
+  // ---- actions
+  Object.assign(window,{
+    lpPw(v){pwOpen=!!v;render()},
+    lpNew(){const L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[{role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''}]};render();lpPick(L)},
+    lpDel(L){for(const x of Object.values(SEQ.shots))if(x.light===L)x.light='';delete SEQ.key[L];render()},
+    lpNat(L){const k=SEQ.key[L];k.nat=!k.nat;render()},
+    lpTurn(L){const k=SEQ.key[L];k.turn=!k.turn;render()},
+    lpRowAdd(L){SEQ.key[L].rows.push({role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''});render()},
+    lpRowDel(L,i){SEQ.key[L].rows.splice(i,1);render()},
+    lpSet(L,i,k,v){SEQ.key[L].rows[i][k]=v;render()},
+    lpChipAdd(L,i,k,v){if(!v)return;if(v==='__new'){const n=prompt(k==='role'?'New role':k==='grip'?'New grip / modifier':'New gel / diffusion');if(!n||!n.trim())return render();v=n.trim();if(!lib()[k].includes(v))lib()[k].push(v)}
+      const r=SEQ.key[L].rows[i];r[k]=r[k]||[];if(!r[k].includes(v))r[k].push(v);render()},
+    lpChipDel(L,i,k,j){SEQ.key[L].rows[i][k].splice(j,1);render()},
+    lpFixAdd(L,i,v){if(!v)return;if(v==='__new'){lpFixNew(L,i);return}const r=SEQ.key[L].rows[i];r.fix=r.fix||[];const f=r.fix.find(x=>x.n===v);if(f)f.q=(+f.q||1)+1;else r.fix.push({n:v,q:1});render()},
+    lpFixQ(L,i,j,v){const n=Math.max(1,Math.round(+v||1));SEQ.key[L].rows[i].fix[j].q=n;render()},
+    lpFixDel(L,i,j){SEQ.key[L].rows[i].fix.splice(j,1);render()},
+    lpFixNew(L,i){modal(`<h2>New fixture</h2><div class="f"><label>Name</label><input id="lfN" placeholder="e.g. LED COB 600 W"></div><div class="f"><label>Watts (what it draws)</label><input id="lfW" type="number" min="0"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="lpFixSave('${L}',${i})">Add</button><button class="btn" onclick="closeModal();render()">Cancel</button></div>`);setTimeout(()=>{const e=document.getElementById('lfN');if(e)e.focus()},0)},
+    lpFixSave(L,i){const n=(document.getElementById('lfN').value||'').trim(),w=+document.getElementById('lfW').value;if(!n){toast('Name the fixture');return}if(!(w>0)){toast('Enter the watts it draws');return}
+      lib().fix[n]=w;closeModal();const r=SEQ.key[L].rows[i];r.fix=r.fix||[];if(!r.fix.some(x=>x.n===n))r.fix.push({n,q:1});render()},
+    lpPwr(L,i,v){if(v==='__new'){lpPwrNew(L,i);return}SEQ.key[L].rows[i].pwr=v;render()},
+    lpPwrNew(L,i){modal(`<h2>New power source</h2><div class="f"><label>Name</label><input id="lpN" placeholder="e.g. Kitchen circuit 1"></div>
+      <div class="g2"><div class="f"><label>Rating</label><select id="lpA"><option value="15">15 A</option><option value="20" selected>20 A</option><option value="30">30 A</option><option value="60">60 A</option><option value="100">100 A</option></select></div><div class="f"><label>Volts</label><input id="lpV" type="number" value="120"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="lpPwrSave(${L?`'${L}'`:'null'},${i!=null?i:'null'})">Add</button><button class="btn" onclick="closeModal();render()">Cancel</button></div>`);setTimeout(()=>{const e=document.getElementById('lpN');if(e)e.focus()},0)},
+    lpPwrSave(L,i){const n=(document.getElementById('lpN').value||'').trim();if(!n){toast('Name the power source');return}const id='p'+Date.now().toString(36);
+      SEQ.pwr=SEQ.pwr||{};SEQ.pwr[id]={name:n,a:+document.getElementById('lpA').value,v:+document.getElementById('lpV').value||120};closeModal();if(L&&i!=null)SEQ.key[L].rows[i].pwr=id;render()},
+    lpPwrDel(id){delete SEQ.pwr[id];render()},
+    // ---- scenes / shots picker: the shot list in story order; a shot sits on one Light ID at a time
+    lpPick(L){pick=L;pickQ='';drawPick()},
+    lpPickQ(v){pickQ=v;drawPick(true)},
+    lpPickShot(id,on){const x=SEQ.shots[id];if(!x)return;if(on)x.light=pick;else if(x.light===pick)x.light='';drawPick(true);render()},
+    lpPickScene(sc,on){for(const x of Object.values(SEQ.shots))if(String(x.sc)===String(sc)){if(on)x.light=pick;else if(x.light===pick)x.light=''}drawPick(true);render()},
+    lpPickDone(){pick=null;closeModal();render()}});
+  function drawPick(keep){if(!pick||!SEQ.key[pick])return;const q=pickQ.trim().toLowerCase();const by={};
+    for(const x of seqShots()){const s=S[x.sc]||{};const slug=`${s.ie?s.ie+' ':''}${s.set||''}${s.dn?' – '+s.dn:''}`;
+      if(q&&!(`${x.sc}${x.sh} ${(x.type||[]).join(' ')} ${x.act||''} sc ${x.sc} ${slug}`.toLowerCase().includes(q)))continue;(by[x.sc]=by[x.sc]||[]).push(x)}
+    let h='';for(const sc of Object.keys(by).sort(scCmp)){const L=by[sc],s=S[sc]||{};const all=Object.values(SEQ.shots).filter(x=>String(x.sc)===String(sc));
+      const one=all.length&&all.every(x=>x.light&&x.light===all[0].light&&keyOK(x.light))?all[0].light:'';const allMine=all.length&&all.every(x=>x.light===pick);
+      h+=`<label class="lpph"><input type="checkbox" ${allMine?'checked':''} onchange="lpPickScene('${esc(sc)}',this.checked)"> Sc ${esc(sc)} · ${esc((s.ie?s.ie+' ':'')+(s.set||''))}${s.dn?' – '+esc(s.dn):''}${one?lidTag(one,1):''}</label>`;
+      h+=L.map(x=>`<label class="lppr${x.light===pick?' me':''}"><input type="checkbox" ${x.light===pick?'checked':''} onchange="lpPickShot('${x.id}',this.checked)"><b>${esc(x.sc)}${esc(x.sh)}</b><span>${esc((x.type||[]).join(', '))}</span><span>${esc(x.act||'')}</span><span>${x.light&&keyOK(x.light)?lidTag(x.light,1):''}</span></label>`).join('')}
+    const inner=`<div class="lppk"><div class="hd"><b>Add to</b>${lidTag(pick,1)}<input id="lpQ" aria-label="Search shots" placeholder="Search" value="${esc(pickQ)}" oninput="lpPickQ(this.value)"></div>
+      <div class="ls">${h||'<div style="padding:10px 12px">No shots yet. Add shots on the Shot List first.</div>'}</div>
+      <div class="ft"><button type="button" class="btn or" onclick="lpPickDone()">Done</button></div></div>`;
+    const m=document.getElementById('mdl');
+    if(keep&&m&&m.querySelector('.lppk')){const ls=m.querySelector('.ls'),top=ls.scrollTop;m.querySelector('.mbox').innerHTML=inner;const nl=m.querySelector('.ls');nl.scrollTop=top;const qi=m.querySelector('#lpQ');if(document.activeElement&&document.activeElement.id!=='lpQ'){}else{qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
+    else{const b=modal(inner);b.classList.add('lpbox');const m2=document.getElementById('mdl');if(m2)m2.onclick=e=>{if(e.target===m2)lpPickDone()}}}
+
+  // ---- styles
+  const st=document.createElement('style');st.textContent=`
+  .lpidw{position:relative}.lpwrap{display:flex;gap:16px;align-items:flex-start}
+  .lptab{flex:999 1 760px;min-width:0;overflow-x:auto;border:1px solid var(--line)}
+  .lp{border-collapse:collapse;width:100%;background:#fff;font-size:12px;min-width:980px}
+  .lp th{background:#3c4650;color:#fff;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:6px;white-space:nowrap;vertical-align:bottom}
+  .lp td{padding:6px;border-bottom:1px solid #e4ddd0;vertical-align:top}
+  .lp tbody{border-top:2px solid #111}
+  .lp td.lpg{background:#fff;border-right:1px solid #e4ddd0}
+  .lid{display:inline-block;min-width:26px;text-align:center;font:900 14px Lato,sans-serif;color:#111;border:1.5px solid #111;padding:1px 5px;background:#fff;cursor:pointer;user-select:none}
+  .lid.nat{background:#ffe38a}.lid.sm{font-size:11px;min-width:18px;padding:0 3px;cursor:default;margin-left:auto}
+  .lp .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #111;background:#fff;padding:0 5px;margin:0 3px 3px 0;font-size:11.5px;line-height:18px;white-space:nowrap}
+  .lp .chip i{font-style:normal;font-weight:900}
+  .lp .cx{cursor:pointer;font-size:10px;display:none}.lp .chip:hover .cx{display:inline}.lp .cx.row{display:inline;margin-left:6px;font-size:11px}
+  .lpq{width:34px;border:0;border-bottom:1px solid #bdb5a6;font:900 11.5px Lato,sans-serif;color:#111;padding:0}
+  .lpadd{font:700 11px Lato,sans-serif;color:#bd5103;border:1px dashed #bd5103;background:#fff;padding:0 2px;max-width:56px}
+  .lpsrc{font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:1px 4px;max-width:180px}
+  .lpt{width:90px;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 3px;background:transparent}.lpt.wide{width:170px}.lpt:hover,.lpt:focus{border-color:#bdb5a6;background:#fff}
+  .lpend{white-space:nowrap}
+  .lpsc{font-weight:900;margin:0 0 3px;font-family:Lato,sans-serif;font-style:normal;color:#111}.lp .lpsh{display:inline-block;min-width:30px;text-align:center;font-size:11px;font-weight:900;padding:1px 4px;margin:0 3px 3px 0;border:1.5px solid #111;background:#111;color:#fff}
+  .lp .lpsh.off{background:#fff;color:#111}
+  .lp .lpg .lpsc:not(:first-child){margin-top:6px}
+  .tn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:none;border:0;color:#bd5103;opacity:.22;cursor:pointer}.tn:hover{opacity:.45}.tn.on{opacity:1}
+  .lp .foot td{background:#faf6ef;border-bottom:0}
+  .lpfoot{display:flex;gap:8px;align-items:center}.lpnote{width:60%;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:3px 5px}
+  .lpdel{margin-left:auto;background:none;border:0;font:700 11px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer}
+  .lp .add{background:none;border:0;padding:0;font:900 11.5px Lato,sans-serif;color:#bd5103;cursor:pointer}
+  .lpwait{background:#fff}.lpwait>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lpx{margin-left:auto;background:none;border:0;font:900 16px Lato,sans-serif;color:#111;cursor:pointer}
+  .lpover{background:#b00012;color:#fff;padding:0 5px;margin-left:4px}
+  .lppw{flex:1 1 300px;max-width:340px;background:#fff;border:1.5px solid #111;position:sticky;top:10px}
+  .lppwh{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}.lppwh .t{font-family:'EB Garamond',serif;font-size:22px}
+  .lppwh label{margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:700}.lppwh button{background:none;border:0;font:900 18px Lato,sans-serif;color:#111;cursor:pointer}
+  .lppws{padding:12px 16px;border-top:1px solid #ddd6c9}
+  .lppws .nm{display:flex;gap:6px;align-items:center}.lppws .nm input{font:900 13px Lato,sans-serif;color:#111;border:1px solid transparent;padding:1px 3px;flex:1;min-width:0}.lppws .nm input:hover,.lppws .nm input:focus{border-color:#bdb5a6}
+  .lppws .nm select{font:700 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6}
+  .lppws .sub{font-size:11.5px;margin:2px 0 8px}.lppws .sub .v{width:44px;font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:0 2px}
+  .lppws .add{background:none;border:0;padding:0;font:900 11.5px Lato,sans-serif;color:#bd5103;cursor:pointer}
+  .lpln{display:grid;grid-template-columns:30px 1fr 48px;gap:4px 8px;align-items:center;margin-bottom:8px}.lpln .lid.sm{margin-left:0}
+  .lpln .mt{display:block;height:9px;background:#ece6db}.lpln .mt span{display:block;height:100%;background:linear-gradient(90deg,#1f6b2a,#d9a400 70%,#b00012)}
+  .lpln .pc{font:900 13px Lato,sans-serif;text-align:right}.lpln .pc.over{color:#b00012}.lpln .fx{grid-column:2/4;font-size:11.5px}
+  .mbox.lpbox{width:460px;max-width:92vw;padding:0}
+  .lppk .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #ddd6c9}.lppk .hd .lid.sm{margin-left:0}
+  .lppk .hd input{margin-left:auto;width:150px;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:3px 6px}
+  .lppk .ls{max-height:60vh;overflow:auto;font-size:12px}
+  .lpph{display:flex;gap:8px;align-items:center;padding:7px 12px;background:#3c4650;color:#fff;font-weight:900;cursor:pointer}
+  .lppr{display:grid;grid-template-columns:18px 44px 70px 1fr 24px;gap:6px;align-items:center;padding:5px 12px;border-bottom:1px solid #e4ddd0;cursor:pointer}.lppr.me{background:#f6ece3}
+  .lppk .ft{display:flex;justify-content:flex-end;padding:8px 12px;border-top:1px solid #ddd6c9}`;
+  document.head.appendChild(st);
+})();

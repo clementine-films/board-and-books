@@ -237,7 +237,7 @@ body.gcmopen #gcmP{display:flex}
   // ---------- show an item in the tool
   function reveal(on){if(!on)return;const i=on.indexOf(':'),t=on.slice(0,i),k=on.slice(i+1);
     if(ar==='sched'){if(t==='cast'){schTab='DOOD';doodCat='Cast';page='Schedule'}else{schTab='Board';page='Schedule';if(t==='sc'){selSc=k;selDay=null;selB=null}else{selDay=+k;selSc=null;selB=null}}}
-    else{if(t==='light')page='Lighting Key';else if(t==='day'){page='Day Shooting Order';seqDay=+k}else if(t==='shot'){const d=seqSched(k);if(page==='Day Shooting Order'&&d.length){if(!d.includes(seqDay))seqDay=d[0]}else page='Shot List';seqSel=k}}
+    else{if(t==='light')page='Lighting Plan';else if(t==='day'){page='Day Shooting Order';seqDay=+k}else if(t==='shot'){const d=seqSched(k);if(page==='Day Shooting Order'&&d.length){if(!d.includes(seqDay))seqDay=d[0]}else page='Shot List';seqSel=k}}
     lastToolSel=null;render();
     setTimeout(()=>{const el=[...document.querySelectorAll('#main [data-cm]')].find(x=>x.dataset.cm===on&&!x.closest('.prprev'));if(el)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 
