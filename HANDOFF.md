@@ -412,3 +412,48 @@ All pushed to main (cache `board-v1796411030`). Screenshots sent to Arsh after e
 - **NOT built yet:** split strips (14 pt 1 / pt 2) when one scene's shots are on two days or interleaved — the Schedule keeps the scene where it was; Shot Plot incoming changes; other document types for single-document sharing.
 - **Two-account test** (Firebase emulator running the repo's `firestore.rules`, real SDK, two signed-in accounts at once): 17/17 pass — join from invite, invite claimed, live edits both ways, Review-changes log, Sequencer incoming from the other account, teammate can't rename/invite/read pay/make himself Owner, View can't write or comment, Comment can comment, owner deletes teammate's comment but not the reverse, removal sends the teammate Home and locks him out. Not yet tried on the live site with two real accounts (needs Arsh signed in to both, e.g. her gmail and Stern accounts).
 - **Test harness** (cloud workspace, not in repo): `firebase emulators:start --only firestore,auth --project clementine-films` with `firestore.rules`; Playwright with `/usr/bin/google-chrome`; `window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}` (cf-account.js now points Firestore at the emulator when `fs` is set); fonts from @fontsource. Accounts are created verified through the auth emulator's REST API.
+
+## Arsh's notes from looking around the site (Dec 4, 14:17) — DIGESTED, NOT BUILT
+Her rule: small surface tweaks and clunky bits wait until the whole Grove is built (one polish pass at the end). Everything else goes in at the stage it belongs to. Ask her the open questions when that stage starts, not before.
+
+**Polish pass at the very end**
+- Not started / Active / Done switches don't fit when the window narrows.
+- Scene panel (Board): an overridden time shouldn't get a red outline or show the calculated time beside it.
+- Changing setup times reorders the fields; it shouldn't.
+- The "i" pop-up in the scene panel drifts up away from the "i" and gets stuck.
+
+**Small flow fixes, do with the next step (Script Desk sync), not at the end** (they're wrong behavior, not looks)
+- Creating a production with a Script Desk script linked opens the stripboard (Scene Data) instead of the hub. Should land on the hub like every other new production.
+- Production & Set Needs starts in Pre-Production (stages ['pre','phys'] in TOOLS; it already lists due items in Pre's In progress).
+
+**Step 2–4 (Script Desk sync, Board printing, Final Draft import)**
+- No visible way to bring in a script from the hub. Script Desk linking exists only in Settings → Script today; Final Draft import is step 4. When step 4 is built, add a script entry point on the hub (link Script Desk or import .fdx / PDF) as well as in Settings.
+- Remove VFX from the scene time estimate (it happens in post). Her own request (the "don't propose removing estimate factors" rule is about me proposing it). Do with the Board work.
+
+**Step 5, Sequencer review (her in-depth review; these are her first notes for it)**
+- Shooting order: count re-lights up top (a number of re-lights, not minutes); put each shot's duration right of its start time.
+- Shot List: no Light ID column.
+- Rename Lighting Key → **Lighting Plan**, in story order. Columns: ID#, Build, Scene / Setup, Role(s), Fixture & Qty, Grip / Modifiers, Gels / Diffusion, Dimmer / CCT, Mounting & Location, Power Source. Role(s) through Power Source become reusable chips. Several rows per Light ID; no field required. Notes per Light ID. Build options: New lighting, Turnaround, Natural light (replaces today's Natural-light checkbox). A Light ID can be tagged to other scenes / setups.
+- Each Light ID totals watts and estimated amps against its power source(s) and checks the 80% rule (continuous load ≤ 80% of the circuit's rating). Needs a voltage per power source; my assumption 120 V for US house power until she says otherwise.
+- New **Equipment** tab: everything needed for the shoot by department (Camera, G&E, Sound, SFX).
+- Lighting Plan → gear list. Her ask: an option to update the gear list from the plan; deleting in the gear list shouldn't touch the plan; deleting in the plan can be undone but also removes it from the gear list. My suggestion to put to her: don't copy rows. Gear that comes from the plan stays linked to it and is counted per day as the most of each fixture needed at once (a fixture reused across setups isn't counted twice). Removing a linked item in the gear list only hides it there; removing it in the plan removes it from the gear list too, unless someone already confirmed or edited it in the gear list (then it goes to Needs review instead of disappearing silently, per the cascade rule). Updating stays a deliberate "Send to gear list" step showing what will change.
+- ONE gear list for the production: the Sequencer's Equipment tab and Production & Set Needs → Gear (agreed Dec 4, feeds the on-set gear report) must be the same data, two views. Don't build two.
+- OPEN QUESTION: the Sequencer's timing (reframe / turnaround / re-light) runs on each shot's Light letter. With no Light column on the Shot List, a shot gets its light from the Lighting Plan's Scene / Setup tags, so each shot needs a setup (typed, or from Shot Plot) that the plan maps to a Light ID. Confirm with her.
+- "Once a user has a shot list and a lighting plan, they jump into the sequencer and put everything together" = the intended workflow order; the Sequencer's pages should lead there.
+
+**People, Locations, Clearances (pre-production trackers)**
+- People: forms she can customize (which fields are included), two versions: Crew and Cast. OPEN QUESTION: forms cast/crew fill in themselves (sent out, answers flow back) or the layout of the record she fills? Ask when People is designed.
+- Crew Deal Memo lives in People (casting → **deal** → availability → contact list). Two versions: NYU's template, live only on NYU productions (school rule set), and a general one that scales across productions. Uses the documents backbone (draft / sent / signed / filed). Ask her for the NYU template then.
+- Clearances & Releases: NYU media release for cast, and the NYU media release for minors; both only on NYU productions (school rule set).
+- Union & Permit Rules: users can add permit rules and unions that aren't built in. Already agreed Dec 4 00:35 (what a user records stays in their account); build it with the permit research.
+
+**Physical Production: daily travel plan**
+- How each cast and crew member gets to and from set every shoot day, mode of travel, whether they're reimbursed (depends on mode), and estimated cost per person. Estimates feed Budget & Books, where she adjusts and confirms actuals.
+- Today's scope only has Distant Location (shown only when a production travels). Suggestion to put to her: one Travel tool (planned in Pre-Production, used in Physical Production) holding daily travel for every production, with the distant-location parts (movement lists, hotels, shipping) appearing inside it only when the production travels. Uses People (who) and the Schedule's days and locations (where and when); call sheets can show each person's travel line.
+
+**Budget & Books**
+- Cash flow chart (Pre-Production, for investors, studio or production company): total budget spread week by week from the start of prep through post and delivery, each week's figure driven by that week's cast and crew size, prep / shoot / wrap week, location, etc. Built from the Schedule's calendar, People (deals) and the budget lines.
+- She has ideas for the budget interface: ASK HER before designing Budget & Books.
+
+**Late: Production Binder print**
+- One print that compiles the production binder: Budget, Cast, Crew, Contacts, Schedule, DOOD, Locations, Travel, Correspondence / Memos, Post-Production, Equipment, Script, Miscellaneous. Build after the tools it draws from exist, probably with the Wrap Book: same mechanism (assemble sections from every tool into one ordered, printable package), different contents. Correspondence / Memos and Miscellaneous have no home yet: they need a place to keep documents (uploads or written memos) — decide when we get there.
