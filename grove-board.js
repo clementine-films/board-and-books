@@ -10,7 +10,7 @@
   const enc=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E');
   const TOOLNAV={
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
-    seq:[['Shots',['Shot List','Day Shooting Order']],['Totals',['Scene Totals']],['Lighting',['Lighting Plan']],['Setup',['Timing','Layouts']],['Check',['Checks']]]};
+    seq:[['Shots',['Shot List','Lighting Plan','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing','Layouts']],['Check',['Checks']]]};
   const FIRST={sched:'Schedule',seq:'Shot List'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
@@ -23,7 +23,8 @@
     for(const k in st.EL||{})add('el~'+enc(k),'el','base',['sched','needs'],{k,s:st.EL[k]});
     add('board','board','base',B,{BOARD:st.BOARD||{},BONE:st.BONE||[]});
     add('sched','sched','sched',['sched'],{P:st.P,RULES:st.RULES||[],SC:st.SC,ECATS:st.ECATS});
-    const SQ=Object.assign({},st.SEQ||{});const shots=SQ.shots||{};delete SQ.shots;
+    const SQ=Object.assign({},st.SEQ||{});const shots=SQ.shots||{};delete SQ.shots;const gear=SQ.gear||{items:{}};delete SQ.gear;
+    add('gear','gear','seq',['seq','needs'],gear);
     for(const k in shots)add('shot~'+enc(k),'shot','seq',['seq'],{k,s:shots[k]});
     add('seq','seq','seq',['seq'],SQ);
     add('link','link','base',B,{sd:(prod&&prod.sd)||null,applied:(prod&&prod.sdApplied)||'',fdc:(prod&&prod.fdc)||{}});
@@ -40,7 +41,7 @@
     if(one.board){st.BOARD=one.board.BOARD||{};st.BONE=one.board.BONE||[]}
     if(days)for(const k in st.DAYS)if(!st.BOARD[k])st.BOARD[k]=freshDay();
     if(one.sched){st.P=one.sched.P||st.P;st.RULES=one.sched.RULES||[];st.SC=one.sched.SC||st.SC;st.ECATS=one.sched.ECATS||st.ECATS}
-    st.SEQ=Object.assign(seqDefault(),one.seq||{},{shots});
+    st.SEQ=Object.assign(seqDefault(),one.seq||{},{shots,gear:one.gear||{items:{}}});
     const sd=one.link&&one.link.sd||null;st.sd=sd;
     const prod={id:H.id,title:H.doc.title||'Untitled production',created:H.doc.created||Date.now(),updated:Date.now(),sd,sdApplied:(one.link&&one.link.applied)||'',fdc:(one.link&&one.link.fdc)||{},
       versions:vers.sort((a,b)=>(b.at||0)-(a.at||0))};

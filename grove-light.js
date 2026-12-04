@@ -72,7 +72,7 @@
       for(const sc of scs){if(placed.has(sc)||!W8[sc])continue;const later=ls.slice(ls.indexOf(L)+1).some(M=>shotsOf(M).some(x=>String(x.sc)===sc));if(!later){body+=waitBody(sc,W8[sc]);placed.add(sc)}}}
     const over=overCount();
     return `<div class="ph1"><h1>Lighting Plan</h1><span class="hint">Story order · ${ls.length} Light ID${ls.length===1?'':'s'}</span></div>
-    <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
+    <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send to Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
     <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
     ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table>
     <datalist id="lpDim">${used('dim').map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="lpMount">${used('mount').map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>

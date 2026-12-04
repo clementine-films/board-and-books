@@ -1,0 +1,94 @@
+/* The Grove · Shot List Sequencer · Equipment (Arsh, Dec 4).
+   Only gear the crew needs to shoot, by department: Camera, Grip, Electric, Sound, SFX, Video Village (no props).
+   GEAR = {items:{id:{dept,name,q,days:{d:n},src:'plan'|'hand',key,conf,ed,hide,review,notes}}} lives in its own shared
+   record ('gear'), so Production & Set Needs can reconcile with it later (it keeps its own list).
+   Lighting Plan gear is LINKED, not copied: "Send to Equipment" shows what will change, then updates the linked lines.
+   Per day it counts the most of each item needed at once (each Light ID is lit on its own). Removing a linked line here
+   only hides it here; removing it from the plan removes it here too, unless it was confirmed or edited here, in which
+   case it waits under Needs review (Keep / Remove). Once decided, nothing stays marked. */
+(function(){
+  'use strict';
+  const DEPTS=['Camera','Grip','Electric','Sound','SFX','Video Village'];
+  window.GEAR_DEPTS=DEPTS;
+  const G=()=>{if(!SEQ.gear||!SEQ.gear.items)SEQ.gear={items:{}};return SEQ.gear};
+  let showHidden=false;
+  const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const days=()=>Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&SEQ.days[d].rows.some(r=>r.t==='SHOT')).sort((a,b)=>a-b);
+
+  // what the plan and the shots call for: key → {dept,name,days:{d:n},q}
+  function wanted(){const out={};const add=(key,dept,name,d,n)=>{const o=out[key]||(out[key]={dept,name,days:{},q:0});if(d!=null)o.days[d]=Math.max(o.days[d]||0,n);o.all=Math.max(o.all||0,n)};
+    const perID=L=>{const k=SEQ.key[L];const m={};const bump=(key,dept,name,n)=>{const o=m[key]||(m[key]={dept,name,n:0});o.n+=n};
+      for(const r of k.rows||[]){for(const f of r.fix||[])bump('fix:'+f.n,'Electric',f.n,+f.q||1);for(const g of r.grip||[])bump('grip:'+g,'Grip',g,1);for(const g of r.gel||[])bump('gel:'+g,'Electric',g,1)}return m};
+    const ids={};for(const L in SEQ.key)ids[L]=perID(L);
+    const ds=days();
+    for(const d of ds){const C=seqCalc(d);const Ls=new Set(),lens=new Set(),rigs=new Set(),gne={};
+      for(const o of C.rows){if(!o.sh)continue;if(o.L)Ls.add(o.L);if(o.sh.lens)lens.add(o.sh.lens);if(o.R)rigs.add(o.R);for(const g of o.sh.gne||[])gne[g]=1}
+      for(const L of Ls)for(const key in ids[L]){const x=ids[L][key];add(key,x.dept,x.name,d,x.n)}
+      for(const g in gne)add('grip:'+g,'Grip',g,d,1);
+      for(const l of lens)add('lens:'+l,'Camera',l,d,1);for(const r of rigs)add('rig:'+r,'Camera',r,d,1)}
+    // in the plan but not on a sequenced day yet: still needed, counted at the most one Light ID uses
+    for(const L in ids)for(const key in ids[L]){const x=ids[L][key];if(!out[key])add(key,x.dept,x.name,null,x.n)}
+    for(const x of Object.values(SEQ.shots))for(const g of x.gne||[])if(!out['grip:'+g])add('grip:'+g,'Grip',g,null,1);
+    for(const k in out){const o=out[k];const v=Object.values(o.days);o.q=v.length?Math.max(...v):o.all}
+    return out}
+  // the differences "Send to Equipment" would make
+  function diff(){const W=wanted(),I=G().items;const linked={};for(const id in I)if(I[id].src==='plan')linked[I[id].key]=id;
+    const add=[],upd=[],rem=[],rev=[];
+    for(const k in W){const id=linked[k];if(!id){add.push(k);continue}const it=I[id];if(it.q!==W[k].q||JSON.stringify(it.days||{})!==JSON.stringify(W[k].days))upd.push(k)}
+    for(const k in linked)if(!W[k]){const it=I[linked[k]];if(it.review)continue;(it.conf||it.ed?rev:rem).push(k)}
+    return {W,linked,add,upd,rem,rev}}
+  window.eqDiff=diff;
+
+  function sendModal(){const D=diff();const I=G().items;const nm=k=>esc((D.W[k]||I[D.linked[k]]).name);
+    const n=D.add.length+D.upd.length+D.rem.length+D.rev.length;
+    if(!n){toast('Equipment already matches the Lighting Plan');return}
+    const li=(t,a,f)=>a.length?`<h3>${t}</h3><ul class="eqd">${a.map(f).join('')}</ul>`:'';
+    modal(`<h2>Send to Equipment</h2>
+      ${li('Add',D.add,k=>`<li><b>${nm(k)}</b> · ${D.W[k].dept} · ${D.W[k].q}</li>`)}
+      ${li('Update the count',D.upd,k=>{const it=I[D.linked[k]];return `<li><b>${nm(k)}</b> · ${it.ed?`${it.q} (you set this) stays; the plan now needs ${D.W[k].q}`:`${it.q} → ${D.W[k].q}`}</li>`})}
+      ${li('Remove (no longer in the plan)',D.rem,k=>`<li><b>${nm(k)}</b></li>`)}
+      ${li('Needs review (no longer in the plan, but confirmed or edited in Equipment)',D.rev,k=>`<li><b>${nm(k)}</b></li>`)}
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="eqSend()">Send</button><button class="btn" onclick="closeModal()">Cancel</button></div>`)}
+  function send(){const D=diff();const I=G().items;
+    for(const k of D.add){const w=D.W[k];I[gid()]={dept:w.dept,name:w.name,q:w.q,days:w.days,src:'plan',key:k,conf:false,ed:false,hide:false,notes:''}}
+    for(const k of D.upd){const it=I[D.linked[k]],w=D.W[k];it.days=w.days;if(!it.ed)it.q=w.q;it.pq=w.q}
+    for(const k of D.rem)delete I[D.linked[k]];
+    for(const k of D.rev){I[D.linked[k]].review=true;I[D.linked[k]].days={}}
+    closeModal();toast('Equipment updated');render()}
+
+  function table(dept,ds){const I=G().items;const ids=Object.keys(I).filter(id=>I[id].dept===dept&&!I[id].review&&(showHidden||!I[id].hide)).sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
+    const rows=ids.map(id=>{const it=I[id];const plan=it.src==='plan';
+      return `<tr${it.hide?' class="eqhid"':''}><td><input class="eqn" value="${esc(it.name)}" ${plan?'readonly title="From the Lighting Plan or the shots"':''} onchange="eqSet('${id}','name',this.value)"></td>
+        <td class="r"><input class="eqq" type="number" min="0" value="${it.q}" onchange="eqSet('${id}','q',this.value)"></td>
+        ${ds.map(d=>`<td class="r">${plan&&it.days&&it.days[d]?it.days[d]:''}</td>`).join('')}
+        <td class="c"><input type="checkbox" aria-label="Confirmed" ${it.conf?'checked':''} onchange="eqSet('${id}','conf',this.checked)"></td>
+        <td><input class="eqnote" value="${esc(it.notes||'')}" onchange="eqSet('${id}','notes',this.value)"></td>
+        <td>${it.hide?`<button class="eqlink" onclick="eqSet('${id}','hide',false)">Show</button>`:`<b class="sqx" title="${plan?'Hide here (the plan keeps it)':'Remove'}" onclick="eqDel('${id}')">✕</b>`}</td></tr>`}).join('');
+    return `<h3 class="eqh">${dept}</h3><table class="sqt eqt"><thead><tr><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th style="width:30%">Notes</th><th></th></tr></thead>
+      <tbody>${rows||`<tr><td colspan="${5+ds.length}">Nothing yet.</td></tr>`}<tr><td colspan="${5+ds.length}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table>`}
+  window.equipHTML=function(){const ds=days();const I=G().items;const rev=Object.keys(I).filter(id=>I[id].review);const hid=Object.values(I).filter(x=>x.hide).length;
+    const D=diff();const pend=D.add.length+D.upd.length+D.rem.length+D.rev.length;
+    return `<div class="ph1"><h1>Equipment</h1><span class="hint">Gear the crew needs to shoot. Day columns count the most needed at once.</span></div>
+    <div class="sqbar"><button class="btn${pend?' or':''}" onclick="eqSendModal()">Send from the Lighting Plan${pend?` (${pend})`:''}</button>${hid?`<label class="chk"><input type="checkbox" ${showHidden?'checked':''} onchange="eqHid(this.checked)"> Show ${hid} hidden</label>`:''}</div>
+    ${rev.length?`<div class="eqrev"><h3>Needs review</h3><div class="why">No longer in the Lighting Plan, but confirmed or edited here.</div>${rev.map(id=>`<div class="eqrr"><b>${esc(I[id].name)}</b> · ${I[id].dept} · ${I[id].q}<button class="btn sm" onclick="eqKeep('${id}')">Keep</button><button class="btn sm" onclick="eqRm('${id}')">Remove</button></div>`).join('')}</div>`:''}
+    ${DEPTS.map(d=>table(d,ds)).join('')}`};
+  Object.assign(window,{eqSendModal:sendModal,eqSend:send,
+    eqHid(v){showHidden=v;render()},
+    eqSet(id,k,v){const it=G().items[id];if(!it)return;if(k==='q'){const n=Math.max(0,Math.round(+v||0));it.q=n;if(it.src==='plan')it.ed=true}else if(k==='name'){if(!String(v).trim())return render();it.name=String(v).trim()}else it[k]=v;render()},
+    eqAdd(dept){const n=prompt(`New ${dept} item`);if(!n||!n.trim())return;G().items[gid()]={dept,name:n.trim(),q:1,days:{},src:'hand',conf:false,ed:false,hide:false,notes:''};render()},
+    eqDel(id){const it=G().items[id];if(!it)return;if(it.src==='plan')it.hide=true;else delete G().items[id];render()},
+    eqKeep(id){const it=G().items[id];it.review=false;it.src='hand';delete it.key;render()},
+    eqRm(id){delete G().items[id];render()}});
+  // the Lighting Plan's button opens the same step
+  window.lpSendEq=sendModal;
+  const st=document.createElement('style');st.textContent=`
+  .eqh{margin:18px 0 6px}.eqt{max-width:1100px}.eqt td.c,.eqt th.c{text-align:center}
+  .eqn{width:100%;min-width:200px;font:700 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqn:not([readonly]):hover,.eqn:focus{border-color:#bdb5a6;background:#fff}
+  .eqq{width:52px;text-align:right;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:1px 3px}
+  .eqnote{width:100%;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqnote:hover,.eqnote:focus{border-color:#bdb5a6;background:#fff}
+  .eqlink{background:none;border:0;padding:0;font:900 11.5px Lato,sans-serif;color:#bd5103;cursor:pointer}
+  tr.eqhid td{background:#f4f1ea}
+  .eqrev{background:#fff;border:2px solid #bd5103;padding:10px 12px;margin:8px 0;max-width:1100px}.eqrev h3{margin:0 0 2px}
+  .eqrr{display:flex;gap:8px;align-items:center;padding:4px 0}.eqrr b{margin-right:4px}
+  ul.eqd{margin:4px 0 8px;padding-left:18px}`;document.head.appendChild(st);
+})();
