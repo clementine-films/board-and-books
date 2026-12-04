@@ -1,0 +1,442 @@
+/* The Grove · Home.
+   Four account-level tabs: Productions · People & Vendors · Rate Library · Union & Permit Rules.
+   People & Vendors and Your rates live in the signed-in person's own storage (users/{uid}/grove) and nobody else can read them.
+   Verified rates and union rules come from data/sag-aftra-rates-2026.json (read from SAG-AFTRA's official sheets). */
+(function(){
+  'use strict';
+  const css=`
+#gHome{position:fixed;inset:0;z-index:150;background:#fbf9f5;color:#111;font:13px/1.45 Lato,sans-serif;overflow:auto}
+#gHome[hidden]{display:none}
+#gHome a{color:#bd5103;text-decoration:none;cursor:pointer}#gHome a:hover{color:#8a3a02}
+#gHome button{font-family:Lato,sans-serif;cursor:pointer}
+#gHome .gh-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;height:52px;padding:0 20px;background:#161616;color:#fff}
+#gHome .gh-mark{display:inline-flex;align-items:center;gap:9px;font:600 italic 21px "EB Garamond",serif;color:#f3e7d2}
+#gHome .gh-mark img{width:30px;height:30px;border-radius:6px}
+#gHome .gh-r{margin-left:auto;display:flex;gap:8px;align-items:center;position:relative}
+#gHome .gh-tool{border:1.5px solid #fff;color:#fff!important;padding:5px 11px;font-weight:700}
+#gHome .gh-tool:hover{background:#fff;color:#111!important}
+#gHome .gh-av{width:30px;height:30px;border-radius:50%;border:2px solid #f3e7d2;background:#bd5103;color:#fff;font:900 13px Lato,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0}
+#gHome .gh-menu{position:absolute;right:0;top:40px;background:#fff;color:#111;border:1.5px solid #111;min-width:230px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#gHome .gh-menu[hidden]{display:none}
+#gHome .gh-menu .who{padding:10px 14px;border-bottom:1px solid #ddd6c9;font-size:12px}#gHome .gh-menu .who b{display:block;font-size:13px}
+#gHome .gh-menu button{display:block;width:100%;text-align:left;background:#fff;border:0;padding:10px 14px;font-weight:700;font-size:13px;color:#111}
+#gHome .gh-menu button:hover{background:#f6ece3}
+#gHome .gh-tabs{display:flex;background:#fff;border-bottom:1px solid #ddd6c9;padding:0 20px;flex-wrap:wrap}
+#gHome .gh-tabs button{display:flex;align-items:center;gap:7px;padding:12px 16px;background:none;border:0;border-bottom:3px solid transparent;font-weight:700;font-size:13px;color:#111}
+#gHome .gh-tabs button.on{font-weight:900;border-bottom-color:#bd5103}
+#gHome .gh-due{background:#b00012;color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px}
+#gHome main{max-width:1200px;margin:0 auto;padding:30px 24px 60px}
+#gHome h1{font:600 34px/1.1 "EB Garamond",serif;margin:0}
+#gHome h2.gh-sec{font:600 italic 22px/1.2 "EB Garamond",serif;color:#bd5103;margin:0}
+#gHome .gh-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+#gHome .gh-go{margin-left:auto;background:#bd5103;color:#fff!important;padding:9px 16px;font-weight:900;border:0;font-size:13px}
+#gHome .gh-go:hover{background:#d45c06}
+#gHome .gh-btn{border:1.5px solid #111;background:#fff;color:#111;padding:5px 12px;font-weight:700;font-size:12.5px}
+#gHome .gh-btn:hover{background:#111;color:#fff}
+#gHome .gh-btn.on{background:#111;color:#fff}
+#gHome .gh-seg{display:inline-flex}#gHome .gh-seg .gh-btn+.gh-btn{border-left:0}
+#gHome input,#gHome select,#gHome textarea{font:13px Lato,sans-serif;padding:7px 8px;border:1px solid #111;background:#fff;color:#111;border-radius:0;box-sizing:border-box}
+#gHome input:focus,#gHome select:focus,#gHome textarea:focus{outline:2px solid #bd5103;outline-offset:-1px}
+#gHome input[type=checkbox]{width:16px;height:16px;padding:0;accent-color:#bd5103}
+/* productions */
+#gHome .gh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+#gHome .gh-card{position:relative;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #ddd6c9;padding:20px;color:#111!important;text-align:left}
+#gHome .gh-card:hover{border-color:#111}
+#gHome .gh-card .t{font:600 26px/1.1 "EB Garamond",serif;padding-right:28px}
+#gHome .gh-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#gHome .gh-bar span{height:8px}
+#gHome .s-done{background:#111}#gHome .s-on{background:#bd5103}#gHome .s-off{background:#ddd6c9}
+#gHome .gh-chips{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+#gHome .gh-chip{background:#bd5103;color:#fff;font-weight:700;font-size:11.5px;padding:2px 8px}
+#gHome .gh-meta{display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+#gHome .gh-creator{background:#111;color:#f3e7d2;font-weight:900;font-size:11px;padding:2px 8px;align-self:flex-start}
+#gHome .gh-dots{position:absolute;top:12px;right:10px;background:none;border:0;font:900 18px/1 Lato,sans-serif;padding:4px 8px;color:#111}
+#gHome .gh-dots:hover{background:#f6ece3}
+#gHome .gh-cmenu{position:absolute;top:40px;right:10px;background:#fff;border:1.5px solid #111;z-index:3}
+#gHome .gh-cmenu button{display:block;background:#fff;border:0;padding:9px 14px;font-weight:700;font-size:12.5px;color:#111;white-space:nowrap}
+#gHome .gh-cmenu button:hover{background:#f6ece3}#gHome .gh-cmenu button.bad{color:#b00012}
+#gHome .gh-legend{display:flex;gap:18px;align-items:center;margin-top:14px;font-size:12px;flex-wrap:wrap}
+#gHome .gh-legend span{display:inline-flex;gap:6px;align-items:center}#gHome .gh-legend i{width:14px;height:8px;display:inline-block}
+#gHome .gh-lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:38px}
+#gHome .gh-box{background:#fff;border:1px solid #ddd6c9;padding:6px 20px}
+#gHome .gh-empty{background:#fff;border:1px dashed #bdb5a6;padding:28px;text-align:center;font-size:13.5px}
+/* people */
+#gHome .gh-conf{background:#161616;color:#f3e7d2;padding:9px 20px;font-weight:700;font-size:12.5px;display:flex;gap:10px;align-items:center}
+#gHome .gh-conf b{background:#b00012;color:#fff;font-weight:900;font-size:11px;padding:1px 7px}
+#gHome .gh-pv{max-width:1240px;margin:0 auto;padding:24px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+#gHome .gh-list{flex:1 1 280px;background:#fff;border:1px solid #ddd6c9;position:sticky;top:120px;max-height:calc(100vh - 150px);overflow:auto}
+#gHome .gh-list .ctl{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+#gHome .gh-list .row{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #ddd6c9;border-left:4px solid transparent;padding:10px 14px;color:#111}
+#gHome .gh-list .row:hover{background:#fbf6ef}
+#gHome .gh-list .row.on{background:#f6ece3;border-left-color:#bd5103}
+#gHome .gh-list .row b{display:block;font-weight:900;font-size:13px}#gHome .gh-list .row span{font-size:12px}
+#gHome .gh-rec{flex:999 1 620px;min-width:0;background:#fff;border:1px solid #ddd6c9;padding:20px 24px}
+#gHome .gh-rec .nm{font:600 32px/1.15 "EB Garamond",serif;border:0;border-bottom:1.5px solid transparent;padding:0;flex:1 1 260px;min-width:0;background:none}
+#gHome .gh-rec .nm:hover{border-bottom-color:#ddd6c9}#gHome .gh-rec .nm:focus{outline:0;border-bottom-color:#bd5103}
+#gHome .gh-kinds{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#gHome .gh-kind{border:1.5px solid #111;font-weight:900;font-size:11px;padding:2px 8px;background:#fff;color:#111}
+#gHome .gh-kind.on{background:#111;color:#fff}
+#gHome .gh-h3{margin:20px 0 6px;font:600 italic 20px/1.2 "EB Garamond",serif;color:#bd5103}
+#gHome .gh-f{padding:10px 0;border-top:1px solid #ddd6c9;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#gHome .gh-f>.l{flex:0 0 210px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.2px}
+#gHome .gh-f>.v{flex:1 1 260px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+#gHome .gh-f>.v>input[type=text],#gHome .gh-f>.v>input:not([type]),#gHome .gh-f>.v>textarea{flex:1 1 220px;min-width:0}
+#gHome .gh-mv{padding:10px 0;border-top:1px solid #ddd6c9}
+#gHome .gh-mv .hd{display:flex;align-items:baseline;gap:10px}
+#gHome .gh-mv .hd span{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.2px}
+#gHome .gh-mv .hd a{margin-left:auto;font-size:12px;font-weight:900}
+#gHome .gh-mvr{display:flex;gap:10px;align-items:center;padding:6px 0;flex-wrap:wrap}
+#gHome .gh-mvr+.gh-mvr{border-top:1px dashed #ddd6c9}
+#gHome .gh-mvr input{flex:1 1 220px;min-width:0}
+#gHome .gh-mvr.rt input{flex:1 1 130px}#gHome .gh-mvr input.num{flex:0 0 110px}#gHome .gh-mvr select{flex:0 0 auto}
+#gHome .gh-mvr.cur input{font-weight:700}
+#gHome .gh-mvr .d{font-size:12px;white-space:nowrap}
+#gHome .gh-mvr a{font-size:12px;font-weight:700;white-space:nowrap}
+#gHome .gh-cur{background:#1f6b2a;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;white-space:nowrap}
+#gHome .gh-x{color:#b00012!important}
+#gHome details.gh-sizes{padding:10px 0;border-top:1px solid #ddd6c9}
+#gHome details.gh-sizes summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;list-style:none}
+#gHome details.gh-sizes summary::-webkit-details-marker{display:none}
+#gHome details.gh-sizes summary .l{flex:0 0 210px;font-size:12px;font-weight:900;text-transform:uppercase}
+#gHome .gh-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+#gHome .gh-sz label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+#gHome .gh-pick{display:flex;gap:6px;flex-wrap:wrap}
+#gHome .gh-pick label{display:inline-flex;gap:6px;align-items:center;border:1.5px solid #111;padding:4px 9px;font-weight:700;font-size:12px;cursor:pointer}
+#gHome .gh-pick label.on{background:#111;color:#fff}
+#gHome .gh-pick input{display:none}
+#gHome .gh-dz{margin-top:26px;padding-top:14px;border-top:1px solid #ddd6c9;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#gHome .gh-del{border:1.5px solid #b00012;color:#b00012;background:#fff;padding:5px 12px;font-weight:700;font-size:12.5px}
+#gHome .gh-del.ok{background:#b00012;color:#fff}
+/* tables */
+#gHome table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+#gHome th{position:static;box-shadow:none;background:#3c4650;color:#fff;font-size:11px;text-align:left;padding:6px 10px;white-space:nowrap;font-weight:900}
+#gHome th.cur{background:#bd5103}
+#gHome td{padding:8px 10px;border-top:1px solid #ddd6c9;vertical-align:top}
+#gHome td.n,#gHome th.n{text-align:right;white-space:nowrap}
+#gHome td.cur{font-weight:900;background:#fbf6ef}
+#gHome tr.gh-grp td{background:#f3efe7;font-weight:900;border-top:1.5px solid #111}
+#gHome tr.click{cursor:pointer}#gHome tr.click:hover td{background:#fbf6ef}
+#gHome .gh-old{border:1.5px solid #b00012;color:#b00012;font-size:11px;font-weight:900;padding:0 6px;white-space:nowrap}
+#gHome .gh-note{font-size:12px;margin-top:6px}
+#gHome .gh-rates{display:flex;flex-direction:column;gap:30px}
+#gHome .gh-rates section{display:flex;flex-direction:column;gap:8px}
+#gHome .gh-sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#gHome .gh-sh>span{font-size:12px;font-weight:700}
+#gHome .gh-ag{font:600 18px/1.2 "EB Garamond",serif;margin:10px 0 0}
+/* rules */
+#gHome .gh-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px}
+#gHome .gh-rule{background:#fff;border:1px solid #ddd6c9;padding:18px 20px}
+#gHome .gh-rule h3{margin:0;font:600 24px/1.1 "EB Garamond",serif}
+#gHome .gh-rule .cap{font-weight:900;margin-top:4px}
+#gHome .gh-rule dl{margin:12px 0 0;display:grid;grid-template-columns:150px 1fr;gap:0}
+#gHome .gh-rule dt{font-size:11.5px;font-weight:900;text-transform:uppercase;padding:7px 10px 7px 0;border-top:1px solid #ddd6c9}
+#gHome .gh-rule dd{margin:0;padding:7px 0;border-top:1px solid #ddd6c9;font-size:12.5px}
+#gHome .gh-rule .src{margin-top:12px;font-size:11.5px}
+#gHome .gh-rbar{background:#fff;border:1px solid #ddd6c9;padding:14px 20px;margin-bottom:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+/* rate dialog */
+.gh-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gh-form label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px}
+.gh-form label.w{grid-column:1/-1}
+.gh-form input,.gh-form select,.gh-form textarea{font:13px Lato,sans-serif;padding:7px 8px;border:1px solid #111;background:#fff;color:#111;border-radius:0}
+@media (max-width:700px){#gHome .gh-f>.l{flex-basis:100%}.gh-form{grid-template-columns:1fr}#gHome .gh-list{position:static;max-height:none}#gHome .gh-rule dl{grid-template-columns:1fr}}`;
+
+  const STAGES=['Development','Pre-Production','Physical Production','Post-Production','Distribution'];
+  const SD_URL='https://clementine-films.github.io/script-desk/',SP_URL='https://clementine-films.github.io/shot-plot/';
+  const DATA_URL='data/sag-aftra-rates-2026.json';
+  const AG_NAMES={MICRO:'Micro-Budget',STUDENT:'Student',SPA:'Short Project',UPA:'Ultra Low Budget',MPA:'Moderate Low Budget',LBA:'Low Budget'};
+  const AG_ORDER=['MICRO','STUDENT','SPA','UPA','MPA','LBA'];
+  const CAST_ROLES=['Main Cast','Supporting','Day Player','Background','Stand-in','Stunt Performer'];
+  const CAST_UNION=['','SAG-AFTRA Member','SAG-AFTRA Eligible','EQUITY','Non-Union'];
+  const CREW_UNION=['','Non-Union','IATSE','Teamsters','DGA'];
+  const UNITS=['Hour','Day','Week','Flat','Per item','Per person'];
+  const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['waist','Pants waist'],['inseam','Pants inseam'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
+  const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Other'];
+
+  let tab='prod',data=null,pv={},rt={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
+  const $=id=>document.getElementById(id);
+  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const fmtDate=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T12:00:00':s);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+  const fmtMonth=s=>{if(!s)return '';const d=new Date(s+'-15T12:00:00');return isNaN(d)?s:d.toLocaleDateString('en-US',{month:'short',year:'numeric'})};
+  const money=n=>{n=Number(n);if(!isFinite(n)||String(n)==='')return '';return '$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+  const ago=s=>{if(!s)return false;return (Date.now()-new Date(s+'T12:00:00'))/864e5>365};
+  const lastOpened=t=>{if(!t)return '';const d=new Date(t),n=new Date();const tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    if(d.toDateString()===n.toDateString())return 'today, '+tm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'yesterday, '+tm;
+    return d.toLocaleDateString('en-US',d.getFullYear()===n.getFullYear()?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'})};
+  const acct=()=>{try{return ACCT}catch(e){return null}};
+  const col=()=>window.CFAccount&&CFAccount.collection('grove');
+
+  // ---------- storage (each record its own document; typing saves itself)
+  const timers={};
+  function save(kind,id){clearTimeout(timers[kind+id]);timers[kind+id]=setTimeout(()=>{const c=col();if(!c)return;const o=(kind==='pv'?pv:rt)[id];
+    if(!o)return;o.updated=Date.now();c.doc(kind+'_'+id).set(JSON.parse(JSON.stringify(Object.assign({},o,{kind})))).catch(()=>toast2('Couldn’t save to your account. Check your connection.'))},450)}
+  async function remove(kind,id){const c=col();delete (kind==='pv'?pv:rt)[id];if(c)try{await c.doc(kind+'_'+id).delete()}catch(e){}}
+  async function loadAccount(){const c=col();if(!c){loaded=true;return}
+    try{const q=await c.get();pv={};rt={};q.docs.forEach(d=>{const o=d.data(),id=d.id.slice(3);if(o.kind==='pv')pv[id]=o;else if(o.kind==='rt')rt[id]=o})}catch(e){}
+    loaded=true}
+  async function loadData(){if(data)return data;try{const r=await fetch(DATA_URL);data=await r.json()}catch(e){data=null}return data}
+  function toast2(t){if(typeof toast==='function')toast(t)}
+
+  // ---------- rule sets due for an update (past the dates their rates cover)
+  function coverEnd(){if(!data)return null;const e=data.effective;const last=new Date(e[e.length-1]+'T12:00:00');last.setFullYear(last.getFullYear()+1);last.setDate(last.getDate()-1);return last}
+  function dueList(){const end=coverEnd();if(!end)return [];return Date.now()>end?[{name:'SAG-AFTRA rules & rates',through:end}]:[]}
+  function curCol(){if(!data)return 0;let k=0;data.effective.forEach((d,i)=>{if(new Date(d+'T00:00:00')<=new Date())k=i});return k}
+
+  // ---------- shell
+  function ensure(){if($('gHome'))return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    const el=document.createElement('div');el.id='gHome';el.hidden=true;document.body.appendChild(el);
+    document.addEventListener('click',e=>{const m=$('ghMenu');if(m&&!m.hidden&&!e.target.closest('#ghMenu,.gh-av'))m.hidden=true;
+      if(menuFor&&!e.target.closest('.gh-cmenu,.gh-dots')){menuFor=null;if(tab==='prod')renderProd()}})}
+  function header(){const u=acct()||{};const nm=u.displayName||u.email||'';const ini=(nm.trim()[0]||'?').toUpperCase();const due=dueList().length;
+    return `<header class="gh-top"><span class="gh-mark"><img src="grove-mark.png" alt="">The Grove</span>
+    <div class="gh-r"><a class="gh-tool" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a><a class="gh-tool" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
+    <button class="gh-av" aria-label="Account menu" onclick="GroveHome.menu()">${esc(ini)}</button>
+    <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account settings</button><button onclick="GroveHome.signOut()">Sign out</button></div></div></header>
+    <nav class="gh-tabs">${[['prod','Productions'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Union & Permit Rules']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
+    <div id="ghBody"></div>`}
+  async function render(){ensure();const el=$('gHome');el.hidden=false;el.innerHTML=header();body();
+    if(!data){await loadData();if(!$('gHome').hidden){el.innerHTML=header();body()}}
+    if(!loaded){await loadAccount();if(!$('gHome').hidden&&tab!=='prod')body()}}
+  function body(){if(tab==='prod')renderProd();else if(tab==='pv')renderPV();else if(tab==='rates')renderRates();else renderRules()}
+  function hide(){const el=$('gHome');if(el)el.hidden=true}
+
+  // ---------- Productions
+  let rows=[];
+  async function fetchRows(){const loc=(typeof list==='function')?list():[];let acc=[];try{if(acct()&&typeof acctList==='function')acc=await acctList()}catch(e){}
+    const m=new Map();loc.forEach(x=>m.set(x.id,Object.assign({},x)));acc.forEach(x=>{const y={};for(const k in x)if(x[k]!==''&&x[k]!=null)y[k]=x[k];m.set(x.id,Object.assign({},m.get(x.id)||{},y))});
+    const op=JSON.parse(localStorage.getItem('g.opened')||'{}');
+    rows=[...m.values()].map(r=>Object.assign(r,{opened:Math.max(r.opened||0,op[r.id]||0)})).sort((a,b)=>(b.opened||b.updated||0)-(a.opened||a.updated||0))}
+  function card(r){const st=r.stages||{'Pre-Production':'on'};
+    const bar=STAGES.map(s=>`<span class="${st[s]==='done'?'s-done':st[s]==='on'?'s-on':'s-off'}" title="${s}"></span>`).join('');
+    const chips=STAGES.filter(s=>st[s]==='on').map(s=>`<span class="gh-chip">${s}</span>`).join('');
+    const script=r.sd?'Script Desk · '+esc(r.sd):'';
+    return `<div class="gh-card" role="button" tabindex="0" onclick="GroveHome.open('${r.id}',event)" onkeydown="if(event.key==='Enter')GroveHome.open('${r.id}',event)">
+     <button class="gh-dots" aria-label="More" onclick="event.stopPropagation();GroveHome.cmenu('${r.id}')">⋯</button>
+     ${menuFor===r.id?`<div class="gh-cmenu" onclick="event.stopPropagation()"><button class="bad" onclick="GroveHome.del('${r.id}',this)">Delete production</button></div>`:''}
+     <div class="t">${esc(r.title||'Untitled production')}</div>
+     <div><div class="gh-bar">${bar}</div><div class="gh-chips">${chips}</div></div>
+     <div class="gh-meta"><span class="gh-creator">Creator</span><div>Just you</div>${script?`<div>${script}</div>`:''}<div>${r.opened?'Last opened '+lastOpened(r.opened):r.updated?'Last saved '+lastOpened(r.updated):''}</div></div></div>`}
+  async function renderProd(refetch){const b=$('ghBody');if(!b)return;if(refetch!==false&&!rows.length||refetch===true)await fetchRows();if(tab!=='prod'||!$('ghBody'))return;
+    const due=dueList();
+    $('ghBody').innerHTML=`<main><div class="gh-head"><h1>Productions</h1><button class="gh-go" onclick="GroveHome.newProd()">+ New production</button></div>
+     ${rows.length?`<div class="gh-grid">${rows.map(card).join('')}</div>
+     <div class="gh-legend"><span><i class="s-done"></i>Done</span><span><i class="s-on"></i>Active</span><span><i class="s-off"></i>Not started</span></div>`
+     :`<div class="gh-empty">No productions yet. <a onclick="GroveHome.newProd()">Start one</a>.</div>`}
+     ${due.length?`<div class="gh-lower"><section><h2 class="gh-sec" style="margin-bottom:12px">Due for an update</h2><div class="gh-box">${due.map(d=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 0;flex-wrap:wrap"><div style="flex:1 1 200px"><div style="font-weight:900">${esc(d.name)}</div><div style="font-size:12px;margin-top:3px">Yours cover through ${fmtDate(d.through.toISOString())}</div></div><button class="gh-btn" onclick="GroveHome.tab('rules')">Review</button></div>`).join('')}</div></section></div>`:''}
+     </main>`}
+  function openProduction(id,e){if(e&&e.target.closest('.gh-dots,.gh-cmenu'))return;const op=JSON.parse(localStorage.getItem('g.opened')||'{}');op[id]=Date.now();localStorage.setItem('g.opened',JSON.stringify(op));
+    try{const c=window.CFAccount&&CFAccount.collection('board');if(c)c.doc('m_'+id).set({opened:op[id]},{merge:true}).catch(()=>{})}catch(err){}
+    rows=[];hide();openById(id)}
+  function newProdDialog(){modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">New production</h2>
+    <div class="gh-form"><label class="w">Title<input id="ghNT" placeholder="Production title" onkeydown="if(event.key==='Enter')GroveHome.create()"></label></div>
+    <p style="margin:14px 0 0;font-size:12.5px">Or <a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveHome.fromSD()">start from a Script Desk script</a> · <a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveHome.sample()">open the sample</a></p>
+    <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveHome.create()">Create</button></div>`);setTimeout(()=>{const i=$('ghNT');if(i)i.focus()},30)}
+  function create(){const t=($('ghNT').value||'').trim();if(!t){$('ghNT').focus();return}closeModal();rows=[];hide();newProd(t)}
+  async function delProduction(id,b){if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='Confirm: delete for good';return}
+    try{clearTimeout(acctT)}catch(e){}try{localStorage.removeItem('bb.p.'+id)}catch(e){}LSset('bb.list',list().filter(x=>x.id!==id));
+    try{const c=CFAccount.collection('board');if(c)await c.doc('m_'+id).set({kind:'m',deleted:true,updated:Date.now()},{merge:true})}catch(e){}
+    menuFor=null;rows=rows.filter(r=>r.id!==id);toast2('Production deleted');renderProd(false)}
+
+  // ---------- People & Vendors
+  const isVendor=o=>o.type==='vendor';
+  const label=o=>isVendor(o)?(o.company||o.contact||'New vendor'):(o.name||'New person');
+  const subLabel=o=>{if(isVendor(o))return 'Vendor'+(o.vtype?' · '+o.vtype:'');const k=[];if(o.cast)k.push('Cast');if(o.crew)k.push('Crew');
+    const r=o.crew&&o.crewRoles?o.crewRoles.split(',')[0].trim():'';return (k.join(' · ')||'Person')+(r&&!o.cast?' · '+r:'')};
+  const curVal=a=>{if(!a||!a.length)return null;return a.find(x=>x.cur)||a[0]};
+  function pvList(){const q=pvQ.trim().toLowerCase();return Object.entries(pv).filter(([id,o])=>{
+      if(pvFilter==='cast'&&!o.cast)return false;if(pvFilter==='crew'&&!o.crew)return false;if(pvFilter==='vendor'&&!isVendor(o))return false;
+      if(!q)return true;return JSON.stringify(o).toLowerCase().includes(q)}).sort((a,b)=>label(a[1]).localeCompare(label(b[1])))}
+  function renderPVList(){const L=$('ghPVL');if(!L)return;const ls=pvList();
+    L.innerHTML=ls.map(([id,o])=>`<button class="row ${sel===id?'on':''}" onclick="GroveHome.pick('${id}')"><b>${esc(label(o))}</b><span>${esc(subLabel(o))}</span></button>`).join('')||
+      `<div style="padding:14px;border-top:1px solid #ddd6c9;font-size:12.5px">${Object.keys(pv).length?'No matches.':'No one here yet.'}</div>`}
+  function renderPV(){const b=$('ghBody');if(!b)return;if(!loaded){b.innerHTML='<main>Loading…</main>';return}
+    if(sel&&!pv[sel])sel=null;
+    b.innerHTML=`<div class="gh-conf"><b>CONFIDENTIAL</b>Only you can see People &amp; Vendors. Nothing here goes into a production unless you add it.</div>
+    <div class="gh-pv"><aside class="gh-list"><div class="ctl"><input type="search" placeholder="Search" aria-label="Search people and vendors" value="${esc(pvQ)}" oninput="GroveHome.pvSearch(this.value)">
+     <div class="gh-seg">${[['all','All'],['cast','Cast'],['crew','Crew'],['vendor','Vendors']].map(([k,l])=>`<button class="gh-btn ${pvFilter===k?'on':''}" onclick="GroveHome.pvFilter('${k}')">${l}</button>`).join('')}</div>
+     <a style="font-weight:900" onclick="GroveHome.newPV()">+ New person or vendor</a></div><div id="ghPVL"></div></aside>
+     <section class="gh-rec" id="ghRec">${sel?recordHTML(sel):`<div style="padding:30px 0;text-align:center;font-size:13.5px">${Object.keys(pv).length?'Choose someone on the left.':'Add the cast, crew and vendors you work with. <a onclick="GroveHome.newPV()">+ New person or vendor</a>'}</div>`}</section></div>`;
+    renderPVList()}
+  // field builders. Every input saves itself as you type.
+  const P=(id,path)=>`data-id="${id}" data-p="${path}"`;
+  function txt(id,o,path,ph,type){return `<input ${type?`type="${type}"`:''} ${P(id,path)} value="${esc(o[path]||'')}" placeholder="${esc(ph||'')}" oninput="GroveHome.set(this)">`}
+  function fld(l,inner){return `<div class="gh-f"><span class="l">${l}</span><div class="v">${inner}</div></div>`}
+  function sel_(id,o,path,opts,aria){return `<select ${P(id,path)} aria-label="${esc(aria)}" onchange="GroveHome.set(this)">${opts.map(v=>`<option value="${esc(v)}" ${(o[path]||'')===v?'selected':''}>${v||'Not set'}</option>`).join('')}</select>`}
+  function mv(id,o,key,l,kind){const a=o[key]||[];const rate=kind==='rate'||kind==='vrate';
+    const rowsH=a.map((x,i)=>{const cur=kind!=='vrate'&&(a.length===1||x.cur);
+      const inner=rate?`${kind==='vrate'?`<input data-id="${id}" data-mv="${key}" data-i="${i}" data-k="what" value="${esc(x.what||'')}" placeholder="What it's for" oninput="GroveHome.mvSet(this)">`:`<input data-id="${id}" data-mv="${key}" data-i="${i}" data-k="what" value="${esc(x.what||'')}" placeholder="Role" oninput="GroveHome.mvSet(this)">`}
+        <input class="num" type="number" min="0" step="any" data-id="${id}" data-mv="${key}" data-i="${i}" data-k="amount" value="${esc(x.amount??'')}" placeholder="Amount ($)" oninput="GroveHome.mvSet(this)">
+        <select data-id="${id}" data-mv="${key}" data-i="${i}" data-k="unit" onchange="GroveHome.mvSet(this)">${UNITS.map(u=>`<option ${(x.unit||(kind==='rate'?'Day':''))===u?'selected':''}>${u}</option>`).join('')}</select>
+        <input data-id="${id}" data-mv="${key}" data-i="${i}" data-k="source" value="${esc(x.source||'')}" placeholder="Source (deal memo, quote…)" oninput="GroveHome.mvSet(this)">`
+        :`<input data-id="${id}" data-mv="${key}" data-i="${i}" data-k="v" value="${esc(x.v||'')}" ${kind?`type="${kind}"`:''} oninput="GroveHome.mvSet(this)">`;
+      return `<div class="gh-mvr ${cur?'cur':''} ${rate?'rt':''}">${inner}<span class="d">Added ${fmtDate(x.added)}</span>${kind==='vrate'?'':cur?'<span class="gh-cur">Current</span>':`<a onclick="GroveHome.mvCur('${id}','${key}',${i})">Make current</a>`}<a class="gh-x" onclick="GroveHome.mvDel('${id}','${key}',${i})" aria-label="Remove">Remove</a></div>`}).join('');
+    return `<div class="gh-mv"><div class="hd"><span>${l}</span><a onclick="GroveHome.mvAdd('${id}','${key}')">+ Add</a></div>${rowsH}</div>`}
+  function lastWorked(id,o){const [y,m]=(o.lastMonth||'-').split('-');const yr=new Date().getFullYear();const ys=[];for(let k=yr+2;k>=yr-25;k--)ys.push(String(k));
+    const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return fld('Last worked with',`<select aria-label="Month" data-id="${id}" data-lw="m" onchange="GroveHome.lw(this)"><option value="">Month</option>${MO.map((n,i)=>`<option value="${String(i+1).padStart(2,'0')}" ${m===String(i+1).padStart(2,'0')?'selected':''}>${n}</option>`).join('')}</select><select aria-label="Year" data-id="${id}" data-lw="y" onchange="GroveHome.lw(this)"><option value="">Year</option>${ys.map(v=>`<option ${y===v?'selected':''}>${v}</option>`).join('')}</select><input ${P(id,'lastProd')} value="${esc(o.lastProd||'')}" placeholder="Production" oninput="GroveHome.set(this)">`)}
+  function recordHTML(id){const o=pv[id];if(!o)return '';const V=isVendor(o);
+    let h=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <input class="nm" ${P(id,V?'company':'name')} value="${esc(V?o.company:o.name)}" placeholder="${V?'Company':'Name'}" oninput="GroveHome.set(this,1)" aria-label="${V?'Company':'Name'}">
+      <span class="gh-kinds">${V?'<span class="gh-kind on">Vendor</span>':`<button class="gh-kind ${o.cast?'on':''}" onclick="GroveHome.kind('${id}','cast')">Cast</button><button class="gh-kind ${o.crew?'on':''}" onclick="GroveHome.kind('${id}','crew')">Crew</button>`}</span></div>`;
+    if(V){h+=`<div class="gh-h3">Vendor</div>`+fld('Type',`<input list="ghVT" ${P(id,'vtype')} value="${esc(o.vtype||'')}" oninput="GroveHome.set(this,1)"><datalist id="ghVT">${VENDOR_TYPES.map(v=>`<option>${v}</option>`).join('')}</datalist>`)
+      +fld('Contact',txt(id,o,'contact'))+fld('Hours of operation',txt(id,o,'hours'))
+      +mv(id,o,'address','Address')+mv(id,o,'phone','Phone','tel')+mv(id,o,'email','Email','email')
+      +fld('After-hours contact',txt(id,o,'after'))+fld('Pick-up / drop-off schedule',txt(id,o,'pickup'))
+      +fld('Paperwork',`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${P(id,'w9')} ${o.w9?'checked':''} onchange="GroveHome.set(this)">W-9</label><label style="display:flex;gap:6px;align-items:center;margin-left:14px"><input type="checkbox" ${P(id,'coi')} ${o.coi?'checked':''} onchange="GroveHome.set(this)">Insurance certificate</label>`)
+      +`<div class="gh-h3">Money</div>`+mv(id,o,'rates','Rates','vrate')+fld('Deposit required',txt(id,o,'deposit'))
+      +fld('Payment type',`<input list="ghPT" ${P(id,'payment')} value="${esc(o.payment||'')}" oninput="GroveHome.set(this)"><datalist id="ghPT">${['Card','Check','Cash','Invoice','ACH','Venmo','Zelle','PayPal'].map(v=>`<option>${v}</option>`).join('')}</datalist>`)
+      +`<div class="gh-h3">History</div>`+lastWorked(id,o)}
+    else{h+=`<div class="gh-h3">Contact</div>`+mv(id,o,'cell','Cell','tel')+mv(id,o,'email','Email','email')+mv(id,o,'address','Address')
+      +fld('Emergency contact',`<input ${P(id,'emName')} value="${esc(o.emName||'')}" placeholder="Name" oninput="GroveHome.set(this)"><input ${P(id,'emRel')} value="${esc(o.emRel||'')}" placeholder="Relation" oninput="GroveHome.set(this)" style="flex:0 1 160px">`)
+      +mv(id,o,'emCell','Emergency contact cell','tel');
+      if(o.cast){const s=o.sizes||{};const sum=SIZES.filter(([k])=>s[k]).map(([k,l])=>l+' '+s[k]).join(' · ');
+        h+=`<div class="gh-h3">Cast</div>`+fld('Roles',`<div class="gh-pick">${CAST_ROLES.map(r=>`<label class="${(o.castRoles||[]).includes(r)?'on':''}"><input type="checkbox" ${(o.castRoles||[]).includes(r)?'checked':''} onchange="GroveHome.role('${id}','${r}',this)">${r}</label>`).join('')}</div>`)
+        +fld('Union status',sel_(id,o,'castUnion',CAST_UNION,'Cast union status'))
+        +`<details class="gh-sizes"${window._ghSz===id?' open':''} ontoggle="window._ghSz=this.open?'${id}':null"><summary><span class="l">Sizes ${window._ghSz===id?'▾':'▸'}</span><span id="ghSzSum">${esc(sum)}</span></summary><div class="gh-sz">${SIZES.map(([k,l])=>`<label>${l}<input data-id="${id}" data-sz="${k}" value="${esc(s[k]||'')}" oninput="GroveHome.size(this)"></label>`).join('')}</div></details>`}
+      if(o.crew){h+=`<div class="gh-h3">Crew</div>`+fld('Crew roles',txt(id,o,'crewRoles','e.g. Gaffer, Script Supervisor'))
+        +fld('Union status',sel_(id,o,'crewUnion',CREW_UNION,'Crew union status'))
+        +fld('Driver’s license',`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${P(id,'license')} ${o.license?'checked':''} onchange="GroveHome.set(this)">Has one</label>${sel_(id,o,'driving',['','Comfortable driving','Prefers not to drive','Not comfortable'],'Comfort driving')}`)
+        +mv(id,o,'dayRate','Day rate','rate')}
+      h+=fld('Notes',`<textarea ${P(id,'notes')} rows="2" placeholder="Dietary, allergies, anything to remember" oninput="GroveHome.set(this)">${esc(o.notes||'')}</textarea>`)
+      +`<div class="gh-h3">History</div>`+lastWorked(id,o)}
+    h+=`<div class="gh-dz"><button class="gh-del" onclick="GroveHome.pvDel('${id}',this)">Delete ${V?'vendor':'person'}</button></div>`;
+    return h}
+  function newPVDialog(){modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">New person or vendor</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('cast')">Cast</button><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('crew')">Crew</button><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('vendor')">Vendor</button></div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`)}
+  function mkPV(k){closeModal();const id=uid();pv[id]=k==='vendor'?{type:'vendor',created:Date.now()}:{type:'person',cast:k==='cast',crew:k==='crew',created:Date.now()};
+    sel=id;pvFilter='all';pvQ='';save('pv',id);renderPV();setTimeout(()=>{const n=document.querySelector('#ghRec .nm');if(n)n.focus()},20)}
+  function setField(el,relist){const o=pv[el.dataset.id];if(!o)return;o[el.dataset.p]=el.type==='checkbox'?el.checked:el.value;save('pv',el.dataset.id);if(relist)renderPVList()}
+  const dated=(extra)=>Object.assign({added:today()},extra||{});
+
+  // ---------- Rate Library
+  function personRates(){const out=[];for(const [id,o] of Object.entries(pv)){const who=label(o);
+      (o.dayRate||[]).forEach((x,i)=>{if(x.amount===''||x.amount==null)return;out.push({from:id,what:x.what||(o.crewRoles||'').split(',')[0].trim()||'Day rate',who,amount:+x.amount,unit:x.unit||'Day',terms:'',prod:'',source:x.source||'',asof:x.added,notes:''})});
+      (o.rates||[]).forEach(x=>{if(x.amount===''||x.amount==null)return;out.push({from:id,what:x.what||'Rate',who,amount:+x.amount,unit:x.unit||'',terms:'',prod:'',source:x.source||'',asof:x.added,notes:''})})}
+    return out}
+  function allYourRates(){const m=Object.entries(rt).map(([id,x])=>Object.assign({id},x,{who:x.pvId&&pv[x.pvId]?label(pv[x.pvId]):(x.who||'')}));return m.concat(personRates())}
+  function verifiedTable(q){if(!data)return '<div>Loading…</div>';const k=curCol();const eff=data.effective;
+    const head=`<tr><th>For</th><th>Unit</th>${eff.map((d,i)=>`<th class="n ${i===k?'cur':''}">From ${fmtDate(d)}</th>`).join('')}</tr>`;
+    let out='';
+    for(const a of ['SPA','UPA','MPA','LBA']){const A=data.agreements[a];if(!A)continue;
+      const rs=A.rows.filter(r=>!q||(r.label+' '+r.group+' '+AG_NAMES[a]).toLowerCase().includes(q));if(!rs.length)continue;
+      let grp='';const body=rs.map(r=>{const g=r.group!==grp?`<tr class="gh-grp"><td colspan="${2+eff.length}">${esc(r.group)}</td></tr>`:'';grp=r.group;
+        return g+`<tr><td><b>${esc(r.label)}</b></td><td>${esc(r.unit[0].toUpperCase()+r.unit.slice(1))}</td>${r.rates.map((v,i)=>`<td class="n ${i===k?'cur':''}">${money(v)}</td>`).join('')}</tr>`}).join('');
+      out+=`<div class="gh-ag">${AG_NAMES[a]} Agreement</div><div style="overflow-x:auto"><table>${head}${body}</table></div>
+      <div class="gh-note">${A.note?esc(A.note)+' ':''}P&amp;H ${A.ph.performers_pct}% performers${A.ph.background_pct?' · '+A.ph.background_pct+'% background':''} from ${fmtDate(A.ph.effective)} · Source: <a href="${esc(A.source)}" target="_blank" rel="noopener">SAG-AFTRA rate sheet (${esc(data.source_version)})</a></div>`}
+    if(!q||'micro-budget student'.includes(q)||q.includes('micro')||q.includes('student'))
+      out+=`<div class="gh-ag">Micro-Budget and Student Agreements</div><div style="overflow-x:auto"><table><tr><th>Agreement</th><th>Pay</th></tr>
+      <tr><td><b>Micro-Budget</b></td><td>${esc(data.rules.MICRO.pay)}</td></tr>
+      <tr><td><b>Student</b></td><td>${esc(data.rules.STUDENT.pay)} If released beyond the allowed markets: ${money(data.rules.STUDENT.subsequent_use_rate.amount)} per day worked, plus overtime.</td></tr></table></div>`;
+    return out||'<div class="gh-note">No verified rates match.</div>'}
+  function yourTable(q){const L=allYourRates().filter(x=>!q||[x.what,x.who,x.prod,x.source,x.terms,x.notes].join(' ').toLowerCase().includes(q))
+      .sort((a,b)=>(b.asof||'').localeCompare(a.asof||''));
+    if(!L.length)return `<div class="gh-empty">${allYourRates().length?'No rates match.':'Rates you add here, and day rates and vendor rates from People &amp; Vendors, show up here.'}</div>`;
+    const key=x=>rtMode==='role'?(x.what||'Other'):(x.who||'No person or vendor');
+    const groups={};L.forEach(x=>(groups[key(x)]=groups[key(x)]||[]).push(x));
+    const names=Object.keys(groups).sort((a,b)=>a==='No person or vendor'?1:b==='No person or vendor'?-1:a.localeCompare(b));
+    const head=`<tr><th>${rtMode==='role'?'Person or vendor':'For'}</th><th class="n">Amount</th><th>Unit</th><th>Agreement or terms</th><th>Production</th><th>As of</th><th>Source</th><th></th></tr>`;
+    const body=names.map(n=>{const g=groups[n];const by={};g.forEach(x=>{const u=x.unit||'';(by[u]=by[u]||[]).push(x.amount)});
+      const sum=Object.entries(by).map(([u,v])=>{const lo=Math.min(...v),hi=Math.max(...v);return (lo===hi?money(lo):money(lo)+'–'+money(hi))+(u?' / '+u.toLowerCase():'')}).join(' · ');
+      return `<tr class="gh-grp"><td colspan="8">${esc(n)}<span style="font-weight:700;margin-left:12px">${sum}</span></td></tr>`+g.map((x,i)=>{
+        const click=x.id?`class="click" onclick="GroveHome.rate('${x.id}')"`:x.from?`class="click" onclick="GroveHome.tab('pv');GroveHome.pick('${x.from}')"`:'';
+        return `<tr ${click}><td>${esc(rtMode==='role'?(x.who||''):x.what)}${x.from?'<div style="font-size:11.5px">From People &amp; Vendors</div>':''}${x.notes?`<div style="font-size:11.5px">${esc(x.notes)}</div>`:''}</td>
+        <td class="n">${i===0?'<b>'+money(x.amount)+'</b>':money(x.amount)}</td><td>${esc(x.unit||'')}</td><td>${esc(x.terms||'')}</td><td>${esc(x.prod||'')}</td><td style="white-space:nowrap">${fmtDate(x.asof)}</td><td>${esc(x.source||'')}</td>
+        <td>${ago(x.asof)?'<span class="gh-old">Over a year old · check</span>':''}</td></tr>`}).join('')}).join('');
+    return `<div style="overflow-x:auto"><table>${head}${body}</table></div>`}
+  function renderRates(){const b=$('ghBody');if(!b)return;const q=rtQ.trim().toLowerCase();
+    b.innerHTML=`<main><div class="gh-head" style="margin-bottom:18px"><h1>Rate Library</h1>
+      <span class="gh-seg" role="group" aria-label="Group rates"><button class="gh-btn ${rtMode==='role'?'on':''}" onclick="GroveHome.rtMode('role')">By role or item</button><button class="gh-btn ${rtMode==='who'?'on':''}" onclick="GroveHome.rtMode('who')">By person or vendor</button></span>
+      <input type="search" placeholder="Search" aria-label="Search rates" value="${esc(rtQ)}" oninput="GroveHome.rtSearch(this.value)" style="width:200px">
+      <button class="gh-go" onclick="GroveHome.rate()">+ Add a rate</button></div>
+      <div class="gh-rates"><section><div class="gh-sh"><h2 class="gh-sec">Your rates</h2><span>What you paid or negotiated · newest first</span></div><div id="ghYour">${loaded?yourTable(q):'Loading…'}</div></section>
+      <section><div class="gh-sh"><h2 class="gh-sec">Verified rates</h2><span>SAG-AFTRA scale · minimums, read from the official rate sheets</span></div><div id="ghVer">${verifiedTable(q)}</div></section></div></main>`}
+  function rateDialog(id){const x=id?rt[id]:{unit:'Day',asof:today()};if(!x)return;const prods=(rows.length?rows:[]).map(r=>r.title);
+    const people=Object.entries(pv).sort((a,b)=>label(a[1]).localeCompare(label(b[1])));
+    modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">${id?'Edit rate':'Add a rate'}</h2>
+    <div class="gh-form">
+     <label>For (role or item)<input id="rW" value="${esc(x.what||'')}" placeholder="e.g. Gaffer, grip truck, crafty per person"></label>
+     <label>Person or vendor<select id="rP"><option value="">None</option>${people.map(([pid,o])=>`<option value="${pid}" ${x.pvId===pid?'selected':''}>${esc(label(o))}</option>`).join('')}</select></label>
+     <label>Amount ($)<input id="rA" type="number" min="0" step="any" value="${esc(x.amount??'')}"></label>
+     <label>Unit<select id="rU">${UNITS.map(u=>`<option ${x.unit===u?'selected':''}>${u}</option>`).join('')}</select></label>
+     <label>Agreement or terms<input id="rT" value="${esc(x.terms||'')}" placeholder="e.g. 10-hr day, kit fee included"></label>
+     <label>Production<input id="rPr" list="rPL" value="${esc(x.prod||'')}"><datalist id="rPL">${prods.map(p=>`<option>${esc(p)}</option>`).join('')}</datalist></label>
+     <label>Source<input id="rS" value="${esc(x.source||'')}" placeholder="Deal memo, quote, receipt…"></label>
+     <label>As of<input id="rD" type="date" value="${esc(x.asof||today())}"></label>
+     <label class="w">Notes<textarea id="rN" rows="2">${esc(x.notes||'')}</textarea></label></div><div class="aerr" id="rErr" style="color:#b00012;font-weight:700;margin-top:8px"></div>
+    <div class="mf">${id?`<button class="btn" style="margin-right:auto;color:#b00012;border-color:#b00012" onclick="GroveHome.rateDel('${id}',this)">Delete</button>`:''}<button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveHome.rateSave('${id||''}')">${id?'Save':'Add'}</button></div>`)}
+  function rateSave(id){const g=k=>document.getElementById(k).value;const w=g('rW').trim(),a=g('rA');
+    if(!w||a===''){document.getElementById('rErr').textContent='Add what the rate is for and the amount.';return}
+    const o={what:w,pvId:g('rP'),amount:+a,unit:g('rU'),terms:g('rT').trim(),prod:g('rPr').trim(),source:g('rS').trim(),asof:g('rD')||today(),notes:g('rN').trim()};
+    // a changed amount keeps the old one as its own dated row
+    if(id&&rt[id]&&(rt[id].amount!==o.amount||rt[id].asof!==o.asof)&&rt[id].amount!=null){const nid=uid();rt[nid]=Object.assign({},o,{created:Date.now()});save('rt',nid)}
+    else{const k=id||uid();rt[k]=Object.assign(rt[k]||{created:Date.now()},o);save('rt',k)}
+    closeModal();renderRates()}
+
+  // ---------- Union & Permit Rules
+  const yes=v=>v===true?'Yes':v===false?'No':v;
+  function ruleRows(r){const L=[];const add=(k,v)=>{if(v!=null&&v!==''&&v!=='None')L.push([k,v])};
+    add('Runtime',r.runtime_max_min?'Up to '+r.runtime_max_min+' min':r.runtime_min_min?'At least '+r.runtime_min_min+' min':r.runtime);
+    add('Filming days',r.filming_days_max?'Up to '+r.filming_days_max:r.filming_days);
+    add('Production period',r.production_period_max_weeks?'Up to '+r.production_period_max_weeks+' weeks':r.production_period);
+    add('Where it can be shown',Array.isArray(r.exhibition)?r.exhibition.join(' · '):r.exhibition);add('Online posting',r.online_posting);
+    add('Principal performers',r.principals);add('Background',r.background);add('Stunts',r.stunts);add('Nudity / simulated sex',yes(r.nudity_simulated_sex));
+    add('Pay',r.pay);add('Paperwork',r.paperwork);add('Path to membership',yes(r.membership_path));
+    if(r.incentives)add('Incentives',typeof r.incentives==='string'?r.incentives:[r.incentives.diversity_in_casting_max?'Diversity in casting: cap rises to '+money(r.incentives.diversity_in_casting_max):'',r.incentives.background_actor_incentive_add?'Background actor incentive: adds '+money(r.incentives.background_actor_incentive_add):''].filter(Boolean).join(' · '));
+    if(r.subsequent_use_rate){const s=r.subsequent_use_rate;const dot=t=>{t=String(t||'').trim();return t&&!/[.!?]$/.test(t)?t+'.':t};
+      add('If released further',[`${money(s.amount)} per ${s.unit} worked, plus ${String(s.plus).replace(/^plus\s+/,'')}.`,dot(s.covers),dot(s.applies),'P&H: '+dot(s.ph),dot(s.employer),'Due '+dot(s.due.charAt(0).toLowerCase()+s.due.slice(1))].join(' '))}
+    add('Not covered',Array.isArray(r.excluded)?r.excluded.join(' · '):null);
+    return L}
+  function renderRules(){const b=$('ghBody');if(!b)return;if(!data){b.innerHTML='<main>Loading…</main>';return}
+    const end=coverEnd();const due=dueList().length;
+    b.innerHTML=`<main><div class="gh-head" style="margin-bottom:18px"><h1>Union &amp; Permit Rules</h1></div>
+     <div class="gh-rbar"><div style="flex:1 1 300px"><div style="font-weight:900;font-size:14px">SAG-AFTRA</div><div style="font-size:12.5px;margin-top:2px">Rates effective ${fmtDate(data.effective[0])} through ${fmtDate(end.toISOString())} (${esc(data.source_version)}) · ${esc(data.rules.ALL.filming)} on every agreement below</div></div>
+     ${due?'<span class="gh-due" style="font-size:12px;padding:3px 8px">Due for an update</span>':''}<button class="gh-btn" onclick="GroveHome.tab('rates')">See the rates</button></div>
+     <div class="gh-rules">${AG_ORDER.map(k=>{const r=data.rules[k];if(!r)return '';const src=[...(r.sources||[]),...(r.source?[r.source]:[])];
+       return `<div class="gh-rule"><h3>${AG_NAMES[k]}</h3><div class="cap">Budget cap ${money(r.budget_max)}${r.budget_basis?' '+esc(r.budget_basis):''}</div>
+       <dl>${ruleRows(r).map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+       <div class="src">Source: ${src.map(esc).join(' · ')}</div></div>`}).join('')}</div>
+     <h2 class="gh-sec" style="margin:34px 0 10px">Permit rules</h2><div class="gh-empty" style="text-align:left">None recorded yet.</div></main>`}
+
+  // ---------- public
+  window.GroveHome={render:()=>{rows=[];return render()},hide,
+    shown:()=>!!$('gHome')&&!$('gHome').hidden,
+    tab(k){tab=k;menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
+    menu(){const m=$('ghMenu');m.hidden=!m.hidden},
+    settings(){$('ghMenu').hidden=true;const u=acct()||{};modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">Account settings</h2>
+      <div class="gh-form"><label class="w">Name<input id="ghAN" value="${esc(u.displayName||'')}" oninput="GroveHome.name(this.value)"></label><label class="w">Email<input value="${esc(u.email||'')}" disabled></label></div>
+      <p style="font-size:12.5px;margin:12px 0 0">One account for The Grove, Script Desk and Shot Plot.</p>
+      <div class="mf"><button class="btn" onclick="GroveHome.signOut()">Sign out</button><button class="btn or" onclick="closeModal()">Done</button></div>`)},
+    name(v){clearTimeout(timers.nm);timers.nm=setTimeout(async()=>{try{await CFAccount.setName(v)}catch(e){}
+      const av=document.querySelector('#gHome .gh-av');if(av)av.textContent=((v||(acct()||{}).email||'?').trim()[0]||'?').toUpperCase();const w=document.querySelector('#gHome .gh-menu .who b');if(w)w.textContent=v||'Your account'},500)},
+    async signOut(){closeModal();pv={};rt={};loaded=false;sel=null;rows=[];hide();await CFAccount.signOut()},
+    open:openProduction,newProd:newProdDialog,create,
+    fromSD(){closeModal();rows=[];hide();openSDImport(true)},
+    sample(){closeModal();rows=[];hide();newProd('Sample · Half Light',clone(SAMPLE))},
+    cmenu(id){menuFor=menuFor===id?null:id;renderProd(false)},
+    del:delProduction,
+    // people
+    pvSearch(v){pvQ=v;renderPVList()},pvFilter(k){pvFilter=k;renderPV()},newPV:newPVDialog,mkPV,
+    pick(id){sel=id;if(tab==='pv'){renderPVList();const r=$('ghRec');if(r)r.innerHTML=recordHTML(id)}},
+    set:setField,
+    lw(el){const o=pv[el.dataset.id];let [y,m]=(o.lastMonth||'-').split('-');if(el.dataset.lw==='m')m=el.value;else y=el.value;o.lastMonth=(y||'')+'-'+(m||'');if(o.lastMonth==='-')o.lastMonth='';save('pv',el.dataset.id)},
+    kind(id,k){const o=pv[id];o[k]=!o[k];if(!o.cast&&!o.crew)o[k]=true;save('pv',id);renderPV()},
+    role(id,r,el){const o=pv[id];o.castRoles=o.castRoles||[];if(el.checked){if(!o.castRoles.includes(r))o.castRoles.push(r)}else o.castRoles=o.castRoles.filter(x=>x!==r);el.parentNode.classList.toggle('on',el.checked);save('pv',id)},
+    size(el){const o=pv[el.dataset.id];o.sizes=o.sizes||{};o.sizes[el.dataset.sz]=el.value;save('pv',el.dataset.id);
+      const s=$('ghSzSum');if(s)s.textContent=SIZES.filter(([k])=>o.sizes[k]).map(([k,l])=>l+' '+o.sizes[k]).join(' · ')},
+    mvAdd(id,key){const o=pv[id];o[key]=o[key]||[];o[key].forEach(x=>x.cur=false);o[key].unshift(dated(key==='dayRate'?{cur:true,unit:'Day'}:key==='rates'?{unit:'Day'}:{cur:true,v:''}));save('pv',id);
+      $('ghRec').innerHTML=recordHTML(id);const f=document.querySelector(`#ghRec [data-mv="${key}"][data-i="0"]`);if(f)f.focus()},
+    mvSet(el){const o=pv[el.dataset.id];const x=o[el.dataset.mv][+el.dataset.i];x[el.dataset.k]=el.type==='number'?(el.value===''?'':+el.value):el.value;save('pv',el.dataset.id);
+      if(el.dataset.mv==='email'||el.dataset.mv==='phone')renderPVList()},
+    mvCur(id,key,i){const a=pv[id][key];a.forEach((x,j)=>x.cur=j===i);const [x]=a.splice(i,1);a.unshift(x);save('pv',id);$('ghRec').innerHTML=recordHTML(id)},
+    mvDel(id,key,i){const a=pv[id][key];const was=a[i]&&a[i].cur;a.splice(i,1);if(was&&a[0])a[0].cur=true;save('pv',id);$('ghRec').innerHTML=recordHTML(id)},
+    async pvDel(id,b){if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='Confirm: delete for good';return}
+      for(const k in rt)if(rt[k].pvId===id){rt[k].who=label(pv[id]);rt[k].pvId='';save('rt',k)}
+      await remove('pv',id);sel=null;renderPV()},
+    // rates
+    rtMode(m){rtMode=m;renderRates()},
+    rtSearch(v){rtQ=v;const q=v.trim().toLowerCase();const a=$('ghYour'),b=$('ghVer');if(a)a.innerHTML=yourTable(q);if(b)b.innerHTML=verifiedTable(q)},
+    rate:rateDialog,rateSave,
+    async rateDel(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm: delete';return}await remove('rt',id);closeModal();renderRates()},
+    reset(){pv={};rt={};loaded=false;sel=null;rows=[]}
+  };
+})();

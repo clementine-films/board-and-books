@@ -506,6 +506,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <div class="toast" id="toast"></div>
 <script src="cf-account.js"></script>
 <script src="login.js"></script>
+<script src="home.js"></script>
 <script>
 // ===== SETUP (production defaults) =====
 let P={format:'Digital',sound:'Sync',overlap:2.0,takes:{Digital:5,Film:3},roll:{Sync:2,MOS:1.5},
@@ -1936,24 +1937,24 @@ function emptyState(){return {ECATS:defaultCats(),EL:{},LOCS:{},v:1,P:clone(BASE
 function loadState(o){P=Object.assign(clone(BASEP),o.P||{});CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);ECATS=o.ECATS||defaultCats();EL=o.EL||{};LOCS=o.LOCS||{};SEQ=seqFix(o.SEQ);seqSel=null;applyCats();if(!o.EL||!Object.keys(o.EL).length)migrateEls();elSel=null;elMerges=null;
  selSc=null;selDay=null;selB=null;sdSel=null;scSel=[];for(const k in SUGC)delete SUGC[k]}
 const list=()=>LSget('bb.list',[]);
-function touchList(){const L=list().filter(x=>x.id!==PROD.id);L.unshift({id:PROD.id,title:PROD.title,updated:PROD.updated,sd:PROD.sd?PROD.sd.title:''});LSset('bb.list',L)}
+function touchList(){const L=list().filter(x=>x.id!==PROD.id);L.unshift({id:PROD.id,title:PROD.title,updated:PROD.updated,sd:PROD.sd?(PROD.sd.title||'')+(PROD.sd.draft?' ('+PROD.sd.draft+')':''):''});LSset('bb.list',L)}
 function saveSoon(){if(!PROD)return;clearTimeout(saveT);saveT=setTimeout(saveNow,500)}
 function saveNow(){if(!PROD)return;const st=snapState();const str=JSON.stringify({prod:PROD,st});if(str===lastSaved)return;PROD.updated=Date.now();
  const full=JSON.stringify({prod:PROD,st});lastSaved=JSON.stringify({prod:PROD,st});if(LSset('bb.p.'+PROD.id,JSON.parse(full))){touchList();setSave('Saved on this device')}
- if(ACCT){setSave('Saving to your account…');clearTimeout(acctT);acctT=setTimeout(()=>pushAcct(PROD.id,full),1500)}}
+ if(ACCT){setSave('Saving to your account…');clearTimeout(acctT);const pid=PROD.id;acctT=setTimeout(()=>pushAcct(pid,full),1500)}}
 async function pushAcct(id,full){try{const col=CFAccount.collection('board');if(!col)return;const n=Math.ceil(full.length/180000);const ps=[];
   for(let k=0;k<n;k++)ps.push(col.doc('p_'+id+'_'+k).set({kind:'p',i:k,json:full.slice(k*180000,(k+1)*180000)}));await Promise.all(ps);
-  const o=JSON.parse(full).prod;await col.doc('m_'+id).set({kind:'m',title:o.title,updated:o.updated,n,deleted:false});if(PROD&&PROD.id===id)setSave('Saved to your account')}
+  const o=JSON.parse(full).prod;await col.doc('m_'+id).set({kind:'m',title:o.title,updated:o.updated,n,deleted:false,sd:o.sd?(o.sd.title||'')+(o.sd.draft?' ('+o.sd.draft+')':''):''},{merge:true});if(PROD&&PROD.id===id)setSave('Saved to your account')}
  catch(e){setSave('Saved on this device · account save failed')}}
 async function acctList(){try{const col=CFAccount.collection('board');if(!col)return [];const q=await col.where('kind','==','m').get();return q.docs.map(d=>Object.assign({id:d.id.slice(2)},d.data())).filter(x=>!x.deleted)}catch(e){return []}}
 async function acctGet(id){const col=CFAccount.collection('board');const m=await col.doc('m_'+id).get();if(!m.exists)return null;let j='';for(let k=0;k<(m.data().n||0);k++){const c=await col.doc('p_'+id+'_'+k).get();if(!c.exists)return null;j+=c.data().json}return JSON.parse(j)}
 function setSave(t){const e=document.getElementById('saveSt');if(e)e.textContent=t}
-function openProd(rec){SCN=null;WORK=null;PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
+function openProd(rec){if(window.GroveHome)GroveHome.hide();SCN=null;WORK=null;PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
 async function openById(id){let loc=LSget('bb.p.'+id,null);if(ACCT){try{const a=await acctGet(id);if(a&&(!loc||a.prod.updated>loc.prod.updated))loc=a}catch(e){}}
  if(!loc){toast('That production could not be opened');return}openProd(loc)}
 function newProd(title,st){const prod={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title||'Untitled production',created:Date.now(),updated:Date.now(),sd:null};openProd({prod,st:st||emptyState()});saveNow();return prod}
-function goHome(){if(SCN){scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;scnChrome()}if(PROD)saveNow();PROD=null;closeAdj&&closeAdj();document.querySelector('.wrap').hidden=true;home.hidden=false;LSset('bb.last',null);chrome();renderHome()}
-async function renderHome(){const loc=list();let acc=ACCT?await acctList():[];const m=new Map();loc.forEach(x=>m.set(x.id,Object.assign({where:'device'},x)));acc.forEach(x=>{const l=m.get(x.id);m.set(x.id,Object.assign({},l||{},x,{where:l?'both':'account'}))});
+function goHome(){if(SCN){scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;scnChrome()}if(PROD)saveNow();PROD=null;closeAdj&&closeAdj();document.querySelector('.wrap').hidden=true;home.hidden=true;LSset('bb.last',null);chrome();renderHome()}
+async function renderHome(){if(window.GroveHome){home.hidden=true;return GroveHome.render()}const loc=list();let acc=ACCT?await acctList():[];const m=new Map();loc.forEach(x=>m.set(x.id,Object.assign({where:'device'},x)));acc.forEach(x=>{const l=m.get(x.id);m.set(x.id,Object.assign({},l||{},x,{where:l?'both':'account'}))});
  const rows=[...m.values()].sort((a,b)=>(b.updated||0)-(a.updated||0));
  home.innerHTML=`<div class="hwrap"><h1>Productions</h1><div class="hsub">${ACCT?'Saved to your Clementine Films account and on this device.':'Saved on this device. Sign in to keep them in your account and open them anywhere.'}</div>
  <div class="hnew"><input id="npT" placeholder="New production title" onkeydown="if(event.key==='Enter')mkProd()"><button class="btn or" onclick="mkProd()">Create</button><button class="btn" onclick="openSDImport(true)">From a Script Desk script</button><button class="btn" onclick="newProd('Sample · Half Light',clone(SAMPLE))">Open the sample</button></div>
@@ -2013,9 +2014,9 @@ function delDay(d){d=+d;for(const r of BOARD[d]||[])if(r.t==='STRIP')BONE.push(r
 {const _ss=sdSheet;sdSheet=function(ids){if(!ids.length)return `<div class="hempty">No scenes yet. Add them in the Table view, or bring them in from Script Desk.</div>`;return _ss(ids)}}
 // ---- start
 async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap').hidden=true;home.hidden=true;let started=false;
- const start=()=>{if(started)return;started=true;const last=LSget('bb.last',null);if(last&&LSget('bb.p.'+last,null))openProd(LSget('bb.p.'+last));else{home.hidden=false;renderHome()}};
+ const start=()=>{if(started)return;started=true;renderHome()};
  try{await CFAccount.onChange(u=>{const was=ACCT;ACCT=u||null;
-   if(!ACCT){if(PROD)saveNow();PROD=null;started=false;document.querySelector('.wrap').hidden=true;home.hidden=true;chrome();GroveLogin.show();return}
+   if(!ACCT){if(PROD)saveNow();PROD=null;started=false;if(window.GroveHome){GroveHome.hide();GroveHome.reset()}document.querySelector('.wrap').hidden=true;home.hidden=true;chrome();GroveLogin.show();return}
    GroveLogin.hide();chrome();if(!started)start();else if(!PROD)renderHome();else saveSoon()})}
  catch(e){GroveLogin.offline()}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
