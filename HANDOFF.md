@@ -66,7 +66,7 @@ Proposed build order:
 
 ## Decided Dec 3 (evening)
 - **App name: The Grove.**
-- **Stages:** Pre-Production · Physical Production · Wrap & Post.
+- **Stages:** ~~Pre-Production · Physical Production · Wrap & Post~~ — SUPERSEDED, now five stages (see "Decided Dec 3, late night" at the bottom).
 - **File storage (must work for other people too):** each user chooses Google Drive or a downloadable ZIP. With Drive, a production folder is created and anything that can't be kept on the site is saved there.
 - **Producer Hat's main report is called "The Squeeze"** (contents still to decide with her).
 - **App icon brief:** black background, follows the Script Desk / Shot Plot family (bold italic CF above a flat symbol), evokes the watermark seal, bridges citrus with production-office utility; no cameras, reels, popcorn or standard clapperboards. Concepts shown: A Wedge Board (clementine slice whose segments are strip colors), B Production Binder (3-ring binder, stripboard bars on the cover, clementine leaf as a divider tab), C Crate Stamp (watermark-style seal with a clementine centre). Awaiting her pick.
@@ -96,3 +96,33 @@ The Shotlist Sequencer needs a lot of work, but only after the foundation.
 Questions sent to her: (1) workstream areas vs stage hubs, (2) who The Squeeze is for (herself / director / EP, school or financier), (3) Final Draft format, (4) order: shell + sync fixes first, then printing, then Sequencer.
 
 **Correction from her (Dec 3, 23:01):** The Grove stays organized by STAGES on the surface, because stages are what the industry recognizes. Workstreams are not the top-level navigation. Working answer: stages are the navigation, and inside each stage the work shows up as it matters then. Underneath, each person, location or scene is one record that travels across stages, so nothing is re-entered or split. Script Desk is NOT limited to a "Script" area: the Board and the Sequencer pull the script and data from Script Desk and must keep updating from it, with Script Desk buttons wherever the script is used. The Final Draft import is the fallback when Script Desk isn't used.
+
+Claude's read-back (sent, she agreed): one record per location / cast member / scene that changes its job by stage. Example, a location: Pre-Production = scouting, tech scout, permit; Physical Production = address and map on the call sheet; Wrap & Post = signed release in the wrap book. Nobody re-enters it; nothing is split between hubs.
+
+---
+
+## Decided Dec 3, late night (23:06–23:13) — PLANNING, NOT BUILT
+
+**Goal:** The Grove must work beyond school AND truly work for school.
+
+**Five stages:** Development · Pre-Production · Physical Production · Post-Production · Distribution.
+- **Wrap moves to the end of Physical Production.** Post-Production stands alone.
+- Development holds things like rights, script choice, approvals, packaging, financing plan, grants/crowdfunding, early top-sheet budget and schedule. Distribution holds festival strategy and submissions, sales, deliverables, E&O, marketing materials. (Examples to refine with her, not a final list.)
+
+**Overlapping stages (the core idea; nothing else she's seen captures it):** a production can be active in more than one stage at once (e.g. Post + Distribution; still financing while in Pre-Production).
+- A stage becomes active when she switches it on, OR automatically the first time something in it gets started.
+- With two or more active stages, the production opens on the hub; she clicks where she wants to go. (Replaces "opens on last-used tool".)
+- A stage marked done can always be reopened (changes upstream are common and cascade forward; e.g. reshoots).
+- Productions home card shows every active stage; the stage row highlights all active stages.
+
+**Not rigid:** stages organize, they never gate. Every document is reachable from any screen (one click or ⌘K) regardless of its stage; during production she constantly moves between documents from "different" stages. Active/done only changes what the hub surfaces first; nothing is ever locked.
+
+**Cascade rule (she confirmed this split):**
+- Anything that just displays a shared record updates by itself, with no notice (call sheet address, map, DOOD, etc.).
+- Anything already acted on does NOT change silently (a sent call sheet, a signed release, a permit for the old address). These go to The Squeeze under **"Needs review."**
+
+**Still open:**
+- The Squeeze: who it's for (herself / director / EP, school or financier) and its full contents. Known so far: where we are, active stages, what's creating pressure across overlapping stages, what's good to go, what's not, Needs review.
+- Final Draft import format: .fdx, PDF export, or both.
+- Build order: proposed shell + Script Desk sync fixes first, then Board printing, then the Sequencer. Not yet confirmed.
+- Step 1 mockups must be redone for five stages + overlap before building (mock up first, one round of feedback).
