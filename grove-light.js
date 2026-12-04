@@ -125,6 +125,14 @@
     if(keep&&m&&m.querySelector('.lppk')){const ls=m.querySelector('.ls'),top=ls.scrollTop;m.querySelector('.mbox').innerHTML=inner;const nl=m.querySelector('.ls');nl.scrollTop=top;const qi=m.querySelector('#lpQ');if(document.activeElement&&document.activeElement.id!=='lpQ'){}else{qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
     else{const b=modal(inner);b.classList.add('lpbox');const m2=document.getElementById('mdl');if(m2)m2.onclick=e=>{if(e.target===m2)lpPickDone()}}}
 
+  // ---- G&E chips per shot (same chip library as the plan's grip / modifiers); shown or hidden in Layouts
+  window.gneOn=()=>!(SEQ.lay&&SEQ.lay.gne===false);
+  window.gneCell=(x,big)=>{const have=x.gne||[];const opts=(lib().grip||[]).filter(g=>!have.includes(g));
+    return `<span class="gne" onclick="event.stopPropagation()">${have.map((g,j)=>`<span class="chip">${esc(g)}<b class="cx" onclick="gneDel('${x.id}',${j})">✕</b></span>`).join('')}<select class="lpadd" aria-label="Add G&E" onchange="gneAdd('${x.id}',this.value)"><option value="">+</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}<option value="__new">New…</option></select></span>`};
+  window.gneAdd=(id,v)=>{if(!v)return;if(v==='__new'){const n=prompt('New G&E');if(!n||!n.trim())return render();v=n.trim();if(!lib().grip.includes(v))lib().grip.push(v)}const x=SEQ.shots[id];x.gne=x.gne||[];if(!x.gne.includes(v))x.gne.push(v);render()};
+  window.gneDel=(id,j)=>{SEQ.shots[id].gne.splice(j,1);render()};
+  window.seqLayHTML=()=>`<div class="ph1"><h1>Layouts</h1></div><table class="sqt" style="max-width:640px"><thead><tr><th>Column</th><th>Shot List and shooting order</th></tr></thead><tbody>
+    <tr><td><b>G&amp;E</b></td><td><label class="chk"><input type="checkbox" ${gneOn()?'checked':''} onchange="SEQ.lay=Object.assign({},SEQ.lay,{gne:this.checked});render()"> Show</label></td></tr></tbody></table>`;
   // ---- styles
   const st=document.createElement('style');st.textContent=`
   .lpidw{position:relative}.lpwrap{display:flex;gap:16px;align-items:flex-start}
@@ -140,7 +148,8 @@
   .lp .chip i{font-style:normal;font-weight:900}
   .lp .cx{cursor:pointer;font-size:10px;display:none}.lp .chip:hover .cx{display:inline}.lp .cx.row{display:inline;margin-left:6px;font-size:11px}
   .lpq{width:34px;border:0;border-bottom:1px solid #bdb5a6;font:900 11.5px Lato,sans-serif;color:#111;padding:0}
-  .lpadd{font:700 11px Lato,sans-serif;color:#bd5103;border:1px dashed #bd5103;background:#fff;padding:0 2px;max-width:56px}
+  .lpadd{font:700 11px Lato,sans-serif;color:#bd5103;border:1px dashed #bd5103;background:#fff;padding:0;width:30px}
+  .gne{display:inline-flex;flex-wrap:wrap;align-items:center}
   .lpsrc{font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:1px 4px;max-width:180px}
   .lpt{width:90px;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 3px;background:transparent}.lpt.wide{width:170px}.lpt:hover,.lpt:focus{border-color:#bdb5a6;background:#fff}
   .lpend{white-space:nowrap}
@@ -165,6 +174,7 @@
   .lpln{display:grid;grid-template-columns:30px 1fr 48px;gap:4px 8px;align-items:center;margin-bottom:8px}.lpln .lid.sm{margin-left:0}
   .lpln .mt{display:block;height:9px;background:#ece6db}.lpln .mt span{display:block;height:100%;background:linear-gradient(90deg,#1f6b2a,#d9a400 70%,#b00012)}
   .lpln .pc{font:900 13px Lato,sans-serif;text-align:right}.lpln .pc.over{color:#b00012}.lpln .fx{grid-column:2/4;font-size:11.5px}
+  .gne .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #111;background:#fff;padding:0 5px;margin:0 3px 3px 0;font-size:11.5px;line-height:18px;white-space:nowrap}.gne .cx{cursor:pointer;font-size:10px;display:none}.gne .chip:hover .cx{display:inline}
   .mbox.lpbox{width:460px;max-width:92vw;padding:0}
   .lppk .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #ddd6c9}.lppk .hd .lid.sm{margin-left:0}
   .lppk .hd input{margin-left:auto;width:150px;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:3px 6px}

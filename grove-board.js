@@ -10,7 +10,7 @@
   const enc=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E');
   const TOOLNAV={
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
-    seq:[['Shots',['Shot List','Day Shooting Order']],['Totals',['Scene Totals']],['Lighting',['Lighting Plan']],['Setup',['Timing']],['Check',['Checks']]]};
+    seq:[['Shots',['Shot List','Day Shooting Order']],['Totals',['Scene Totals']],['Lighting',['Lighting Plan']],['Setup',['Timing','Layouts']],['Check',['Checks']]]};
   const FIRST={sched:'Schedule',seq:'Shot List'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
