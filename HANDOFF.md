@@ -124,5 +124,13 @@ Claude's read-back (sent, she agreed): one record per location / cast member / s
 **Still open:**
 - The Squeeze: who it's for (herself / director / EP, school or financier) and its full contents. Known so far: where we are, active stages, what's creating pressure across overlapping stages, what's good to go, what's not, Needs review.
 - Final Draft import format: .fdx, PDF export, or both.
-- Build order: proposed shell + Script Desk sync fixes first, then Board printing, then the Sequencer. Not yet confirmed.
+- The Squeeze is built late (it reads across everything), but the record layer must carry an "acted on" status (sent / signed / filed) from step 1 so the cascade rule and Needs review work.
+
+**Build order — CONFIRMED Dec 3, 23:15** (she may use the Board on a real production in January and wants this done by then; follow the right order, no interim patches):
+1. Shared records (scene, person, location, day, budget line, with "acted on" status) + shell (five stages, overlap, hub, jump to any document from anywhere). Board and Sequencer move in as separate tools; buttons to Script Desk and Shot Plot.
+2. Script Desk sync fixes, built into the new record layer (removals, re-categorizing, later changes).
+3. Board printing (real page breaks in preview, layouts as planned).
+4. Final Draft import fallback.
+5. Sequencer: her in-depth review, then changes.
+6. Call Sheets & DPRs; then budgeting, trackers, on-set paperwork, wrap book, Producer Hat / The Squeeze.
 - Step 1 mockups must be redone for five stages + overlap before building (mock up first, one round of feedback).
