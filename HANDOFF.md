@@ -187,3 +187,10 @@ Arsh uses Honthaner's *The Complete Film Production Handbook* (4th ed., 2010) as
 - Before building: research each union's and permit office's update cadence and confirm with Arsh.
 
 **Build order is unchanged** (see "Build order — CONFIRMED Dec 3, 23:15"). This scope tells step 1 which areas the shell and record layer must make room for.
+
+## Step 1 mockups redone to the agreed scope (Dec 4, 00:20) — awaiting her one round of feedback
+Same canvas (https://claude.ai/artifact/Q53vTeokDeyUwrYvrcJfUS), all four screens updated:
+- Home: account tabs Productions · People Directory · Union & Permit Rules; cards show Script Desk / Shot Plot link per production and save-out (Drive or ZIP); "Due for an update" panel for rule sets (source and dates are placeholders, cadences not yet researched).
+- Hub / stage page: tools now match the scope. Pre-Production = Schedule, Shot List Sequencer, Budget & Books, People, Locations, Clearances & Releases. Physical Production = Call Sheets, DPRs, On-Set Paperwork, Wrap (Distant Location appears only when a production travels, so not on this example). Development = Rights & Chain of Title, Financing Plan. Post = Post Schedule, Credits, Music Cue Sheets. Distribution = Delivery Checklist, Festival Plan. Expenses live in Budget & Books (no separate receipts tile).
+- Document status chips (draft / sent / signed / filed) on People, Locations and Jump to. Needs review includes stale rates.
+- Example production is linked to Script Desk only ("+ Link Shot Plot" in the header); the Sequencer shows typed-in shots.
