@@ -214,3 +214,72 @@ Same canvas (https://claude.ai/artifact/Q53vTeokDeyUwrYvrcJfUS), all four screen
 - **New tool: Production & Set Needs** (listed under Physical Production; items due to order surface in Pre-Production's In progress). Covers the FULL scope in one tool, separated by what each item is for: props, wardrobe, set dressing, expendables, set operations, crafty/catering, vehicles, and **Gear as its own tab**. The gear list feeds the on-set **gear report** to track gear on set.
 - Tracking comes from known data (Script Desk breakdown etc.): what it is, quantity, scenes, days, status, source (buy / rent / borrow / owned). Borrowed items and purchases returned to the vendor (e.g. Amazon) are tracked; a returned purchase's cost goes back to whoever bought it (reimbursement adjusts).
 - Prices: Arsh's current template mixes items with prices; she thinks the tool feeds the budgeting tools rather than living in Budget & Books (to settle when designing). Her template exists but she says it isn't very good: ask for it when designing. Layout to be designed together later; for now it just needs to exist in the shell.
+
+---
+
+## Step 1 BUILD PLAN — ALIGNED Dec 4 (01:00–03:01). Planning, NOT built.
+Canvas: "Save files to" renamed "Save exports and uploads to" (done). Remaining canvas work listed at the bottom. **Do not build until Arsh approves the new mockups.**
+
+### Open answers settled
+- **The Squeeze** is for the production's owners. The creator can give others View (see it) or Edit (run what-ifs, see scenarios, apply). It also pulls dated deadlines from the calendar (e.g. NYU production book due date, a permit fee-waiver deadline). Suggested contents, not yet confirmed: where we are (active stages, time to key dates), readiness by shoot day (location permitted, cast signed, needs sourced, call sheet sent, gear confirmed), what's creating pressure, coming due, Needs review, open what-ifs, printable with a one-page summary.
+- **Calendar deadlines:** today they are only lead times counted back from a shoot day. Add fixed-date deadlines too (both kinds show on the calendar and feed The Squeeze). Step 1.
+- **Final Draft import:** both .fdx and PDF. **Moved INTO step 1** (scene records must accept Script Desk or Final Draft from the start). Reuses Script Desk's reader.
+- **Rate Library display:** every past rate, newest first; one = single number, several = range; the most recent called out, the rest listed with date, production and source; rates over a year old still shown, marked to check.
+- **Production & Set Needs** feeds Budget & Books (makes the budget precise, shows when needs exceed the starting budget).
+
+### Part 1 — where data lives (agreed)
+- Each production is its own shared space with a member list (Drive-folder model). Sensitive parts (pay & deal, personal contact, money) are stored as separate locked records, since free-plan Firestore rules lock whole documents only. Device copy for offline. No migration (test data only).
+- Free plan (Spark) Firestore quota is shared by Script Desk, Shot Plot and The Grove for all users: 1 GiB stored, 50k reads/day, 20k writes/day. Keep reads/writes lean.
+- Team structure AND permissions AND invite screens are built in step 1 (no rebuild later).
+- A linked Script Desk script is kept as a synced copy inside the production (teammates read the copy; Script Desk stays the source).
+- Unbuilt tools show as "Coming" tiles (not clickable).
+- Account-level spaces ship working but empty.
+
+### Part 2 — shared records (agreed)
+Production, scene, person, location, day, shot, deadline, document (draft/sent/signed/filed), budget line placeholder. Acted-on documents keep a snapshot of what was sent, so later changes go to Needs review. Every change records who and when (feeds Review changes).
+
+### Part 3 — shell screens (agreed)
+- **Log-in required.** All black, clearly the hub. Mock two directions: (1) "Open can": open film-can cover full-bleed, cream Clementine Films wordmark, binder icon with sign-in; (2) "Sealed lid": faint embossed lid seal behind a centered card, clementine wedge the only color.
+- **Home tabs:** Productions · People & Vendors · Rate Library · Union & Permit Rules (rules moved back to a tab). Avatar menu: account settings, sign out.
+- **Card:** title, every active stage, your role, Script Desk/Shot Plot links, last opened, "shared by" for others' productions.
+- **Creator vs Owner:** "Creator" badge everywhere members show; others "Owner". Creator's delete/archive applies to the whole team; any other owner's delete = leave, archive = hidden from their Home only. Nobody can remove the creator; the creator can pass the Creator role to another owner. (Replaces "owners can remove the creator".)
+- **Opening a production:** asks "Where you left off" or "Hub"; on team productions also "Review changes" (only if something changed since your last visit: list grouped by tool, who and when, each opens the change). Replaces "2+ active stages opens the hub".
+- **Stages:** Not started / Active / Done, switchable freely. Done never locks anything or changes data; every stage is always clickable; no "Reopen". Turn on is manual. Auto-start stays (no label): a stage becomes Active when something in it is first started, or on its date if dates are set (e.g. Physical Production on the first shoot day). Data feeds every tool regardless of stage state.
+- **Tools in several stages:** one tool, one data set; its tile appears on each stage page it belongs to; the hub shows each tool ONCE, under the latest active stage it belongs to; ⌘K lists it once. Board: Development, Pre-Production, Physical Production. Sequencer: Pre-Production, Physical Production.
+- **Shortcuts:** ⌘K only. No ⌘1–9 (browsers use them).
+- **Saving out:** downloads only; several files at once download as a ZIP. No Drive save-out.
+- **Uploads:** Firebase Storage needs the Blaze plan, so stay free: photos compressed; line art (Shot Plot diagrams, storyboards, maps) shrunk only as far as stays legible at printed size; if it can't fit legibly, an OWNER links it from their Google Drive via Google's file picker (drive.file: The Grove sees only that file). The Grove stores the link + document status; Drive's own sharing decides who can open it. Non-owners are told an owner needs to add it. Setup: enable the Google Picker in the existing "clementine-films" Google Cloud project (believed free, no card; confirm on setup). Open: should The Grove help share the Drive file with members who can access that document?
+- **Production settings:** everything editable any time. Members & access optional; owners reach it any time via a **Share** button in the production header. **Days & dates:** number of shoot days, dates optional; same days as the Board (edit either place). Optional key dates (prep start, picture lock, delivery) feed The Squeeze. Days come from settings or the Board (Script Desk has story days, not shoot days). **Script section:** link one Script Desk script OR upload Final Draft (.fdx or PDF); only one active; uploading while linked asks to replace; a re-upload behaves like a revision.
+
+### Part 4 — Board and Sequencer (agreed)
+- Separate tools that read and write the same scene, cast, location and day records. Board keeps stripboard, Day Schedule, DOOD, Calendar, Schedule Summary, Rules & Validation, Layouts, Strip Colors, Print (incl. Send to Budget & Books); Scene Data and Elements become views of shared records. Sequencer: Shot List, Day Shooting Order, Scene Totals, Lighting Key, Timing, its own Print and its day checks. Step 1 only moves it (review at step 5).
+- Suggested: once a day is sequenced, the Board shows that day's sequenced timing beside its estimate.
+- **Once sequencing starts, the Sequencer leads.** Nothing in the Sequencer is ever reset (order, timing, overrides, notes, linked lines stay with the shot).
+- **Board → Sequencer:** a Board day change waits in the Sequencer with **Accept · Deny · Ignore · Review Board**. Accept moves the shots as one block in her order to where the Board places the scene, outlined until adjusted. Deny keeps the shots and puts the scene back on the Board. Ignore parks it in a **Waiting** list (later changes to the same item update the waiting one; Accept applies the newest); while waiting, the Board shows the scene where the Board placed it with a "Not in the Sequencer yet" mark. Review Board opens the Board with the change highlighted and "Back to Sequencer".
+- **Sequencer → Board:** automatic, with an "Updated from the Sequencer" list (undo per item) and in Review changes. Moving shots across days moves/splits the scene; reordering shots reorders scenes; interleaved shots split the scene even within a day (5 pt 1 → 6 → 5 pt 2).
+- **Split strips:** "14 pt 1", "14 pt 2", each with a small note naming its shots ("pt 1 · 6A–6C") on screen and on the printed stripboard. Eighths divided by the shots' linked lines (screen time if none), rounded to eighths, editable.
+- **Versions:** the Board keeps Versions & History; the Sequencer gets saved versions too. The who-changed-what record is separate and covers every tool.
+
+### Part 5 — Script Desk and Shot Plot links (agreed)
+- Owners link one Script Desk script and any number of Shot Plot plots they have (own or shared with them) in New production or Settings. Header buttons open them; "Open in Script Desk" wherever a scene's script shows.
+- **Script Desk is changed too:** saving a linked script updates the production's copy immediately.
+- **Shot Plot:** first import only when asked, then live. A change touching sequenced shots waits with **Accept · Deny · Ignore · Review Shot Plot** (Ignore: drafts in Shot Plot that aren't ready).
+- **Unlink:** the production keeps what it has, stops updating, editable by hand.
+
+### Part 6 — account-level spaces (agreed)
+All fields optional, editable any time, no new rows for updates. Multi-value fields (address, email, cell, etc.): "+ Add" keeps old values, each stamped with the date added; newest is current by default, any can be marked current. One record can be both Cast and Crew. "Last worked with" (month and year) updates from a production's dates when added, editable.
+- **Cast:** Name, Roles (Main Cast, Day Player, etc.), Cell, Email, Address, Union Status (SAG-AFTRA Member / SAG-AFTRA Eligible / EQUITY / Non-Union), Emergency Contact Name & Relation, Emergency Contact Cell, Sizes (structured: height, weight, shirt, jacket, pants waist & inseam, dress, shoe, hat; collapsed so it doesn't crowd), Notes (dietary, allergies, etc.), Last worked with.
+- **Crew:** Name, Crew roles, Cell, Email, Address, Union Status (Non-Union / IATSE / Teamsters / DGA), Emergency Contact Name & Relation, Emergency Contact Cell, Driver's license (has one: yes/no) + comfort driving, Notes, Day Rate, Last worked with. No license numbers.
+- **Vendors:** Type, Company, Contact, Hours of Operation, Address, Phone, Email, After Hours Contact, Pick Up / Drop Off Schedule, W-9 (checkbox), Insurance Certification (checkbox), Rates, Deposit Required, Payment Type, Last worked with.
+- **Rate Library:** manual entry in step 1. One row per rate: what it's for (person/vendor and/or role/item), amount, unit (hour/day/week/flat/per item), agreement or terms, production, source, as-of date, notes. Fed by crew Day Rate, vendor Rates, manual entries, built-in SAG-AFTRA rates, later Budget & Books; a changed rate adds a new dated row. Views by role/item and by person/vendor.
+  - **Two kinds, never mixed:** **Verified rates** (union scale with source and effective dates) and **Your rates** (what you paid or negotiated). Your rates help prepare a negotiation or estimate what an actor may ask; they NEVER replace or stand in for a verified scale rate. In the pop-up they show separately as past deals.
+- **Union & Permit Rules:** SAG-AFTRA rules and rates in step 1, by RESEARCH (current agreements: Micro-Budget, Ultra Low Budget, Moderate Low Budget, Low Budget, Short Project, Student; rates, key rules, source, effective dates). Bring findings to Arsh before anything goes in. SAG-AFTRA scale rates go into the Rate Library as Verified rates.
+- **Negotiated rates in the budget (proposed):** rates are references, never limits; every line takes any number. The production has an Agreement field ("Not chosen yet" or one agreement). The reference shown is that agreement's verified rate; where an agreement has no set rate (e.g. Micro-Budget, verify in research), no reference and no label show. A label appears ONLY when the number contradicts a verified rate (below that agreement's verified minimum). Agreement requirements unrelated to the rate (required paperwork) go to Needs review, never budget errors.
+
+### Part 7 — code (agreed)
+Small shell + one file per tool loaded on open; offline and installed app keep working; address stays `the-grove`; Board test data not carried over.
+
+### Still to do before building
+1. Canvas: add Log-in (two directions), the opening prompt with Review changes, Production settings (Days & dates, key dates, Script section, Agreement field), Members & access, Home with four tabs and Creator/Owner badges, the Waiting / Accept · Deny · Ignore · Review pattern in the Sequencer, People & Vendors record (dated multi-values, collapsed sizes), Rate Library (Verified vs Your rates). One round of feedback, then approval.
+2. SAG-AFTRA research, reviewed with Arsh.
+3. Then build step 1.
