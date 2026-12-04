@@ -133,4 +133,9 @@ Claude's read-back (sent, she agreed): one record per location / cast member / s
 4. Final Draft import fallback.
 5. Sequencer: her in-depth review, then changes.
 6. Call Sheets & DPRs; then budgeting, trackers, on-set paperwork, wrap book, Producer Hat / The Squeeze.
+
+**Step 1 answers (Dec 3, 23:20):**
+- A production can be one person or a shared team (co-producer, AD, director, DP, script supervisor, gaffer, other roles). Producer has oversight of everything; the director does too. Access (view / edit / comment / none) must be fully flexible and up to the user, since opinions differ on who sees what. (Permissions model still being planned.)
+- A stage page shows its tools plus a short list of what's in progress or needs review in that stage.
+- No existing Board/Sequencer data matters (test samples only), so no migration constraint.
 - Step 1 mockups must be redone for five stages + overlap before building (mock up first, one round of feedback).
