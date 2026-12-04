@@ -149,6 +149,8 @@
 #gHome details.gh-ag2 dt{font-size:11.5px;font-weight:900;text-transform:uppercase;padding:7px 10px 7px 4px;border-top:1px dashed #ddd6c9}
 #gHome details.gh-ag2 dd{margin:0;padding:7px 0;border-top:1px dashed #ddd6c9;font-size:12.5px}
 #gHome details.gh-ag2 .src{font-size:11.5px;padding:0 4px 14px}
+#gHome .gh-vf{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;margin-left:auto;cursor:pointer;white-space:nowrap}
+#gHome .gh-vf+.ar{margin-left:10px}
 #gHome mark{background:#f6d2b0;color:#111;padding:0 1px}
 /* rate dialog */
 .gh-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -169,7 +171,7 @@
   const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['waist','Pants waist'],['inseam','Pants inseam'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
   const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Other'];
 
-  let tab='prod',data=null,pv={},rt={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
+  let tab='prod',data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
   const $=id=>document.getElementById(id);
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -190,7 +192,7 @@
     if(!o)return;o.updated=Date.now();c.doc(kind+'_'+id).set(JSON.parse(JSON.stringify(Object.assign({},o,{kind})))).catch(()=>toast2('Couldn’t save to your account. Check your connection.'))},450)}
   async function remove(kind,id){const c=col();delete (kind==='pv'?pv:rt)[id];if(c)try{await c.doc(kind+'_'+id).delete()}catch(e){}}
   async function loadAccount(){const c=col();if(!c){loaded=true;return}
-    try{const q=await c.get();pv={};rt={};q.docs.forEach(d=>{const o=d.data(),id=d.id.slice(3);if(o.kind==='pv')pv[id]=o;else if(o.kind==='rt')rt[id]=o})}catch(e){}
+    try{const q=await c.get();pv={};rt={};q.docs.forEach(d=>{const o=d.data(),id=d.id.slice(3);if(o.kind==='pv')pv[id]=o;else if(o.kind==='rt')rt[id]=o;else if(d.id==='vf_rules')vf=o.v||{}})}catch(e){}
     loaded=true}
   async function loadData(){if(data)return data;try{const r=await fetch(DATA_URL);data=await r.json()}catch(e){data=null}return data}
   function toast2(t){if(typeof toast==='function')toast(t)}
@@ -341,7 +343,7 @@
       let grp='';const body=rs.map(r=>{const g=r.group!==grp?`<tr class="gh-grp"><td colspan="${2+eff.length}">${esc(r.group)}</td></tr>`:'';grp=r.group;
         return g+`<tr><td><b>${esc(r.label)}</b></td><td>${esc(r.unit[0].toUpperCase()+r.unit.slice(1))}</td>${r.rates.map((v,i)=>`<td class="n ${i===k?'cur':''}">${money(v)}</td>`).join('')}</tr>`}).join('');
       out+=`<div class="gh-ag">${AG_NAMES[a]} Agreement</div><div style="overflow-x:auto"><table>${head}${body}</table></div>
-      <div class="gh-note">${A.note?esc(A.note)+' ':''}P&amp;H ${A.ph.performers_pct}% performers${A.ph.background_pct?' · '+A.ph.background_pct+'% background':''} from ${fmtDate(A.ph.effective)} · Source: <a href="${esc(A.source)}" target="_blank" rel="noopener">SAG-AFTRA rate sheet (${esc(data.source_version)})</a></div>`}
+      <div class="gh-note">${A.note?esc(A.note)+' ':''}P&amp;H ${A.ph.performers_pct}% performers${A.ph.background_pct?' · '+A.ph.background_pct+'% background':''} from ${fmtDate(A.ph.effective)}</div>`}
     if(!q||'micro-budget student'.includes(q)||q.includes('micro')||q.includes('student'))
       out+=`<div class="gh-ag">Micro-Budget and Student Agreements</div><div style="overflow-x:auto"><table><tr><th>Agreement</th><th>Pay</th></tr>
       <tr><td><b>Micro-Budget</b></td><td>${esc(data.rules.MICRO.pay)}</td></tr>
@@ -368,7 +370,7 @@
       <input type="search" placeholder="Search" aria-label="Search rates" value="${esc(rtQ)}" oninput="GroveHome.rtSearch(this.value)" style="width:200px">
       <button class="gh-go" onclick="GroveHome.rate()">+ Add a rate</button></div>
       <div class="gh-rates"><section><div class="gh-sh"><h2 class="gh-sec">Your rates</h2><span>What you paid or negotiated · newest first</span></div><div id="ghYour">${loaded?yourTable(q):'Loading…'}</div></section>
-      <section><div class="gh-sh"><h2 class="gh-sec">Verified rates</h2><span>SAG-AFTRA scale · minimums, read from the official rate sheets</span></div><div id="ghVer">${verifiedTable(q)}</div></section></div></main>`}
+      <section><div class="gh-sh"><h2 class="gh-sec">Verified rates</h2><span>SAG-AFTRA scale minimums</span></div><div id="ghVer">${verifiedTable(q)}</div></section></div></main>`}
   function rateDialog(id){const x=id?rt[id]:{unit:'Day',asof:today()};if(!x)return;const prods=(rows.length?rows:[]).map(r=>r.title);
     const people=Object.entries(pv).sort((a,b)=>label(a[1]).localeCompare(label(b[1])));
     modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">${id?'Edit rate':'Add a rate'}</h2>
@@ -406,17 +408,20 @@
     add('Not covered',Array.isArray(r.excluded)?r.excluded.join(' · '):null);
     return L}
   let ruQ='';const ruOpen=(()=>{try{return JSON.parse(localStorage.getItem('g.rulesOpen')||'{}')}catch(e){return {}}})();
+  function verify(k,el){if(el.checked)vf[k]={at:today()};else delete vf[k];const c=col();if(c)c.doc('vf_rules').set({kind:'vf',v:vf}).catch(()=>toast2('Couldn’t save to your account. Check your connection.'));
+    const t=el.closest('.gh-vf');if(t)t.querySelector('span').textContent=el.checked?'Verified '+fmtDate(vf[k].at):'Verify'}
+  function vfBox(k){const v=vf[k];return `<label class="gh-vf" onclick="event.stopPropagation()"><input type="checkbox" ${v?'checked':''} onchange="GroveHome.verify('${k}',this)"><span>${v?'Verified '+fmtDate(v.at):'Verify'}</span></label>`}
   function ruToggle(k,el){ruOpen[k]=el.open;try{localStorage.setItem('g.rulesOpen',JSON.stringify(ruOpen))}catch(e){}}
   function agSummary(r){const L=['up to '+money(r.budget_max)];
     if(r.runtime_max_min)L.push('up to '+r.runtime_max_min+' min');else if(r.runtime_min_min)L.push('at least '+r.runtime_min_min+' min');
     if(r.filming_days_max)L.push('up to '+r.filming_days_max+' filming days');return L.join(' · ')}
   function hl(t,q){t=esc(t);if(!q)return t;const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp(e,'gi'),m=>'<mark>'+m+'</mark>')}
   function rulesList(){const q=ruQ.trim().toLowerCase();const end=coverEnd();const due=dueList().length;
-    const ags=AG_ORDER.filter(k=>data.rules[k]).map(k=>{const r=data.rules[k];const src=[...(r.sources||[]),...(r.source?[r.source]:[])];
-      const rowsL=ruleRows(r);const text=[AG_NAMES[k],'SAG-AFTRA',agSummary(r),...rowsL.flat(),...src].join(' ').toLowerCase();
+    const ags=AG_ORDER.filter(k=>data.rules[k]).map(k=>{const r=data.rules[k];
+      const rowsL=ruleRows(r);const text=[AG_NAMES[k],'SAG-AFTRA',agSummary(r),...rowsL.flat()].join(' ').toLowerCase();
       if(q&&!text.includes(q))return '';const key='sag.'+k;
-      return `<details class="gh-ag2"${q||ruOpen[key]?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('${key}',this)`}"><summary><span class="nm">${hl(AG_NAMES[k],q)}</span><span class="sm">${hl(agSummary(r),q)}</span><span class="ar"></span></summary>
-        <dl>${rowsL.map(([l,v])=>`<dt>${hl(l,q)}</dt><dd>${hl(v,q)}</dd>`).join('')}</dl><div class="src">Source: ${src.map(x=>hl(x,q)).join(' · ')}</div></details>`}).join('');
+      return `<details class="gh-ag2"${q||ruOpen[key]?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('${key}',this)`}"><summary><span class="nm">${hl(AG_NAMES[k],q)}</span><span class="sm">${hl(agSummary(r),q)}</span>${vfBox(key)}<span class="ar"></span></summary>
+        <dl>${rowsL.map(([l,v])=>`<dt>${hl(l,q)}</dt><dd>${hl(v,q)}</dd>`).join('')}</dl></details>`}).join('');
     const sagMatch=!q||ags||'sag-aftra screen actors guild'.includes(q);
     const unions=sagMatch?`<details class="gh-body"${q||ruOpen.sag?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('sag',this)`}"><summary><span class="nm">SAG-AFTRA</span>
       <span class="sm">Rates effective ${fmtDate(data.effective[0])} through ${fmtDate(end.toISOString())} · ${AG_ORDER.length} agreements</span>${due?'<span class="gh-due">Due for an update</span>':''}<span class="ar"></span></summary>
@@ -469,6 +474,6 @@
     rtSearch(v){rtQ=v;const q=v.trim().toLowerCase();const a=$('ghYour'),b=$('ghVer');if(a)a.innerHTML=yourTable(q);if(b)b.innerHTML=verifiedTable(q)},
     rate:rateDialog,rateSave,
     async rateDel(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm: delete';return}await remove('rt',id);closeModal();renderRates()},
-    reset(){pv={};rt={};loaded=false;sel=null;rows=[]}
+    verify,reset(){pv={};rt={};vf={};loaded=false;sel=null;rows=[]}
   };
 })();
