@@ -232,7 +232,7 @@
     const badge=creator?'<span class="gh-creator">Creator</span>':owner?'<span class="gh-owner">Owner</span>':'';
     const by=creator?'':'Created by '+esc(((r.members||{})[r.creator]||{}).n||((r.members||{})[r.creator]||{}).e||'someone else');
     const team=others>0?`You + ${others} ${others===1?'person':'people'}`:'Just you';
-    const sd=r.settings&&r.settings.sd;const script=sd?'Script Desk · '+esc(sd.title||'')+(sd.draft?' · '+esc(sd.draft):''):'';
+    const sd=r.settings&&r.settings.sd;const script=sd?(sd.kind==='fd'?'Imported script · '+esc(sd.title||sd.file||''):'Script Desk · '+esc(sd.title||'')+(sd.draft?' · '+esc(sd.draft):'')):'';
     return `<div class="gh-card" role="button" tabindex="0" onclick="GroveHome.open('${r.id}',event)" onkeydown="if(event.key==='Enter')GroveHome.open('${r.id}',event)">
      <button class="gh-dots" aria-label="More" onclick="event.stopPropagation();GroveHome.cmenu('${r.id}')">⋯</button>
      ${menuFor===r.id?`<div class="gh-cmenu" onclick="event.stopPropagation()"><button onclick="GroveHome.arch('${r.id}')">${creator?'Archive for everyone':'Hide from my Home'}</button><button class="bad" onclick="GroveHome.del('${r.id}',this)">${creator?'Delete production':'Leave production'}</button></div>`:''}

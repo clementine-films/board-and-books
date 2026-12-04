@@ -8,6 +8,10 @@
   const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const SD_URL='https://clementine-films.github.io/script-desk/',SP_URL='https://clementine-films.github.io/shot-plot/';
   const css=`
+  .gtop .sbt{background:none;border:0;color:#f6efe3;font-size:20px;line-height:1;padding:4px 10px 4px 0;cursor:pointer}
+  .gnoscr{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;background:#fff;border:1px solid #d9d2c4;border-left:4px solid #bd5103;padding:12px 16px;margin-bottom:22px;font-size:14px}
+  .gnoscr a{font-weight:900;color:#bd5103;cursor:pointer;text-decoration:underline}
+  .npfd{display:flex;gap:12px;align-items:baseline;font-size:13px;margin-top:8px}.npfd a{font-weight:900;color:#bd5103;cursor:pointer;text-decoration:underline}
 #gShell{position:fixed;inset:0;z-index:140;background:#fbf9f5;color:#111;font:13px/1.45 Lato,sans-serif;overflow:auto}
 #gShell[hidden]{display:none}
 #gShell a,.gtop a{color:#bd5103;text-decoration:none;cursor:pointer}
@@ -155,7 +159,7 @@
       <div class="gtiles">${show[k].map(tile).join('')}</div>${lists(k)}</section>`).join('');
     const rest=STAGES().filter(([k])=>!active.includes(k)&&(H.isOwner()||toolsIn(k).length));
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header><nav class="gstg">${stageRow(null)}</nav>
-     <main>${active.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px">${big}</div>`:''}
+     <main>${H.isOwner()&&!(H.doc.settings||{}).sd?`<div class="gnoscr"><b>No script yet</b><a onclick="GroveTeam.settings('script')">Link from Script Desk</a><a onclick="GroveScript.pick(GroveShell.handle()).then(r=>{if(r)GroveShell.hub()})">Import a Final Draft file or PDF</a></div>`:''}${active.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px">${big}</div>`:''}
       ${rest.length?`<h2 class="gh2" ${active.length?'':'style="margin-top:0"'}>${active.length?'Other stages':'Stages'}</h2><div class="gother">${rest.map(([k,n])=>`<div><div style="display:flex;align-items:baseline;gap:8px"><a style="font-size:14px;font-weight:900;color:#111" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}</div>
         <div class="l">${toolsIn(k).filter(t=>t.live?H.canSee(t.id):true).map(t=>t.live?`<a onclick="GroveShell.tool('${t.id}')">${e(t.name)}</a>`:`<span>${e(t.name)}</span>`).join(' · ')}</div></div>`).join('')}</div>`:''}
       ${window.GroveTeam?GroveTeam.sharedHTML():''}
@@ -173,7 +177,8 @@
   // ---------- inside a tool: the Board program draws the page, the shell draws the header and stage row
   function toolChrome(){if(!H)return;const top=document.querySelector('.top');if(!top)return;const t=D().tool(GroveBoard.tool());if(!t)return;
     top.hidden=false;top.className='top gtop';
-    top.innerHTML=header([[H.doc.title||'Untitled production','GroveShell.hub()'],[t.name]],true);const lv=H.level(t.id);
+    top.innerHTML=`<button class="sbt" title="Show or hide the menu" aria-label="Show or hide the menu" onclick="GroveShell.side()">☰</button>`+header([[H.doc.title||'Untitled production','GroveShell.hub()'],[t.name]],true);const lv=H.level(t.id);
+    const w=document.querySelector('.wrap');if(w)w.classList.toggle('collapsed',localStorage.getItem('g.side')==='0');
     if(lv==='v'||lv==='c'){const c=top.querySelectorAll('.gcr');const last=c[c.length-1];if(last)last.insertAdjacentHTML('afterend',`<span class="vo">${lv==='v'?'View only':'Comment only'}</span>`)}
     document.body.classList.toggle('gro',lv==='v'||lv==='c');
     let row=$('gStgRow');if(!row){row=document.createElement('nav');row.id='gStgRow';row.className='gstg';top.after(row)}
@@ -265,8 +270,9 @@
        <a style="font-weight:900" onclick="GroveShell.npAdd()">+ Add another place</a></section>
       <section class="f"><span>Starting in</span><div class="gseg">${STAGES().map(([k,n])=>`<button class="${np.start===k?'on':''}" onclick="GroveShell.np('start','${k}',1)">${e(n)}</button>`).join('')}</div></section>
       <section class="f"><div class="opt"><span style="font-weight:900">Script</span><span>Optional</span></div>
-       <div class="box" style="grid-template-columns:1fr"><label><span>Link from Script Desk</span><select onchange="GroveShell.np('sd',this.value)"><option value="">None</option>${(np.scripts||[]).map(s=>`<option value="${e(s.id)}" ${np.sd===s.id?'selected':''}>${e(s.title)}${s.draft?' · '+e(s.draft):''}</option>`).join('')}</select></label>
-       ${np.scripts&&!np.scripts.length?'<div style="font-size:12.5px">No scripts in your Script Desk account yet.</div>':''}</div></section>
+       <div class="box" style="grid-template-columns:1fr"><label><span>Link from Script Desk</span><select onchange="GroveShell.np('sd',this.value);if(this.value)GroveShell.np('fd',null,1)"><option value="">None</option>${(np.scripts||[]).map(s=>`<option value="${e(s.id)}" ${np.sd===s.id?'selected':''}>${e(s.title)}${s.draft?' · '+e(s.draft):''}</option>`).join('')}</select></label>
+       ${np.scripts&&!np.scripts.length?'<div style="font-size:12.5px">No scripts in your Script Desk account yet.</div>':''}
+       <div class="npfd">${np.fd?`<span><b>${e(np.fd.o.file)}</b> · ${np.fd.n} scene${np.fd.n===1?'':'s'}</span><a onclick="GroveShell.np('fd',null,1)">Remove</a>`:`<span>or</span><a onclick="GroveShell.npFd()">Import a Final Draft file (.fdx) or PDF</a>`}</div></div></section>
       <section class="f"><div class="opt"><span style="font-weight:900">Shoot days</span><span>Optional · add later here or in the Schedule</span></div>
        <div class="box"><label><span>Number of days</span><input inputmode="numeric" value="${e(np.days)}" oninput="GroveShell.np('days',this.value)"></label><label><span>First shoot day</span><input type="date" value="${e(np.first)}" onchange="GroveShell.np('first',this.value)"></label></div></section>
       <div class="foot"><button class="go" id="gnGo" onclick="GroveShell.npCreate()">Create production</button><button class="cancel" onclick="GroveShell.home()">Cancel</button><span class="err" id="gnErr"></span></div></div>`;
@@ -275,25 +281,28 @@
   async function npCreate(){const t=(np.title||'').trim();if(!t){$('gnT').focus();$('gnErr').textContent='Type a title first.';return}
     const days=Math.max(0,Math.min(200,parseInt(np.days,10)||0));const go=$('gnGo');go.disabled=true;go.textContent='Creating…';
     const places=np.places.map(p=>({country:p.country.trim(),state:p.state.trim(),city:p.city.trim()})).filter(p=>p.country||p.state||p.city);
-    const sdm=np.sd&&(np.scripts||[]).find(s=>s.id===np.sd);let pid;
+    const sdm=np.sd&&(np.scripts||[]).find(s=>s.id===np.sd);const fd=np.fd||null;let pid;
     try{pid=await D().create({title:t,places,start:np.start,days:days||null,first:np.first||''})}
     catch(x){go.disabled=false;go.textContent='Create production';$('gnErr').textContent=x&&x.code==='permission-denied'?'Your account storage refused it. The new security rules may not be published yet.':'Couldn’t create it. Check your connection.';return}
     np=null;ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
     // starting days, and the first shoot day on the calendar
-    if(days||sdm){const st=emptyState();if(days){st.DAYS={};st.BOARD={};for(let k=1;k<=days;k++){st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};st.BOARD[k]=freshDay()}}
+    if(days||sdm||fd){const st=emptyState();if(days){st.DAYS={};st.BOARD={};for(let k=1;k<=days;k++){st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};st.BOARD[k]=freshDay()}}
       if(np===null&&days&&places)void 0;
       const first=h.doc.settings.first;if(first){st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'New York, NY',lat:40.7128,lng:-74.006,events:[],deadlines:[]},st.P.cal||{},{start:first})}
       await GroveBoard.seed(h,st,{sd:null})}
     if(sdm){try{await GroveBoard.sdLink(h,sdm.id)}catch(x){console.warn('script desk',x)}}
-    hub()}
+    if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x)}}
+    hub();if(fd)GroveScript.done(fd,false)}
 
   window.GroveShell={open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
     tool,home,jump,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
+    async npFd(){const r=await GroveScript.pick(null);if(r&&np){np.fd=r;np.sd='';drawNP()}},
     npAdd(){np.places.push({country:'United States',state:'',city:''});drawNP()},npDel(i){np.places.splice(i,1);drawNP()},
     async setStage(k,v){if(!H||!H.isOwner())return;await H.setStage(k,v);if(view==='hub')hub();else stagePage(stage)},
     scene(k){tool('sched','Scene Data');try{sdSel=k;render()}catch(x){}},
     acct(){document.querySelectorAll('.gtop .menu').forEach(m=>m.hidden=true);GroveHome.settings()},
     async signOut(){await closeCurrent();const el=$('gShell');if(el)el.hidden=true;GroveHome.signOut()},
+    side(){const w=document.querySelector('.wrap');if(!w)return;const c=w.classList.toggle('collapsed');try{localStorage.setItem('g.side',c?'0':'1')}catch(x){}},
     handle:()=>H,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){view=v},hideTool,US,
     async leaveTool(){if(GroveBoard.tool())await GroveBoard.leave()},
     // the sample, as a production of its own

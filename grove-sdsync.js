@@ -37,7 +37,7 @@
   const hasShots=k=>Object.values((SEQ&&SEQ.shots)||{}).some(x=>String(x.sc)===String(k));
   const list=a=>a.length>6?a.slice(0,6).join(', ')+' and '+(a.length-6)+' more':a.join(', ');
 
-  function merge(o){const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
+  function merge(o,lbl){lbl=lbl||'Script Desk';const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
     const names={};for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
     const nextId=()=>Object.keys(CAST).length?Math.max(...Object.keys(CAST).map(Number))+1:1;
     const seen=new Set(),off=new Set(),fresh=new Set();
@@ -63,13 +63,13 @@
       if(!onDay(k)&&!hasShots(k)){for(const id of s.sdEls||s.els||[])off.add(id);removeScene(k);cut.push(k)}else{s.cut=true;held.push(k)}}
     tidy(off,fresh,castGone,moved,elGone);
     for(const k in SUGC)delete SUGC[k];elMerges=null;
-    if(added.length)out.notes.push('Script Desk: new scene'+(added.length>1?'s ':' ')+list(added));
-    if(upd.length)out.notes.push('Script Desk: scene'+(upd.length>1?'s ':' ')+list(upd)+' updated');
-    if(cut.length)out.notes.push('Script Desk: scene'+(cut.length>1?'s ':' ')+list(cut)+' cut');
-    if(held.length)out.notes.push('Script Desk: scene'+(held.length>1?'s ':' ')+list(held)+' cut, still on the schedule');
-    if(moved.length)out.notes.push('Script Desk: moved '+list(moved));
-    if(castGone.length)out.notes.push('Script Desk: cast removed: '+list(castGone));
-    if(elGone.length)out.notes.push('Script Desk: elements removed: '+list(elGone));
+    if(added.length)out.notes.push(lbl+': new scene'+(added.length>1?'s ':' ')+list(added));
+    if(upd.length)out.notes.push(lbl+': scene'+(upd.length>1?'s ':' ')+list(upd)+' updated');
+    if(cut.length)out.notes.push(lbl+': scene'+(cut.length>1?'s ':' ')+list(cut)+' cut');
+    if(held.length)out.notes.push(lbl+': scene'+(held.length>1?'s ':' ')+list(held)+' cut, still on the schedule');
+    if(moved.length)out.notes.push(lbl+': moved '+list(moved));
+    if(castGone.length)out.notes.push(lbl+': cast removed: '+list(castGone));
+    if(elGone.length)out.notes.push(lbl+': elements removed: '+list(elGone));
     out.removed=!!(cut.length||castGone.length||moved.length||elGone.length);return out}
 
   // cast and elements Script Desk no longer tags anywhere. off = elements that just came off scenes,
@@ -99,18 +99,26 @@
     delete S[k];delete SCRIPTS[k];if(String(selSc)===k)selSc=null;MSEL.splice(0,MSEL.length,...MSEL.filter(x=>String(x)!==k))}
 
   // ---- a scene cut in Script Desk that was already scheduled or shot: remove it, or keep it as entered by hand
+  const cutLbl=()=>typeof PROD!=='undefined'&&PROD&&PROD.sd&&PROD.sd.kind==='fd'?'Cut from the new draft':'Cut in Script Desk';
   function cutRemove(k){const s=S[k];const off=new Set(s?(s.sdEls||s.els||[]):[]);removeScene(k);const n=[[],[],[]];tidy(off,new Set(),...n);elMerges=null;render();saveSoon()}
   function cutKeep(k){const s=S[k];if(!s)return;delete s.cut;s.src='hand';delete s.sdEls;render();saveSoon()}
-  {const _sr=stripRow;stripRow=function(r,d,f,i){const h=_sr(r,d,f,i);const s=S[r.sc];return s&&s.cut?h.replace('<div class="set">','<div class="set"><span class="cutmk">Cut in Script Desk</span>'):h}}
+  {const _sr=stripRow;stripRow=function(r,d,f,i){const h=_sr(r,d,f,i);const s=S[r.sc];return s&&s.cut?h.replace('<div class="set">','<div class="set"><span class="cutmk">'+cutLbl()+'</span>'):h}}
   {const _rp=renderPanel;renderPanel=function(E){_rp(E);const s=selSc&&S[selSc];if(!s||!s.cut||selB||selDay)return;const pp=document.getElementById('pp');const hd=pp&&pp.querySelector('.phd');if(!hd)return;
     const K=String(selSc).replace(/'/g,"\\'");const sh=hasShots(selSc);const box=document.createElement('div');box.className='sec cutsec';
-    box.innerHTML=`<b>Cut in Script Desk</b><div class="cutb"><button class="btn danger" onclick="GroveSD.cutRemove('${K}')">${sh?'Remove scene and its shots':'Remove scene'}</button><button class="btn" onclick="GroveSD.cutKeep('${K}')">Keep</button></div>`;hd.after(box)}}
+    box.innerHTML=`<b>${cutLbl()}</b><div class="cutb"><button class="btn danger" onclick="GroveSD.cutRemove('${K}')">${sh?'Remove scene and its shots':'Remove scene'}</button><button class="btn" onclick="GroveSD.cutKeep('${K}')">Keep</button></div>`;hd.after(box)}}
   // ---- cast members can be deleted here unless Script Desk tags them (then they're untagged in Script Desk)
   function delCast(k){for(const sc in S){const s=S[sc];if((s.cast||[]).includes(+k))s.cast=s.cast.filter(x=>x!==+k)}delete CAST[k];castSel=null;render()}
-  {const _cp=castPanel;castPanel=function(){const h=_cp();const k=castSel;if(!h||!CAST[k])return h;if(castScenes(k).some(sc=>S[sc].src==='sd'))return h;
+  const fdOn=()=>typeof PROD!=='undefined'&&PROD&&PROD.sd&&PROD.sd.kind==='fd';
+  {const _cp=castPanel;castPanel=function(){const h=_cp();const k=castSel;if(!h||!CAST[k])return h;
+    if(fdOn()&&CAST[k].sd)return h+`<div class="sec"><b>From the imported script</b><div class="cutb"><button class="btn sm" onclick="GroveBoard.castAs('${k}','dp')">Make Day Player</button><button class="btn sm" onclick="if(this.dataset.ok){GroveBoard.castAs('${k}','x')}else{this.dataset.ok=1;this.textContent='Confirm: not a character'}">Not a character</button></div></div>`;
+    if(castScenes(k).some(sc=>S[sc].src==='sd'))return h;
     return h+`<div class="sec"><button class="btn sm danger" onclick="if(this.dataset.ok){GroveSD.delCast('${k}')}else{this.dataset.ok=1;this.textContent='Confirm: remove from every scene'}">Delete cast member</button></div>`}}
   {const st=document.createElement('style');st.textContent=`.cutmk{display:inline-block;background:#111;color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:1px 5px;border-radius:3px;margin-right:6px;vertical-align:1px}
-    .cutsec{background:#fff4ec;border-left:4px solid #bd5103}.cutsec .cutb{display:flex;gap:8px;margin-top:8px}`;document.head.appendChild(st)}
+    .cutsec{background:#fff4ec;border-left:4px solid #bd5103}.cutb{display:flex;gap:8px;margin-top:8px}`;document.head.appendChild(st)}
 
+  // a Day Player made from imported cast can go back to Cast
+  {const _ep=elPanel;elPanel=function(){const h=_ep();const e=EL[elSel];if(!h||!e||e.cat!=='Day Players'||!fdOn())return h;
+    const key=GroveBoard.fdKey(e.name);if(((PROD.fdc||{})[key])!=='dp')return h;
+    return h+`<div class="sec"><button class="btn sm" onclick="GroveBoard.castAs('${key.replace(/'/g,"\\'")}',null)">Move back to Cast</button></div>`}}
   window.GroveSD={hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast};
 })();

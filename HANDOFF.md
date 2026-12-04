@@ -481,6 +481,15 @@ Arsh (15:44): no screenshots for this step; build, test, push.
 - Print buttons on the Day Schedule, DOOD and Summary tabs now print through the same pages (`prQuick`), leaving Print & Reports settings untouched.
 - Not checked: Safari's handling of mixed portrait/landscape in one file (uses the first page's orientation as the default size). Wide DOODs with many days aren't split across pages sideways yet.
 
+## Dec 4 (16:20–) — Step 4 Final Draft import + fixes: BUILT and LIVE
+- `grove-script.js`: Script Desk's own reader copied (parseFDX, parsePDF, paginate, headEl…; pdf.js in `vendor/`, loaded only for PDFs) + Script Desk's scene/eighths measuring, so numbers and eighths match Script Desk exactly. Output has the Script Desk link shape and goes through the SAME merge (`GroveSD.merge(o,'Script')`): the import is the production's script source `link.sd={id:'fd',kind:'fd',title,file}`; a re-import = a revision (scenes updated/added/cut, "Cut from the new draft" tag, "Before new script draft" version).
+- Entry points: hub strip "No script yet · Link from Script Desk · Import a Final Draft file or PDF" (owners, only while no script); New production (Script Desk OR file); Settings → Script (import / import a new draft / unlink; switching between Script Desk and a file asks first). After an import: "Script imported" message pointing to Script Desk for the full breakdown. Home card: "Imported script · title".
+- Speaking characters become cast. For IMPORTED scripts only, the cast panel has **Make Day Player** / **Not a character**; choices are remembered by character name in `link.fdc` ({NAME:'dp'|'x'}) and applied on every re-import (`fdChoices` before merge). A Day Player made that way has **Move back to Cast**. Script Desk-linked scripts still re-categorize in Script Desk.
+- VFX removed from scene time (P.elem 'Visual effects' dropped, also from existing productions on load).
+- **Bug fixed (Arsh's Room Tone):** scenes listed cast IDs 1, 2 with no cast records → Day Schedule tab and print threw. `castFix()` (start of `evaluate`) now creates a record with a blank name for any cast ID a scene lists.
+- **Sidebar toggle restored** (☰ left of the mark inside tools; lost when the shell replaced the old header in step 1). Remembered on the device (`g.side`).
+- **Flagged for later (Arsh, Dec 4):** wide DOODs with many shoot days still run off the right edge in print; no sideways page split yet.
+
 ## NEXT SESSION — start here
-Steps 2 and 3 are DONE (above). Next: step 4 (Final Draft import + a script entry point on the hub, VFX out of scene time with the Board work), step 5 (Sequencer review with her notes above). Polish items wait for the very end.
+Steps 2, 3 and 4 are DONE (above). Next: step 5 (Sequencer review with her notes above). Polish items wait for the very end.
 Test setup to rebuild in the cloud workspace: firebase-tools + the Firestore/Auth emulators with `firestore.rules`, Playwright driving `/usr/bin/google-chrome`, `window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}`, fonts from @fontsource (see "Two-account test" above).

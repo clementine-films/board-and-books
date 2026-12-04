@@ -133,7 +133,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
 
   // =====================================================================
   // Production settings (owners)
-  function settings(){enter(()=>{view='settings';drawSettings()})}
+  function settings(at){enter(()=>{view='settings';drawSettings();if(at)setTimeout(()=>{const x=document.getElementById('gs_'+at);if(x)x.scrollIntoView({block:'start'})},60)})}
   function drawSettings(){if(!H.isOwner()){S().hub();return}const st=H.doc.settings||{};const sd=linkSd();
     const places=(H.doc.places&&H.doc.places.length?H.doc.places:[{country:'United States',state:'',city:''}]);
     const days=dayInfo();const cal=calOf();const kd=st.keyDates||{};
@@ -155,9 +155,14 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
           <select onchange="GroveTeam.dl(${i},'kind',this.value,1)" aria-label="Kind"><option value="f" ${x.fixed?'selected':''}>Fixed date</option><option value="s" ${x.fixed?'':'selected'}>Counted from a shoot day</option></select>
           ${x.fixed?`<input type="date" value="${e(x.fixed)}" onchange="GroveTeam.dl(${i},'fixed',this.value,1)" aria-label="Date">`:`<input style="width:56px" inputmode="numeric" value="${e(x.days)}" onchange="GroveTeam.dl(${i},'days',this.value,1)" aria-label="Days"><select onchange="GroveTeam.dl(${i},'biz',this.value,1)" aria-label="Kind of days"><option value="b" ${x.biz?'selected':''}>business days</option><option value="c" ${x.biz?'':'selected'}>calendar days</option></select><span>before</span><select onchange="GroveTeam.dl(${i},'day',this.value,1)" aria-label="Shoot day">${(days.length?days:[{k:1}]).map(d=>`<option value="${e(d.k)}" ${String(x.day)===String(d.k)?'selected':''}>Day ${e(d.k)}</option>`).join('')}</select>`}
           <span class="gt-when">${dueOf(x,days)}</span><button class="gt-x" aria-label="Remove this deadline" onclick="GroveTeam.dlDel(${i})">×</button></div>`).join('')||'<div class="gt-note">None yet.</div>'}</div>`,'Shown on the calendar')}
-     ${sec('script','Script',sd?`<div class="gt-linked"><div><b>Script Desk · ${e(sd.title||'Untitled')}</b><div>${e([sd.draft,sd.at?'updated '+new Date(sd.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · '))}</div></div>
-        <a class="gt-wb" style="color:#111;font-weight:700" href="https://clementine-films.github.io/script-desk/" target="_blank" rel="noopener">Open in Script Desk</a><button class="gt-lk gt-u" onclick="GroveTeam.unlink()">Unlink</button></div>`:
-        `<label class="gt-f" style="max-width:520px">Link from Script Desk<select id="gtSd" onchange="GroveTeam.link(this.value)"><option value="">Choose a script…</option></select></label><div class="gt-note" id="gtSdN"></div>`)}
+     ${sec('script','Script',sd&&sd.kind==='fd'?`<div class="gt-linked"><div><b>Imported · ${e(sd.title||sd.file||'Script')}</b><div>${e([sd.file,sd.at?'imported '+new Date(sd.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · '))}</div></div>
+        <button class="gt-wb" onclick="GroveTeam.importFd()">Import a new draft</button><button class="gt-lk gt-u" onclick="GroveTeam.unlink()">Unlink</button></div>
+        <label class="gt-f" style="max-width:520px;margin-top:12px">Switch to a Script Desk script<select id="gtSd" onchange="GroveTeam.link(this.value)"><option value="">Choose a script…</option></select></label><div class="gt-note" id="gtSdN"></div>`:
+        sd?`<div class="gt-linked"><div><b>Script Desk · ${e(sd.title||'Untitled')}</b><div>${e([sd.draft,sd.at?'updated '+new Date(sd.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · '))}</div></div>
+        <a class="gt-wb" style="color:#111;font-weight:700" href="https://clementine-films.github.io/script-desk/" target="_blank" rel="noopener">Open in Script Desk</a><button class="gt-lk gt-u" onclick="GroveTeam.unlink()">Unlink</button></div>
+        <div class="gt-row" style="margin-top:12px"><button class="gt-wb" onclick="GroveTeam.importFd()">Import a Final Draft file or PDF instead</button></div>`:
+        `<label class="gt-f" style="max-width:520px">Link from Script Desk<select id="gtSd" onchange="GroveTeam.link(this.value)"><option value="">Choose a script…</option></select></label><div class="gt-note" id="gtSdN"></div>
+        <div class="gt-row" style="margin-top:12px;align-items:center"><span class="gt-note" style="margin:0">or</span><button class="gt-wb" onclick="GroveTeam.importFd()">Import a Final Draft file (.fdx) or PDF</button></div>`)}
      ${sec('stages','Stages',D().STAGES.map(([k,n])=>{const s=(H.doc.stages||{})[k]||'off';const b=(v,l,c)=>`<button class="${s===v?c:''}" aria-pressed="${s===v}" onclick="GroveTeam.stage('${k}','${v}')">${l}</button>`;
         return `<div class="gt-stg"><b>${e(n)}</b><span class="gsw" role="group" aria-label="${e(n)} status">${b('off','Not started','on-n')}${b('on','Active','on-a')}${b('done','Done','on-d')}</span></div>`}).join(''))}
      <section class="gt-box" id="gs_arch"><div class="gt-bh"><h2>Archive or delete</h2></div>
@@ -166,7 +171,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
         `<div><span class="gt-tag">Owner</span> ${e(cName)} created this production. These only affect you.</div>
         <div class="gt-row"><button class="gt-wb" onclick="GroveTeam.hide()">Hide from my Home</button><button class="gt-rd" id="gtDel" onclick="GroveTeam.leave()">Leave production</button></div>`}</section>
     </div></div>`);
-    if(!sd)fillScripts()}
+    if(!sd||sd.kind==='fd')fillScripts()}
   async function fillScripts(){const sel=$('gtSd');if(!sel)return;try{const col=CFAccount.collection('scriptdesk');const [a,b]=await Promise.all([col.where('kind','==','m').get(),col.where('kind','==','lm').get()]);
       const ls={};b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());const L=a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0));
       if(!$('gtSd'))return;sel.innerHTML='<option value="">Choose a script…</option>'+L.map(m=>`<option value="${e(m.id)}">${e(m.title||'Untitled')}${ls[m.id].draft?' · '+e(ls[m.id].draft):''}</option>`).join('');
@@ -213,7 +218,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   function dlAdd(){const c=calOf();putCal({deadlines:(c.deadlines||[]).concat([{name:'',fixed:new Date().toISOString().slice(0,10),days:5,biz:true,day:1}])});setTimeout(drawSettings,30)}
   function dlDel(i){const c=calOf();const L=(c.deadlines||[]).slice();L.splice(i,1);putCal({deadlines:L});setTimeout(drawSettings,30)}
   function unlink(){GroveBoard.sdUnlink(H);setTimeout(drawSettings,30)}
-  async function link(id){if(!id)return;const n=$('gtSdN');if(n)n.textContent='Linking…';try{await GroveBoard.sdLink(H,id)}catch(x){if(n)n.textContent='That script couldn’t be loaded. Open it in Script Desk, then try again.';return}drawSettings()}
+  async function importFd(){const r=await GroveScript.pick(H);if(r)setTimeout(drawSettings,60)}
+  async function link(id){if(!id)return;const cur=linkSd();if(cur&&cur.kind==='fd'&&!(await GroveScript.ask('<h3>Switch to Script Desk?</h3><p>This Script Desk script replaces the imported file. Scenes, schedule and shots stay; scenes are updated from Script Desk.</p>','Switch','Cancel'))){const s=$('gtSd');if(s)s.value='';return}const n=$('gtSdN');if(n)n.textContent='Linking…';try{await GroveBoard.sdLink(H,id)}catch(x){if(n)n.textContent='That script couldn’t be loaded. Open it in Script Desk, then try again.';return}drawSettings()}
   async function stage(k,v){await H.setStage(k,v);drawSettings()}
   async function archive(){await D().archive(H.id,!H.doc.arch);if(!H.doc.arch)S().home();else drawSettings()}
   let armed=0;function arm(id,t){if(Date.now()-armed<4000){armed=0;return true}armed=Date.now();const b=$(id);if(b)b.textContent=t;return false}
@@ -441,6 +447,6 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   {const _sd=window.startDrag;if(typeof _sd==='function')startDrag=function(){if(document.body.classList.contains('gro'))return;return _sd.apply(this,arguments)}}
 
   {const _o=GroveShell.open,_h=GroveShell.home;GroveShell.open=function(){stopListen();view=null;return _o.apply(this,arguments)};GroveShell.home=function(){stopListen();view=null;return _h.apply(this,arguments)}}
-  window.GroveTeam={settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,dayDate,keyDate,dl,dlAdd,dlDel,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
+  window.GroveTeam={importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,dayDate,keyDate,dl,dlAdd,dlDel,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
     roleSet,addRole,level,remove,passCreator,personSet,personRole,backToRole,invite,copyInv,cancelInv,letIn,decline,shareDoc,docLevel,changed,sharedHTML,afterHub,doc,docPost,redraw,join};
 })();
