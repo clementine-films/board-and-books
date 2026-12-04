@@ -95,7 +95,8 @@
     H.on=fn=>{H._subs.push(fn);return ()=>{H._subs=H._subs.filter(f=>f!==fn)}};
     const emit=(ids,src)=>H._subs.forEach(f=>{try{f(ids,src)}catch(e){console.error(e)}});
 
-    function take(d){const o=d.data();const r={id:d.id,ar:o.ar,w:o.w||[],t:o.t,d:o.d,n:o.n||0,up:tms(o.up)||Date.now(),by:o.by||'',x:!!o.x};
+    function take(d){const o=d.data();let dd=o.d;if(typeof o.dj==='string')try{dd=JSON.parse(o.dj)}catch(e){dd=null}
+      const r={id:d.id,ar:o.ar,w:o.w||[],t:o.t,d:dd,n:o.n||0,up:tms(o.up)||Date.now(),by:o.by||'',x:!!o.x};
       const cur=H.records.get(d.id);if(H._q.has(d.id)||(cur&&cur._fly))return null; // a newer edit of ours is still on its way
       if(r.n&&!r.d)r._parts=true;H.records.set(d.id,r);return d.id}
     async function fillParts(ids){for(const id of ids){const r=H.records.get(id);if(!r||!r._parts)continue;let j='';
@@ -146,7 +147,8 @@
       for(const r of items){r._fly=true;const ref=recs.doc(r.id);const out={ar:r.ar,w:r.w,t:r.t,up:ts(),by:uid,x:r.x};
         const j=r.x?'':JSON.stringify(r.d);
         // a record too large for one document is kept in pieces, written once the record itself exists
-        if(j.length>700000){out.d=null;out.n=Math.ceil(j.length/700000);big.push([ref,j])}else{out.d=r.x?null:r.d;out.n=0}
+        // kept as text: Firestore refuses lists inside lists, which scripts and boards use
+        if(j.length>700000){out.d=null;out.dj=null;out.n=Math.ceil(j.length/700000);big.push([ref,j])}else{out.d=null;out.dj=r.x?null:j;out.n=0}
         b.set(ref,out);if(++n>=450)await commit();
         const L=touched.get(r.ar)||[];L.push(r.id);touched.set(r.ar,L)}
       // who changed what: one entry per area per save
@@ -176,14 +178,22 @@
         else for(const a of H.areas())try{add(await act.where('ar','==',a).where('at','>',at).get())}catch(e){}}catch(e){}
       return out.sort((a,b)=>b.at-a.at)};
 
-    // ---- comments (UI comes once the mockup is approved)
+    // ---- comments and replies. on = the item (sc:9, day:3, cast:1, shot:<id>, light:A; '' = the whole tool),
+    // parent = the comment a reply belongs to, men = people flagged with @name
+    const cdata=d=>{const o=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},o,{at:tms(o.at)||Date.now()})};
     H.comments={
-      listen(ar,cb){const q=PROD(pid).collection('com').where('ar','==',ar);return q.onSnapshot(s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data(),{at:tms(d.data().at)}))),()=>cb([]))},
-      add(ar,on,text,parent){if(!H.canTalk(ar))return null;const ref=PROD(pid).collection('com').doc();
-        ref.set({ar,on:on||'',text:String(text).slice(0,4000),by:uid,who:nameOf(uid),role:(H.member()||{}).r||'',at:ts(),res:false,parent:parent||''});return ref.id},
-      edit(id,text){return PROD(pid).collection('com').doc(id).update({text:String(text).slice(0,4000),edited:ts()})},
+      listen(ar,cb){const q=PROD(pid).collection('com').where('ar','==',ar);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
+      add(ar,on,text,parent,men){if(!H.canTalk(ar))return null;const ref=PROD(pid).collection('com').doc();
+        ref.set({ar,on:on||'',text:String(text).slice(0,4000),by:uid,who:nameOf(uid),role:(H.member()||{}).r||'',at:ts(),res:false,parent:parent||'',men:(men||[]).slice(0,50)}).catch(e=>console.warn('comment',e));return ref.id},
+      edit(id,text,men){return PROD(pid).collection('com').doc(id).update({text:String(text).slice(0,4000),men:(men||[]).slice(0,50),edited:ts()})},
       resolve(id,v){return PROD(pid).collection('com').doc(id).update({res:!!v,resBy:uid,resAt:ts()})},
-      remove(id){return PROD(pid).collection('com').doc(id).delete()}};
+      // a comment whose replies belong to others stays as "deleted" so the thread still reads
+      blank(id){return PROD(pid).collection('com').doc(id).update({text:'',men:[],del:true})},
+      remove(id){return PROD(pid).collection('com').doc(id).delete()},
+      // comments that flag me, in the areas I can see, since a time (for Review changes)
+      async mentions(t){const out=[];for(const a of H.areas()){const tt=tool(a);if(!tt||!tt.live)continue;
+        try{const q=await PROD(pid).collection('com').where('ar','==',a).get();q.docs.forEach(d=>{const c=cdata(d);
+          if(c.by!==uid&&(c.men||[]).includes(uid)&&c.at>(t||0)&&!c.del)out.push(c)})}catch(e){}}return out}};
 
     H.close=async()=>{try{await H.flush()}catch(e){}H._ls.forEach(u=>{try{u()}catch(e){}});H._ls=[];H._subs=[]};
     return H}

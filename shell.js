@@ -182,7 +182,10 @@
     H.on(ids=>{if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
       if(ids.includes('$prod')){if(view==='hub'&&!$('gShell').hidden)hub();else if(view==='stage'&&!$('gShell').hidden)stagePage(stage);else if(GroveBoard.tool())toolChrome()}});
     const w=GroveBoard.where(pid);const team=(H.doc.memberIds||[]).length>1;
-    let changes=[];if(team&&H.lastVisit())changes=await H.changesSince(H.lastVisit());
+    let changes=[];if(team&&H.lastVisit()){changes=await H.changesSince(H.lastVisit());
+      // comments that flag me with @name
+      const men=await H.comments.mentions(H.lastVisit());
+      changes=changes.concat(men.map(c=>({ar:c.ar,on:c.on||'',men:true,who:c.who,at:c.at,notes:['Mentioned you'+(c.on&&window.GroveComments?' on '+GroveComments.short(c.on):'')+': “'+String(c.text).slice(0,90)+(c.text.length>90?'…':'')+'”']}))).sort((a,b)=>b.at-a.at)}
     if(!w&&!changes.length){hub();H.markSeen();return}
     hub();prompt(w,changes)}
   function prompt(w,changes){const t=w&&D().tool(w.tool);
@@ -195,10 +198,11 @@
   function closePrompt(){const b=$('gPrompt');if(b)b.remove();if(H)H.markSeen()}
   function resume(){const b=$('gPrompt');const w=b&&b._w;closePrompt();if(w)tool(w.tool,w.page)}
   function review(){const b=$('gPrompt');if(!b)return;const ch=b._changes||[];const by={};
-    ch.forEach(c=>{const k=c.ar==='base'?'Scenes, days, cast & locations':(D().tool(c.ar)||{name:c.ar}).name;(by[k]=by[k]||[]).push(c)});
-    b.querySelector('.bx').innerHTML=`<h2>Changes since your last visit</h2>${Object.entries(by).map(([k,L])=>`<div class="grp">${e(k)}</div>${L.slice(0,30).map(c=>`<button class="ch" onclick="GroveShell.openChange('${e(c.ar)}')"><span>${e(c.notes&&c.notes.length?c.notes.join('; '):c.n+' item'+(c.n===1?'':'s')+' changed')}</span><span class="w">${e(c.who||'')} · ${e(when(c.at))}</span></button>`).join('')}`).join('')}
+    ch.forEach((c,i)=>{c.i=i;const k=c.men?'Mentions':c.ar==='base'?'Scenes, days, cast & locations':(D().tool(c.ar)||{name:c.ar}).name;(by[k]=by[k]||[]).push(c)});
+    b.querySelector('.bx').innerHTML=`<h2>Changes since your last visit</h2>${Object.entries(by).map(([k,L])=>`<div class="grp">${e(k)}</div>${L.slice(0,30).map(c=>`<button class="ch" onclick="GroveShell.openChange(${c.i})"><span>${e(c.notes&&c.notes.length?c.notes.join('; '):c.n+' item'+(c.n===1?'':'s')+' changed')}</span><span class="w">${e(c.who||'')} · ${e(when(c.at))}</span></button>`).join('')}`).join('')}
       <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="op" style="padding:8px 14px;font-size:13px" onclick="GroveShell.closePrompt()">Done</button></div>`}
-  function openChange(ar){closePrompt();if(ar==='seq')tool('seq');else tool('sched')}
+  function openChange(i){const b=$('gPrompt');const c=b&&(b._changes||[])[i];closePrompt();if(!c)return;const t=c.ar==='seq'?'seq':'sched';tool(t);
+    if(c.men&&window.GroveComments)GroveComments.show(t,c.on)}
 
   function tool(id,pg){const t=D().tool(id);if(!t||!t.live||!H)return;const b=$('gPrompt');if(b)b.remove();
     $('gShell').hidden=true;GroveBoard.show(H,id,pg)}
