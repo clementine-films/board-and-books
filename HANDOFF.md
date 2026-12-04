@@ -396,3 +396,4 @@ Canvas files to follow for LAYOUT (slug bad2f6ff-2b31-413a-91bc-f7417ef33cc7, re
 **Next:** her look at the real screens → merge to main + push (bump sw cache) → comments → Settings → Members & access/invites → Sequencer incoming changes → two-account test.
 
 - Dec 4 06:40: Producer Hat button made smaller (30 px tall, not full strip height) and orange #bd5103 with white text (branch `step1-shell`).
+- Dec 4 06:44: Producer Hat label now EB Garamond on the hub too (a general #gShell button rule was overriding it). Arsh approved the real screens → merged to main, LIVE.
