@@ -54,7 +54,7 @@
   function incoming(write){st();const P=placement();const out=[];
     // the first time: take what the Sequencer has as agreed, so any difference shows as a change from the Schedule
     if(write&&!SEQ.lastP){SEQ.lastP={};SEQ.lastO={};for(const sc in P){SEQ.lastP[sc]=sig(P[sc]);if(P[sc].size===1&&SEQ.base[sc]==null)SEQ.base[sc]=[...P[sc]][0]}for(const d in SEQ.days)SEQ.lastO[d]=seqOrder(d).join('|')}
-    for(const sc in P){if(!S[sc])continue;const cur=bday(sc);
+    for(const sc in P){if(!S[sc])continue;const cur=bday(sc);if(isSplit(sc)){if(write){SEQ.base[sc]=cur;delete SEQ.inc[sc];delete SEQ.wait[sc]}continue}
       if(SEQ.base[sc]==null){if(write)SEQ.base[sc]=cur;continue}
       if(cur!==SEQ.base[sc]){if(write&&!SEQ.inc[sc])SEQ.inc[sc]=who();out.push({sc,from:SEQ.base[sc],to:cur,n:[...P[sc]].reduce((a,d)=>a+SEQ.days[d].rows.filter(r=>r.t!=='BAN'&&SEQ.shots[r.id]&&String(SEQ.shots[r.id].sc)===sc).length,0),wait:!!SEQ.wait[sc],w:SEQ.inc[sc]||{}})}
       else if(write){delete SEQ.inc[sc];delete SEQ.wait[sc];
@@ -89,19 +89,44 @@
     if(d==='bone'){BONE.push(item.sc);return}const rows=BOARD[d]=BOARD[d]||freshDay();
     if(after!=null){let i=-1;if(after===''){i=rows.findIndex(r=>r.t==='STRIP');if(i<0)i=rows.findIndex(r=>r.t==='WRAP')}else{const k=rows.findIndex(r=>r.t==='STRIP'&&String(r.sc)===after);if(k>=0)i=k+1}if(i>=0){rows.splice(i,0,item);return}}
     let i=rows.findIndex(r=>r.t==='WRAP');if(i<0)i=rows.findIndex(r=>r.t==='END');if(i<0)i=rows.length;rows.splice(i,0,item)}
+  // runs: each unbroken run of one scene's shots in a day's shooting order (banners don't break a run), in day order.
+  // A scene with more than one run is split on the Schedule into parts (pt 1, pt 2…), one strip per run.
+  function runs(){const out={};const ds=Object.keys(SEQ.days).map(Number).sort((a,b)=>a-b);
+    for(const d of ds){let cur=null;for(const r of SEQ.days[d].rows||[]){if(r.t==='BAN')continue;const sh=SEQ.shots[r.id];if(!sh)continue;const sc=String(sh.sc);
+        if(cur&&cur.sc===sc)cur.ids.push(sh.id);else{cur={sc,d:String(d),ids:[sh.id]};(out[sc]=out[sc]||[]).push(cur)}}}
+    for(const sc in out)out[sc].forEach((u,i)=>u.pt=out[sc].length>1?i+1:0);return out}
+  const ukey=(sc,pt)=>pt?sc+'#'+pt:String(sc);const rkey=r=>ukey(String(r.sc),r.pt||0);
+  const ulabel=k=>{const [sc,pt]=k.split('#');return `Sc ${sc}${pt?' pt '+pt:''}`};
   // put a day's strips in the Sequencer's scene order (banners keep their places)
-  function seqOrder(d){const sd=SEQ.days[d];if(!sd)return [];const o=[];for(const r of sd.rows){if(r.t==='BAN')continue;const sh=SEQ.shots[r.id];if(sh&&!o.includes(String(sh.sc)))o.push(String(sh.sc))}return o}
-  function reorder(d,quiet){const rows=BOARD[d];if(!rows)return null;const want=seqOrder(d).filter(sc=>bday(sc)===String(d));if(want.length<2)return null;
-    const slots=[];rows.forEach((r,i)=>{if(r.t==='STRIP'&&want.includes(String(r.sc)))slots.push(i)});const have=slots.map(i=>String(rows[i].sc));
-    if(have.join('|')===want.join('|'))return null;const k=have.findIndex((x,i)=>x!==want[i]);const moved=want[k],beforeOf=have[k];
-    const items=Object.fromEntries(slots.map(i=>[String(rows[i].sc),rows[i]]));slots.forEach((i,j)=>rows[i]=items[want[j]]);
-    return quiet?null:`Sc ${moved} moved before Sc ${beforeOf} on Day ${d}`}
+  function seqOrder(d){const R=runs(),o=[];for(const sc in R)for(const u of R[sc])if(u.d===String(d))o.push(u);
+    const pos=u=>(SEQ.days[d].rows||[]).findIndex(r=>r.id===u.ids[0]);return o.sort((a,b)=>pos(a)-pos(b)).map(u=>ukey(u.sc,u.pt))}
+  // make the Schedule's strips match the Sequencer's runs for scenes that are (or were) split
+  function splitSync(){const R=runs();const was=new Set();for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&r.pt)was.add(String(r.sc));
+    const sigNow=JSON.stringify(Object.keys(R).filter(sc=>R[sc].length>1||was.has(sc)).sort().map(sc=>[sc,R[sc].map(u=>[u.d,u.ids])]));
+    if(SEQ.lastSplit===sigNow)return null;SEQ.lastSplit=sigNow;const touched=[];
+    for(const sc of new Set([...was,...Object.keys(R).filter(sc=>R[sc].length>1)])){if(!S[sc])continue;const U=R[sc]||[];
+      const keep={};for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&String(r.sc)===sc&&r.pt&&r.e8!=null)keep[(r.ids||[]).join(',')]=r.e8;
+      const firstDay=(()=>{for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))if(BOARD[d].some(r=>r.t==='STRIP'&&String(r.sc)===sc))return String(d);return null})();
+      for(const d in BOARD)BOARD[d]=BOARD[d].filter(r=>!(r.t==='STRIP'&&String(r.sc)===sc));BONE=BONE.filter(x=>String(x)!==sc);
+      if(U.length>1){for(const u of U){const rows=BOARD[u.d]=BOARD[u.d]||freshDay();let i=rows.findIndex(r=>r.t==='WRAP');if(i<0)i=rows.findIndex(r=>r.t==='END');if(i<0)i=rows.length;
+          const item={t:'STRIP',sc,pt:u.pt,n:U.length,ids:u.ids.slice()};const k=u.ids.join(',');if(keep[k]!=null)item.e8=keep[k];rows.splice(i,0,item);touched.push(u.d)}
+        SEQ.base[sc]=U[0].d}
+      else{const d=U.length?U[0].d:(firstDay||'bone');putStrip(sc,d);SEQ.base[sc]=d;if(d!=='bone')touched.push(d)}}
+    for(const d of new Set(touched))reorder(d,true);
+    return touched.length?'Scenes split where the Sequencer shoots them in parts':null}
+  const isSplit=sc=>{for(const d in BOARD)if(BOARD[d].some(r=>r.t==='STRIP'&&r.pt&&String(r.sc)===String(sc)))return true;return false};
+  function reorder(d,quiet){const rows=BOARD[d];if(!rows)return null;const onDay=new Set(rows.filter(r=>r.t==='STRIP').map(rkey));const want=seqOrder(d).filter(k=>onDay.has(k));if(want.length<2)return null;
+    const slots=[];rows.forEach((r,i)=>{if(r.t==='STRIP'&&want.includes(rkey(r)))slots.push(i)});const have=slots.map(i=>rkey(rows[i]));
+    if(have.length!==want.length||have.join('|')===want.join('|'))return null;const k=have.findIndex((x,i)=>x!==want[i]);const moved=want[k],beforeOf=have[k];
+    const items=Object.fromEntries(slots.map(i=>[rkey(rows[i]),rows[i]]));slots.forEach((i,j)=>rows[i]=items[want[j]]);
+    return quiet?null:`${ulabel(moved)} moved before ${ulabel(beforeOf)} on Day ${d}`}
 
   // ---------- Sequencer → Schedule (automatic)
   // only what the Sequencer itself changed is sent (SEQ.lastP / lastO = what it last had), so opening it never undoes the Schedule
   function send(){if(!canSeq()||!canSched())return false;const P=placement();const inc=new Set(incoming(false).map(x=>x.sc));let changed=false;
     SEQ.lastP=SEQ.lastP||{};SEQ.lastO=SEQ.lastO||{};
-    for(const sc in P){if(!S[sc]||inc.has(sc))continue;const s=sig(P[sc]);if(SEQ.lastP[sc]===s)continue;SEQ.lastP[sc]=s;
+    {const snap={B:clone(BOARD),O:clone(BONE)};const t=splitSync();if(t){log(t,snap,{});changed=true}}
+    for(const sc in P){if(!S[sc]||inc.has(sc)||isSplit(sc))continue;const s=sig(P[sc]);if(SEQ.lastP[sc]===s)continue;SEQ.lastP[sc]=s;
       const days=[...P[sc]];if(days.length!==1)continue;const d=days[0];if(bday(sc)===d)continue;
       const snap={B:clone(BOARD),O:clone(BONE),base:SEQ.base[sc]};const from=bday(sc);putStrip(sc,d);SEQ.base[sc]=d;
       log(`Sc ${sc} moved from ${dayName(from)} to Day ${d}`,snap,{sc});changed=true}

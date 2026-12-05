@@ -86,6 +86,7 @@ details summary{cursor:pointer;font-weight:700;margin-top:8px}.how{font-size:12p
 .rl{padding:5px 0;border-bottom:1px dotted #d8cfbf;display:flex;gap:6px}
 .st{display:inline-block;min-width:44px;text-align:center;font-size:10.5px;font-weight:900;color:#fff;padding:1px 4px;height:fit-content}
 .st.PASS{background:var(--ok)}.st.FAIL{background:var(--bad)}.st.WARN{background:#9a5800}.st.OFF,.st.NS{background:#555}.st.ACC{background:#5b4a8a}
+.ptl{display:inline-block;margin-left:5px;font:900 10.5px Lato,sans-serif;border:1.5px solid currentColor;padding:0 4px;vertical-align:1px;white-space:nowrap}.ptn{font:900 11px Lato,sans-serif;margin:1px 0}
 .why{font-size:11.5px}.btn{border:1.5px solid #111;padding:2px 9px;font-weight:700;background:#fff;font-size:11.5px}.btn.or{background:var(--or);border-color:var(--or);color:#fff}
 .credit{font-size:11.5px;margin-top:4px;padding:3px 6px;background:#eef6ec;border-left:3px solid var(--ok)}
 /* pages */
@@ -666,6 +667,27 @@ const pages=e=>{const w=Math.floor(e/8),r=e%8;return (w?w+(r?' ':''):'')+(r?r+'/
 const parsePages=v=>{v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null};
 const crewFor=d=>d&&DAYS[d].crew!=null?DAYS[d].crew:P.crew;
 const dayOf=(B,sc)=>{for(const d in B)if(B[d].some(r=>r.sc==sc))return +d;return null};
+// ===== split strips (Sequencer, Dec 4): a scene whose shots are shot in more than one run is on the Board as parts,
+// {t:'STRIP',sc,pt,n,ids:[shot ids],e8}. Eighths divide the scene's eighths by the parts' linked script lines (screen time
+// if a part has none), rounded to eighths, at least 1/8, adding up to the scene; e8 on a part = typed in (editable).
+function partsOf(sc){const out=[];for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&r.pt&&String(r.sc)===String(sc))out.push(r);return out.sort((a,b)=>a.pt-b.pt)}
+function partW(sc,ids,lined){if(lined){const W=GroveLined.weights(sc);const u=new Set();for(const id of ids){const x=SEQ.shots[id];if(x)GroveLined.covers(x).forEach(i=>u.add(i))}let w=0;u.forEach(i=>w+=W[i]||0);return w}
+ return ids.reduce((a,id)=>{const x=SEQ.shots[id];if(!x)return a;const t=Math.max(0,...(x.type||[]).map(t=>+SEQ.types[t]||0));return a+(t>0?t:SEQ.t.blank)},0)}
+function partE8s(sc){const ps=partsOf(sc),tot=S[sc]?S[sc].e8:0;if(!ps.length)return {};
+ const lined=window.GroveLined&&ps.every(p=>partW(sc,p.ids||[],true)>0);const fixed=ps.filter(p=>p.e8!=null),free=ps.filter(p=>p.e8==null);
+ let left=Math.max(free.length,tot-fixed.reduce((a,p)=>a+p.e8,0));const w=free.map(p=>partW(sc,p.ids||[],lined)||0),sw=w.reduce((a,b)=>a+b,0)||1;
+ const raw=free.map((p,i)=>left*w[i]/sw);const got=raw.map(v=>Math.max(1,Math.round(v)));let diff=left-got.reduce((a,b)=>a+b,0);
+ const ord=raw.map((v,i)=>i).sort((a,b)=>raw[b]-raw[a]);for(let k=0;diff!==0&&k<200;k++){const i=ord[k%ord.length];if(diff>0){got[i]++;diff--}else if(got[i]>1){got[i]--;diff++}}
+ const out={};fixed.forEach(p=>out[p.pt]=p.e8);free.forEach((p,i)=>out[p.pt]=got[i]);return out}
+// a part's cast = the cast in its shots (the scene's cast when its shots list none)
+function rowCast(r){const s=S[r.sc];if(!s)return [];if(!r.pt)return s.cast;const c=new Set();for(const id of r.ids||[]){const x=SEQ.shots[id];if(x)(x.cast||[]).forEach(k=>c.add(+k))}return c.size?s.cast.filter(k=>c.has(+k)):s.cast}
+const uSc=rows=>[...new Set(rows.map(r=>String(r.sc)))],nSc=rows=>uSc(rows).length;
+function rowE8(r){if(!r||!S[r.sc])return 0;if(!r.pt)return S[r.sc].e8;return r.e8!=null?r.e8:(partE8s(r.sc)[r.pt]||1)}
+// "12A–12C, 12E": a part's shots, runs of the scene's story order joined with a dash
+function partShots(r){const all=seqShots().filter(x=>String(x.sc)===String(r.sc)).map(x=>x.id);const mine=(r.ids||[]).filter(id=>SEQ.shots[id]).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
+ const runs=[];for(const id of mine){const k=all.indexOf(id),L=runs[runs.length-1];if(L&&all.indexOf(L[L.length-1])===k-1)L.push(id);else runs.push([id])}
+ const nm=id=>SEQ.shots[id].sc+SEQ.shots[id].sh;return runs.map(R=>R.length>2?`${nm(R[0])}–${nm(R.at(-1))}`:R.map(nm).join(', ')).join(', ')}
+function setPartE8(d,i,v){const r=BOARD[d]&&BOARD[d][i];if(!r||!r.pt)return;if(String(v).trim()===''){delete r.e8;render();return}const e=parsePages(v);if(e==null||e<1){toast('Type pages like 3/8 or 1 2/8');render();return}r.e8=e;render()}
 const prevStrip=(B,d,sc)=>{if(!d)return null;const rows=B[d];const i=rows.findIndex(r=>r.sc==sc);for(let j=i-1;j>=0;j--){if(rows[j].t==='STRIP')return rows[j].sc;if(rows[j].t==='MOVE')return null}return null};
 
 // ===== suggestions from the script =====
@@ -708,14 +730,14 @@ function parseAdj(v){v=String(v||'').trim().toLowerCase().replace('×','x');let 
 function layout(B){const out={};
  for(const d in B){let t=DAYS[d].call;const rows=[];
   for(const r of B[d]){let dur=0;
-   if(r.t==='STRIP')dur=est(r.sc,B).total;
+   if(r.t==='STRIP'){dur=est(r.sc,B).total;if(r.pt){const T=S[r.sc].e8||1;dur=dur*rowE8(r)/T}}
    else if(P.rows[r.t])dur=r.ovr!=null?r.ovr:P.rows[r.t];
    else if(r.t==='HOLD')dur=Math.max(0,r.until-t);
    const start=t;t+=dur;rows.push({...r,start,end:t,dur});}
   out[d]={rows,call:DAYS[d].call,wrap:(rows.find(r=>r.t==='WRAP')||{end:t}).end,meal:rows.find(r=>r.t==='MEAL')};}
  return out;}
 function castTimes(L){const ct={};
- for(const d in L)for(const r of L[d].rows)if(r.t==='STRIP')for(const c of S[r.sc].cast){ct[d]=ct[d]||{};const x=ct[d][c]||(ct[d][c]={first:r.start,last:r.end});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end)}
+ for(const d in L)for(const r of L[d].rows)if(r.t==='STRIP')for(const c of rowCast(r)){ct[d]=ct[d]||{};const x=ct[d][c]||(ct[d][c]={first:r.start,last:r.end});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end)}
  for(const d in ct)for(const c in ct[d]){const x=ct[d][c];x.call=Math.floor((x.first-P.prep)/5)*5;x.out=x.last+P.release}
  return ct;}
 
@@ -812,17 +834,17 @@ function schedHTML(E){const L=E.L,fails={},rowFail={};window._why={};for(const r
    else{const bad=rowFail[d+r.t],dr=r.t==='PREP'||r.t==='WRAP';
     h+=`<tr class="ban ${r.t} ${bad?'rowbad':''} ${selB&&selB.d==d&&selB.i==i?'sel':''}" data-d="${d}" data-i="${i}" onclick="if(!justDragged)pickBan(${d},${i})">
     <td class="hd" ${dr?'':`onmousedown="startDrag(event,${d},${i},0)"`}>${dr?'':'⋮⋮'}<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button></td><td colspan="8" class="bl"><span class="btag">${r.t}</span><span class="blab">${r.t==='HOLD'?(r.label||'Hold')+' · until '+clock(r.until):(r.label||'')}</span>${bad?`<span class="flag2"></span><div class="why2" style="margin-top:3px">${bad.join('. ')}</div>`:''}</td><td colspan="3"></td><td class="r dur"><b>${hms(r.dur)}</b></td><td class="r">${clock(r.start)}</td><td class="r">${clock(r.end)}</td></tr>`}});
-  const strips=l.rows.filter(q=>q.t==='STRIP'),p=strips.reduce((a,q)=>a+S[q.sc].e8,0),sh=strips.reduce((a,q)=>a+est(q.sc).shots,0),st=strips.reduce((a,q)=>a+q.dur,0);
-  h+=`</tbody><tbody><tr class="end" data-d="${d}" data-i="${l.rows.length-1}"><td colspan="${NCOL}"><div class="eod"><b>END OF DAY ${d}</b> · ${pages(p)} pgs · ${strips.length} scene${strips.length===1?'':'s'} · ${strips.reduce((a,q)=>a+est(q.sc).n,0)} set ups · ${clock(l.call)} → ${clock(l.wrap)} · ${hm(len)}${ok?'':` <b class="eodbad">✕ over ${P.maxDay} hrs</b>`}</div></td></tr></tbody></table></div>`}
+  const strips=l.rows.filter(q=>q.t==='STRIP'),p=strips.reduce((a,q)=>a+rowE8(q),0),sh=strips.reduce((a,q)=>a+est(q.sc).shots,0),st=strips.reduce((a,q)=>a+q.dur,0);
+  h+=`</tbody><tbody><tr class="end" data-d="${d}" data-i="${l.rows.length-1}"><td colspan="${NCOL}"><div class="eod"><b>END OF DAY ${d}</b> · ${pages(p)} pgs · ${nSc(strips)} scene${nSc(strips)===1?'':'s'} · ${uSc(strips).reduce((a,sc)=>a+est(sc).n,0)} set ups · ${clock(l.call)} → ${clock(l.wrap)} · ${hm(len)}${ok?'':` <b class="eodbad">✕ over ${P.maxDay} hrs</b>`}</div></td></tr></tbody></table></div>`}
  {const T=runTot(L,null);h+=`<div class="dayblock" style="margin-bottom:22px"><table class="bd grand-t">${colgroup()}<tbody><tr class="grand"><td colspan="${NCOL}"><div class="eod"><b>TOTAL · ${nd} DAY${nd===1?'':'S'}</b> · ${pages(T.p)} pgs · ${T.n} scenes · ${T.su} set ups${BONE.length?` · ${BONE.length} unscheduled (${pages(BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0))} pgs)`:''}</div></td></tr></tbody></table></div>`}
  h+=`<div class="legend">${(()=>{const seen={};Object.keys(S).forEach(k=>{const s=S[k],key=colOf(s.ie)+' '+rowOf(s.dn,k);if(!seen[key])seen[key]=scCell(s)});return Object.entries(seen).map(([k,c])=>`<span><i style="background:${c.bg}"></i>${k.toLowerCase().replace(/^./,m=>m.toUpperCase())}</span>`).join('')})()}<button class="lnk" onclick="go('Strip Colors')">Edit strip colors</button></div>`;
  return h}
 function stripRow(r,d,fails,i){const why=(window._why||{})[r.sc];const sc=r.sc,s=S[sc],e=est(sc),bg=stripColor(s),st=`style="background:${bg};color:${stripFg(s)}"`;
  const cin=(fn,val,cls,bold,mk)=>`<td class="r ${cls||''}" ${st}><span class="cbw">${mk||''}<input class="cb" style="width:${String(val).length+1.6}ch;${bold?'font-weight:900':''}" value="${val}" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" onchange="${fn}"></span></td>`;
  return `<tr data-sc="${sc}" data-cm="sc:${esc(String(sc))}" class="strip ${MSEL.includes(String(sc))?'msel':''} ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
- <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">${fails[sc]?`<span class="errbar" title="Show the problem" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${sc}${fails[sc]?`<span class="flag2" title="Show the problem" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}</td><td ${st}>${s.ie}</td><td ${st}>${s.dn}</td>
- <td ${st}><div class="set">${s.set}</div><div class="syn2">${s.syn}</div></td><td ${st}>${s.loc}</td><td class="r" ${st}>${pages(s.e8)}</td><td ${st}>${castCell(s.cast)}</td><td class="r" ${st}>${s.bg||'—'}</td>
- ${cin(`setS('${sc}','setups',this.value===''?null:+this.value)`,V(sc,'setups'),'ga',0,SG(sc,'setups'))}${cin(`setBlock('${sc}',this.value)`,V(sc,'block')+' min','gb',0,SG(sc,'block'))}<td class="r adjc" ${st}><button class="adjb" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button></td><td class="r dur" ${st}><b>${hms(e.total)}</b></td>
+ <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">${fails[sc]?`<span class="errbar" title="Show the problem" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${sc}${r.pt?`<span class="ptl">pt ${r.pt}</span>`:''}${fails[sc]?`<span class="flag2" title="Show the problem" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}</td><td ${st}>${s.ie}</td><td ${st}>${s.dn}</td>
+ <td ${st}><div class="set">${s.set}</div>${r.pt?`<div class="ptn">pt ${r.pt} · ${esc(partShots(r))}</div>`:''}<div class="syn2">${s.syn}</div></td><td ${st}>${s.loc}</td>${r.pt&&d?cin(`setPartE8(${d},${i},this.value)`,pages(rowE8(r)),'',0,''):`<td class="r" ${st}>${pages(s.e8)}</td>`}<td ${st}>${castCell(rowCast(r))}</td><td class="r" ${st}>${s.bg||'—'}</td>
+ ${cin(`setS('${sc}','setups',this.value===''?null:+this.value)`,V(sc,'setups'),'ga',0,SG(sc,'setups'))}${cin(`setBlock('${sc}',this.value)`,V(sc,'block')+' min','gb',0,SG(sc,'block'))}<td class="r adjc" ${st}><button class="adjb" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button></td><td class="r dur" ${st}><b>${hms(r.pt&&r.dur!=null?r.dur:e.total)}</b></td>
  <td class="r" ${st}>${d?clock(r.start):''}</td><td class="r" ${st}>${d?clock(r.end):''}</td></tr>`}
 
 // ===== scene panel =====
@@ -849,7 +871,7 @@ function dayPanel(E,d){const l=E.L[d],D=DAYS[d],issues=E.res.filter(r=>r.day==d&
  return `<div class="phd" style="background:#1a1a1a;color:#fff"><div class="k"><h2 style="color:#fff">Day ${d}</h2><button class="x" style="color:#fff" onclick="selDay=null;render()">✕</button></div><div>${D.date}</div></div>
  <div class="sec"><h3>Day</h3><div class="g2"><div class="f"><label>Date</label><input value="${D.date}" onchange="DAYS[${d}].date=this.value;render()"></div><div class="f"><label>Crew call (start time)</label><input value="${clock(D.call)}" onchange="setCall(${d},this.value)"></div>
  <div class="f"><label>Sunset</label><input value="${clock(D.sunset)}" onchange="const m=toClock(this.value);if(m!=null)DAYS[${d}].sunset=m;render()"></div><div class="f"><label>Crew pace (blank = production)</label><input value="${D.crew??''}" placeholder="${P.crew}" onchange="DAYS[${d}].crew=this.value===''?null:+this.value;render()"></div></div></div>
- <div class="sec"><h3>This day</h3><div class="g2"><div>Call → wrap<br><b>${clock(l.call)} → ${clock(l.wrap)}</b></div><div>Day length<br><b>${hm(l.wrap-l.call)}</b></div><div>Meal<br><b>${l.meal?clock(l.meal.start):'None'}</b></div><div>Pages<br><b>${pages(l.rows.filter(r=>r.t==='STRIP').reduce((a,r)=>a+S[r.sc].e8,0))}</b></div></div></div>
+ <div class="sec"><h3>This day</h3><div class="g2"><div>Call → wrap<br><b>${clock(l.call)} → ${clock(l.wrap)}</b></div><div>Day length<br><b>${hm(l.wrap-l.call)}</b></div><div>Meal<br><b>${l.meal?clock(l.meal.start):'None'}</b></div><div>Pages<br><b>${pages(l.rows.filter(r=>r.t==='STRIP').reduce((a,r)=>a+rowE8(r),0))}</b></div></div></div>
  <div class="sec"><h3>Issues on this day</h3>${issues.length?issues.map(r=>`<div class="rl"><span class="st FAIL">FAIL</span><div>${r.text}${r.reason?`<div class="why">${r.reason}</div>`:''}</div></div>`).join(''):'<div class="why">None.</div>'}</div>`}
 function addBanner(d){const t=nbT.value,x=nbX.value.trim()||t,v=nbL.value.trim(),after=+nbA.value;const b={t,label:x};
  if(t==='HOLD'){const m=toClock(v);if(m==null){toast('Type the hold-until time, e.g. 3:50 PM');return}b.until=m}else if(v){const m=toDur(v);if(m==null){toast('Type a length like 00:45 or 01:30');return}b.ovr=m}
@@ -1157,7 +1179,7 @@ function moveDrag(ev){if(!dg)return;if(Math.abs(ev.clientY-dg.startY)>4)dg.moved
 function endDrag(){document.removeEventListener('mousemove',moveDrag);document.removeEventListener('mouseup',endDrag);if(!dg)return;
  clearInterval(dg.timer);dg.g.remove();dg.row.style.opacity='';clearInd();dend();const t=dg.target,moved=dg.moved;
  if(moved&&t){let item;if(dg.d){item=BOARD[dg.d].splice(dg.i,1)[0]}else{BONE=BONE.filter(x=>x!=dg.sc);item={t:'STRIP',sc:dg.sc}}
-  if(t.bone){if(item.t==='STRIP')BONE.push(item.sc)}
+  if(t.bone){if(item.t==='STRIP'){if(item.pt)for(const k in BOARD)BOARD[k]=BOARD[k].filter(r=>!(r.t==='STRIP'&&String(r.sc)===String(item.sc)));if(!BONE.some(x=>String(x)===String(item.sc)))BONE.push(item.sc)}}
   else{let i=t.i;if(dg.d==t.d&&dg.i<i)i--;const rows=BOARD[t.d];i=Math.max(1,Math.min(i,rows.findIndex(r=>r.t==='END')));if(rows[i-1]&&rows[i-1].t==='WRAP')i--;if(i<2&&rows[1]&&rows[1].t==='PREP')i=2;rows.splice(i,0,item)}
   selB=null;justDragged=true;setTimeout(()=>justDragged=false,50)}
  dg=null;render()}
@@ -1496,7 +1518,7 @@ function calDayPanel(iso){const c=cal();const k=dayOnIso(iso);const st=c.holiday
  <div class="f"><label>Add an event</label><span style="display:flex;gap:6px;flex-wrap:wrap"><select id="evT">${['Fitting','Rehearsal','Travel','Camera test','Table read','Other'].map(x=>`<option>${x}</option>`).join('')}</select><select id="evW" multiple size="3">${Object.keys(CAST).map(k=>`<option value="${k}">${k} · ${esc(CAST[k].ch)}</option>`).join('')}</select><button class="btn sm or" onclick="cal().events.push({id:'ev'+Date.now(),type:evT.value,iso:'${iso}',who:[...evW.selectedOptions].map(o=>o.value)});render()">Add</button></span></div></div>`}
 // ---- Day Schedule
 function dsHTML(E){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!ks.includes(dsDay))dsDay=ks[0];const L=E.L[dsDay],D=DAYS[dsDay];const ct=castTimes(E.L)[dsDay]||{};
- const strips=L.rows.filter(r=>r.t==='STRIP');const pg=strips.reduce((a,r)=>a+S[r.sc].e8,0),st=strips.reduce((a,r)=>a+r.dur,0);const last=strips.length?strips.at(-1).end:null;const sn=D.iso?sunOf(D.iso):null;
+ const strips=L.rows.filter(r=>r.t==='STRIP');const pg=strips.reduce((a,r)=>a+rowE8(r),0),st=strips.reduce((a,r)=>a+r.dur,0);const last=strips.length?strips.at(-1).end:null;const sn=D.iso?sunOf(D.iso):null;
  const next=E.L[dsDay+1];const turn=next?next.call+1440-L.wrap:null;const locs=[...new Set(strips.map(r=>S[r.sc].loc).filter(Boolean))];
  const deptCols=ECATS.map(c=>c.name).filter(n=>n!=='Day Players'&&n!=='Background'&&strips.some(r=>String(S[r.sc].d[n]||'').trim()||String((S[r.sc].dnote||{})[n]||'').trim()));
  let h=`<div class="dstop"><label>Day</label><select onchange="dsDay=+this.value;render()">${ks.map(k=>`<option value="${k}" ${k===dsDay?'selected':''}>Day ${k}${DAYS[k].date?' · '+esc(DAYS[k].date):''}</option>`).join('')}</select><button class="btn" onclick="prQuick('ds',{from:dsDay,to:dsDay})">Print</button><button class="btn" onclick="toast('Sends shoot days, cast days, element quantities, locations and moves to Budget & Books')">Send to Budget &amp; Books</button></div>
@@ -1530,7 +1552,7 @@ function doodHTML(E){const cats=['Cast','Locations'].concat(ECATS.filter(c=>Obje
  if(doodCat==='Cast')h+=doodSugs(E,items);
  return h}
 function doodSugs(E,items){const out=[];const base=JSON.parse(dataSnap());const bm=metrics(base);const mustBase=new Set(E.res.filter(r=>r.st==='FAIL').map(r=>r.text));
- for(const it of items.filter(x=>x.held>0)){const k=it.ck;const scs=[];for(const d of it.days)for(const r of E.L[d].rows)if(r.t==='STRIP'&&S[r.sc].cast.includes(+k))scs.push([r.sc,d]);
+ for(const it of items.filter(x=>x.held>0)){const k=it.ck;const scs=[];for(const d of it.days)for(const r of E.L[d].rows)if(r.t==='STRIP'&&rowCast(r).includes(+k))scs.push([r.sc,d]);
   for(const [sc,from] of scs)for(const to of it.days.concat(it.days.map(x=>x-1),it.days.map(x=>x+1)).filter((v,i,a)=>DAYS[v]&&v!==from&&a.indexOf(v)===i)){
    const st=clone(base);const row=st.BOARD[from].findIndex(r=>r.sc==sc);if(row<0)continue;const [x]=st.BOARD[from].splice(row,1);const rows=st.BOARD[to];rows.splice(rows.findIndex(r=>r.t==='WRAP'),0,x);
    const m=metrics(st);const keep=dataSnap();undoBusy=true;setData(clone(st));const E2=evaluate(BOARD);const r2=doodRows(E2,'Cast');setData(JSON.parse(keep));undoBusy=false;
@@ -1554,11 +1576,11 @@ function sumHTML(E){const L=E.L,ks=Object.keys(L).map(Number).sort((a,b)=>a-b);c
  for(const d of ks){const l=L[d];h+=`<tr class="sday"><td colspan="${n}">DAY ${d}${DAYS[d].date?' · '+esc(DAYS[d].date):''} · CREW CALL ${clock(l.call)}</td></tr>`;
   for(const r of l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END')){if(r.t!=='STRIP'){h+=`<tr class="dsban"><td><span class="mbtag">${r.t}</span></td><td>${d}</td><td>${clock(r.start)}</td><td colspan="${n-5}">${esc(r.label||'')}</td><td class="r">${hm(r.end-r.start)}</td><td></td></tr>`;continue}
    const s=S[r.sc];h+=`<tr style="background:${stripColor(s)};color:${stripFg(s)}"><td>STRIP</td><td>${d}</td><td>${clock(r.start)}</td><td><b>${r.sc}</b></td><td>${s.ie}</td><td>${s.dn}</td><td><b>${esc(s.set)}</b> · ${esc(s.syn)}</td><td>${esc(s.loc)}</td><td class="r">${pages(s.e8)}</td><td class="r">${est(r.sc).has?est(r.sc).n:"—"}</td>${sumGrid?cids.map(c=>`<td class="c">${s.cast.includes(+c)?c:''}</td>`).join(''):`<td>${s.cast.join(', ')}</td>`}<td class="r">${hm(r.end-r.start)}</td><td>${esc(s.snote||'')}</td></tr>`}
-  const st=l.rows.filter(r=>r.t==='STRIP');h+=`<tr class="send"><td colspan="${n}">END OF DAY ${d} · ${pages(st.reduce((a,r)=>a+S[r.sc].e8,0))} pgs · call ${clock(l.call)} → wrap ${clock(l.wrap)} · ${hm(l.wrap-l.call)} day</td></tr>`}
+  const st=l.rows.filter(r=>r.t==='STRIP');h+=`<tr class="send"><td colspan="${n}">END OF DAY ${d} · ${pages(st.reduce((a,r)=>a+rowE8(r),0))} pgs · call ${clock(l.call)} → wrap ${clock(l.wrap)} · ${hm(l.wrap-l.call)} day</td></tr>`}
  return h+'</tbody></table></div>'}
 
 
-function runTot(L,upto){const all=Object.keys(L).map(Number).sort((a,b)=>a-b);const T={p:0,P:0,n:0,sh:0,su:0,mv:0,st:0};for(const d of all){const ss=L[d].rows.filter(q=>q.t==='STRIP');const pp=ss.reduce((a,q)=>a+S[q.sc].e8,0);T.P+=pp;if(upto==null||d<=upto){T.p+=pp;T.n+=ss.length;T.sh+=ss.reduce((a,q)=>a+est(q.sc).shots,0);T.su+=ss.reduce((a,q)=>a+est(q.sc).n,0);T.mv+=L[d].rows.filter(q=>q.t==='MOVE').length;T.st+=ss.reduce((a,q)=>a+q.dur,0)}}T.P+=BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0);return T}
+function runTot(L,upto){const all=Object.keys(L).map(Number).sort((a,b)=>a-b);const T={p:0,P:0,n:0,sh:0,su:0,mv:0,st:0};for(const d of all){const ss=L[d].rows.filter(q=>q.t==='STRIP');const pp=ss.reduce((a,q)=>a+rowE8(q),0);T.P+=pp;if(upto==null||d<=upto){T.p+=pp;T.n+=nSc(ss);T.sh+=ss.reduce((a,q)=>a+est(q.sc).shots,0);T.su+=ss.reduce((a,q)=>a+est(q.sc).n,0);T.mv+=L[d].rows.filter(q=>q.t==='MOVE').length;T.st+=ss.reduce((a,q)=>a+q.dur,0)}}T.P+=BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0);return T}
 // ===== AVAILABILITY (in each record) + calendar switch =====
 const AVK={out:'Unavailable all day',after:'Unavailable after',before:'Unavailable before',only:'Only available these dates'};
 const tmin=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null};const tstr=m=>m==null?'':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -1580,7 +1602,7 @@ function avAdd(P_,id){const g=x=>document.getElementById(id+x).value;const from=
 {const _ev=evaluate;evaluate=function(B){applyCal();const E=_ev(B);const L=E.L,ct=E.ct;
  for(const d in L){const iso=DAYS[d]&&DAYS[d].iso;if(!iso)continue;const strips=L[d].rows.filter(r=>r.t==='STRIP');const dl=`Day ${d} (${fmtShort(iso)})`;
   for(const c in (ct[d]||{})){const lim=avOn((CAST[c]||{}).av,iso);if(!lim)continue;const t=ct[d][c],nm=`${CAST[c].ch} (cast #${c})`;
-   const bad=strips.filter(r=>S[r.sc].cast.includes(+c)).map(r=>r.sc);
+   const bad=strips.filter(r=>rowCast(r).includes(+c)).map(r=>r.sc);
    if(lim.out)E.res.push({src:'Availability',text:`${nm} is unavailable on ${dl}`,st:'FAIL',day:+d,sc:bad[0],reason:`${CAST[c].ch} is unavailable ${fmtShort(iso)}${lim.why?' ('+lim.why+')':''} but works Sc ${bad.join(', ')}.`});
    else{if(lim.after!=null&&t.out>lim.after)E.res.push({src:'Availability',text:`${nm} must be released by ${clock(lim.after)} on ${dl}`,st:'FAIL',day:+d,sc:bad.at(-1),reason:`${CAST[c].ch} is unavailable after ${clock(lim.after)}${lim.why?' ('+lim.why+')':''} but is on set until ${clock(t.out)}.`});
     if(lim.before!=null&&t.call<lim.before)E.res.push({src:'Availability',text:`${nm} can't be called before ${clock(lim.before)} on ${dl}`,st:'FAIL',day:+d,sc:bad[0],reason:`${CAST[c].ch} isn't available before ${clock(lim.before)}${lim.why?' ('+lim.why+')':''} but is called ${clock(t.call)}.`})}}
@@ -1750,7 +1772,7 @@ function prDsFix(html){const t=document.createElement('div');t.innerHTML=html;co
   tb.querySelectorAll('tbody tr').forEach(tr=>{const c=tr.children[0];if(c)c.innerHTML=prTimeFix(c.innerHTML)})}
  return t.innerHTML}
 function prDsBlocks(E,d){const L=E.L[d],D=DAYS[d],ks=Object.keys(E.L).map(Number).sort((a,b)=>a-b),c=prCfg();const ct=castTimes(E.L)[d]||{};const strips=L.rows.filter(r=>r.t==='STRIP');
- const pg=strips.reduce((a,r)=>a+S[r.sc].e8,0),st=strips.reduce((a,r)=>a+r.dur,0);const sn=D.iso?sunOf(D.iso):null;const next=E.L[d+1];const turn=next?next.call+1440-L.wrap:null;
+ const pg=strips.reduce((a,r)=>a+rowE8(r),0),st=strips.reduce((a,r)=>a+r.dur,0);const sn=D.iso?sunOf(D.iso):null;const next=E.L[d+1];const turn=next?next.call+1440-L.wrap:null;
  const dood=doodRows(E,'Cast').items;const code=k=>((dood.find(x=>x.ck==k)||{}).code||{})[d]||'';
  const kv=(a,b)=>`<tr><th>${a}</th><td>${b}</td></tr>`;
  let h=`<div class="dsh"><div><h2>Day ${d} of ${ks.length}${D.date?' — '+esc(D.date):''}</h2><span>${esc(PROD.title)} · Day Schedule</span></div><div>${esc(c.ver||('v'+(versions().length+1)))} · ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div></div>
@@ -1762,12 +1784,12 @@ function prDsBlocks(E,d){const L=E.L[d],D=DAYS[d],ks=Object.keys(E.L).map(Number
   const sc=r.sc,s=S[sc],e=est(sc);const boxes=[];
   for(const n of DEPTS){if(n==='Day Players'||n==='Background')continue;const it=String(s.d[n]||'').trim(),nt=String((s.dnote||{})[n]||'').trim();if(it||nt)boxes.push([n,CATCOL[n]||'#111',(it?esc(it):'')+(nt?`<div class="dsnt">${esc(nt)}</div>`:'')])}
   if(c.roleNotes)for(const [k,v] of Object.entries(s.r||{}))if(String(v||'').trim())boxes.push([k,'#111',esc(v)]);
-  h+=`<div class="dsblk"><div class="dsbh" style="background:${stripColor(s)};color:${stripFg(s)}"><b class="t">${prTimeFix(clock(r.start)+'–'+clock(r.end))}</b><span><b>Scene ${sc} · ${esc(s.set)}</b> · ${s.ie} ${s.dn} · ${pages(s.e8)} pg${e.has?` · ${e.n} set up${e.n===1?'':'s'}`:''}</span><span>${esc(s.loc||'')}</span><span>Cast: ${s.cast.map(k=>`${k}-${esc((CAST[k]||{}).ch||'')}`).join(' · ')||'—'}</span></div>
+  h+=`<div class="dsblk"><div class="dsbh" style="background:${stripColor(s)};color:${stripFg(s)}"><b class="t">${prTimeFix(clock(r.start)+'–'+clock(r.end))}</b><span><b>Scene ${sc}${r.pt?' pt '+r.pt:''} · ${esc(s.set)}</b>${r.pt?` · ${esc(partShots(r))}`:''} · ${s.ie} ${s.dn} · ${pages(rowE8(r))} pg${e.has?` · ${e.n} set up${e.n===1?'':'s'}`:''}</span><span>${esc(s.loc||'')}</span><span>Cast: ${rowCast(r).map(k=>`${k}-${esc((CAST[k]||{}).ch||'')}`).join(' · ')||'—'}</span></div>
   ${s.syn?`<div class="dssyn">${esc(s.syn)}</div>`:''}${boxes.length?`<div class="dsgr">${boxes.map(([n,col,v])=>`<div class="dsbx" style="border-top-color:${col}"><b>${esc(n)}</b>${v}</div>`).join('')}</div>`:''}${s.snote?`<div class="dssyn"><b>Notes:</b> ${esc(s.snote)}</div>`:''}</div>`}
- h+=`<div class="dseod">END OF DAY ${d} · ${pages(pg)} pgs · ${strips.length} scene${strips.length===1?'':'s'} · ${clock(L.call)} → ${clock(L.wrap)} · ${hm(L.wrap-L.call)}</div>`;
+ h+=`<div class="dseod">END OF DAY ${d} · ${pages(pg)} pgs · ${nSc(strips)} scene${nSc(strips)===1?'':'s'} · ${clock(L.call)} → ${clock(L.wrap)} · ${hm(L.wrap-L.call)}</div>`;
  return h}
 function prSumBox(items){return `<div class="prsum">${items.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`}
-function prSchedSum(E,days){const T={p:0,n:0,su:0,mv:0,t:0};for(const d of days){const l=E.L[d];const ss=l.rows.filter(r=>r.t==='STRIP');T.p+=ss.reduce((a,r)=>a+S[r.sc].e8,0);T.n+=ss.length;T.su+=ss.reduce((a,r)=>a+est(r.sc).n,0);T.mv+=l.rows.filter(r=>r.t==='MOVE').length;T.t+=l.wrap-l.call}
+function prSchedSum(E,days){const T={p:0,n:0,su:0,mv:0,t:0};for(const d of days){const l=E.L[d];const ss=l.rows.filter(r=>r.t==='STRIP');T.p+=ss.reduce((a,r)=>a+rowE8(r),0);T.n+=nSc(ss);T.su+=ss.reduce((a,r)=>a+est(r.sc).n,0);T.mv+=l.rows.filter(r=>r.t==='MOVE').length;T.t+=l.wrap-l.call}
  const un=BONE.length?[['Unscheduled',`${BONE.length} scene${BONE.length===1?'':'s'} · ${pages(BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0))} pgs`]]:[];
  return prSumBox([['Shoot days',days.length],['Pages',pages(T.p)],['Scenes',T.n],['Set ups',T.su],['Company moves',T.mv],['Total hours (call to wrap)',hm(T.t)]].concat(un))}
 function prHead(name,sub){return `<div class="prhd"><div><b>${esc(PROD.title)}</b><span>${esc(name)}${sub?' · '+esc(sub):''}</span></div><div>${esc(prCfg().ver||('v'+(versions().length+1)))} · ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div></div>`}
