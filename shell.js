@@ -43,7 +43,7 @@
 #gShell main{max-width:1240px;margin:0 auto;padding:26px 24px 60px}
 #gShell h1{font:600 34px/1.1 "EB Garamond",serif;margin:0}
 .gsec{background:#fff;border:1px solid #ddd6c9;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
-.gsec .h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.gsec .h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.gsec .h a.t,.gsec .h h1{white-space:nowrap}
 .gsec .h a.t{font:600 26px "EB Garamond",serif;color:#111!important}
 .gsw{margin-left:auto;display:inline-flex;border:1.5px solid #111;white-space:nowrap}
 .gsw button{border:0;background:#fff;color:#111;font:700 11.5px Lato,sans-serif;padding:4px 9px}.gsw button+button{border-left:1px solid #111}
@@ -160,7 +160,7 @@
     const rest=STAGES().filter(([k])=>!active.includes(k)&&(H.isOwner()||toolsIn(k).length));
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header><nav class="gstg">${stageRow(null)}</nav>
      <main>${H.isOwner()&&!(H.doc.settings||{}).sd?`<div class="gnoscr"><b>No script yet</b><a onclick="GroveTeam.settings('script')">Link from Script Desk</a><a onclick="GroveScript.pick(GroveShell.handle()).then(r=>{if(r)GroveShell.hub()})">Import a Final Draft file or PDF</a></div>`:''}${active.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px">${big}</div>`:''}
-      ${rest.length?`<h2 class="gh2" ${active.length?'':'style="margin-top:0"'}>${active.length?'Other stages':'Stages'}</h2><div class="gother">${rest.map(([k,n])=>`<div><div style="display:flex;align-items:baseline;gap:8px"><a style="font-size:14px;font-weight:900;color:#111" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}</div>
+      ${rest.length?`<h2 class="gh2" ${active.length?'':'style="margin-top:0"'}>${active.length?'Other stages':'Stages'}</h2><div class="gother">${rest.map(([k,n])=>`<div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a style="font-size:14px;font-weight:900;color:#111;white-space:nowrap" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}</div>
         <div class="l">${toolsIn(k).filter(t=>t.live?H.canSee(t.id):true).map(t=>t.live?`<a onclick="GroveShell.tool('${t.id}')">${e(t.name)}</a>`:`<span>${e(t.name)}</span>`).join(' · ')}</div></div>`).join('')}</div>`:''}
       ${window.GroveTeam?GroveTeam.sharedHTML():''}
      </main>`;

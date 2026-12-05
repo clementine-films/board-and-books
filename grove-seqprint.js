@@ -9,7 +9,7 @@
    Settings live in SEQ.pr. */
 (function(){
   'use strict';
-  const REP=[['days','Shotlist Sequence'],['lined','Lined shots'],['lp','Lighting Plan']];
+  const REP=[['days','Shotlist Sequence'],['lined','Lined shots'],['lp','Lighting Plan'],['tot','Scene Totals']];
   function cfg(){SEQ.pr=Object.assign({sel:['days'],from:null,to:null,order:'shoot',dn:true,dayOri:'portrait',lpOri:'portrait',plots:true,ver:''},SEQ.pr||{});return SEQ.pr}
   const seqDays=()=>Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&(SEQ.days[d].rows||[]).some(r=>r.t==='SHOT'&&SEQ.shots[r.id])).sort((a,b)=>a-b);
   function pDays(){const c=cfg(),ks=seqDays();if(!ks.length)return [];const f=c.from!=null&&ks.includes(c.from)?c.from:ks[0],t=c.to!=null&&ks.includes(c.to)?c.to:ks.at(-1);return ks.filter(k=>k>=Math.min(f,t)&&k<=Math.max(f,t))}
@@ -94,14 +94,20 @@
     return ls.map(L=>{const k=SEQ.key[L],r=GroveImg.rec(k.img);const land=r.d.w>=r.d.h;const mine=seqShots().filter(x=>x.light===L);
       const sub=`Lighting plot${k.nat?' · natural light':''}${k.turn?' · turnaround':''}${mine.length?' · '+mine.map(x=>esc(x.sc+x.sh)).join(', '):''}`;
       return `<section class="prpage ${land?'landscape':'portrait'} ${bw?'bw':''} sqpr">${head(`${esc(PROD.title)} · Light Set Up ${esc(L)}`,sub,k.note?`Notes: ${esc(k.note)}`:'')}<div class="sqplot ${land?'l':'p'}"><img src="${GroveImg.src(k.img)}" alt="Lighting plot, Light Set Up ${esc(L)}"></div></section>`}).join('')}
+  // ---- Scene Totals: landscape (many columns), same numbers as the Scene Totals page
+  function totRep(){const {rows,T}=sceneTotData();const K=['Sc.','Slugline'].concat(totCols.map(c=>c[1])).concat(['Sequenced','Schedule est.','Difference','Shot on','Not sched.']);
+    const W=[4,13].concat(totCols.map(c=>c[0]==='turn'?8:6.2)).concat([6.8,6.8,6.8,8,6.2]);const sw=W.reduce((a,b)=>a+b,0);
+    let b=rows.map(r=>`<tr><td><b>${esc(r.sc)}</b></td><td>${slug(r.s)}</td>${totCols.map(([k])=>`<td class="r">${r[k]||0}</td>`).join('')}<td class="r"><b>${r.t!=null?hm(r.t):'—'}</b></td><td class="r">${r.sch!=null?hm(r.sch):'—'}</td><td class="r"><b>${totDiff(r)}</b></td><td>${r.days.length?r.days.map(d=>'Day '+d).join(', '):'Not scheduled'}</td><td class="r">${r.un}</td></tr>`).join('');
+    if(rows.length)b+=`<tr class="sqtot"><td colspan="2"><b>Total</b></td>${totCols.map(([k])=>`<td class="r"><b>${T[k]}</b></td>`).join('')}<td class="r"><b>${hm(T.t)}</b></td><td class="r"><b>${hm(T.sch)}</b></td><td></td><td></td><td class="r"><b>${T.un}</b></td></tr>`;
+    return head(`${esc(PROD.title)} · Scene Totals`,'Sequenced time and the Schedule’s estimate, per scene (hh:mm)')+`<table class="sqpt sqtotp"><colgroup>${W.map(w=>`<col style="width:${(w/sw*100).toFixed(2)}%">`).join('')}</colgroup><thead><tr>${K.map((k,i)=>`<th${i>1&&i!==K.length-2?' class="r"':''}>${k}</th>`).join('')}</tr></thead><tbody>${b||`<tr><td colspan="${K.length}">No shots yet.</td></tr>`}</tbody></table>`}
   function pagesSrc(){const c=cfg(),w=wmCfgB();const sel=REP.filter(r=>c.sel.includes(r[0]));const bw=!!w.bw;
     const seal=w.seal==='open'?(bw?'wm_open_bw.png':'wm_open.png'):(bw?'wm_closed_bw_r11.png':'wm_closed_r11.png');
-    let h='';sel.forEach((r,i)=>{const ori=r[0]==='days'?c.dayOri:r[0]==='lp'?c.lpOri:'portrait';let body=r[0]==='days'?daysRep():r[0]==='lined'?linedRep():lpRep();
+    let h='';sel.forEach((r,i)=>{const ori=r[0]==='days'?c.dayOri:r[0]==='lp'?c.lpOri:r[0]==='tot'?'landscape':'portrait';let body=r[0]==='days'?daysRep():r[0]==='lined'?linedRep():r[0]==='tot'?totRep():lpRep();
       if(i===0&&(w.seal==='stamp'||w.seal==='open'))body=body.replace('<div class="dsh sqph">',`<div class="dsh sqph"><img class="prseal" src="${seal}">`);
       h+=`<section class="prpage ${ori} ${bw?'bw':''} sqpr">${body}</section>`;if(r[0]==='lp'&&c.plots)h+=plotSecs(bw)});
     const d=new Date(),date=`${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`;const pad2=n=>String(n).padStart(2,'0');
     const label=sel.length>1?'Sequencer':(sel[0]||['',''])[1];
-    const file=`${fnSafe(PROD.title)}_${label.replace(/[^A-Za-z0-9]+/g,'-')}${ver()?'_'+ver().replace(/[^A-Za-z0-9.]+/g,'-'):''}_${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    const file=groveFile(label,sel.length===1&&sel[0][0]==='days'?pDays():null,ver());
     return {h,sel,file,opt:{bw,prep:w.prep&&w.name?`Prepared for ${esc(w.name)} · ${date} · CF`:'',light:w.seal==='pages'?(bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''}}}
 
   // ---- the page
@@ -134,7 +140,7 @@
 .sqinfo{font:700 9.5px Lato,sans-serif;margin:-4px 0 8px}
 .sqpt{width:100%;border-collapse:collapse;font:10px/1.3 Lato,sans-serif;color:#000}
 .sqpt th{white-space:normal;overflow-wrap:break-word;background:#2e3a44;color:#fff;font:900 8.5px Lato,sans-serif;letter-spacing:.5px;text-transform:uppercase;text-align:left;padding:4px 5px;vertical-align:bottom}
-.sqpt td{font-size:inherit;border-bottom:1px solid #9a9488;padding:4px 5px;vertical-align:middle;white-space:normal;overflow-wrap:break-word}.sqpt{table-layout:fixed}.sqpt th .sub{font-weight:700;text-transform:none;letter-spacing:0}.sqpt .r{text-align:right;white-space:nowrap}
+.sqpt td{font-size:inherit;border-bottom:1px solid #9a9488;padding:4px 5px;vertical-align:middle;white-space:normal;overflow-wrap:break-word}.sqpt{table-layout:fixed}.sqpt.sqtotp th{letter-spacing:0;white-space:normal!important;overflow-wrap:normal;word-break:normal}.sqpt tr.sqtot td{border-top:1.5px solid #000;border-bottom:0}.sqpt th .sub{font-weight:700;text-transform:none;letter-spacing:0}.sqpt .r{text-align:right;white-space:nowrap}
 .sqpt.port{font-size:9px}.sqpt.port td.k{font-weight:900}.sqpt td.r b,.sqpt td b{font-weight:900}.sqpt.port td.ds{font-size:9.5px}.sqpt td.lt2 .sqtn{color:#bd5103;vertical-align:middle;margin-left:3px;display:inline-block}.sqpt td.lt2{white-space:nowrap}.sqpt.port td.n{width:.25in;font-weight:900}.sqpt.port td.sh{width:1.3in}.sqpt.port td.sh b{font-size:12px}.sqpt.port td.sh div{font-size:9px}
 .sqpt.port td.cam{width:1.25in;font-weight:900}.sqpt.port td.sqplt{width:.45in;text-align:center}.sqpt.port td.ds{font-size:10.5px}
 .sqpt .cs{margin-top:3px}.sqpt .dn{margin-top:3px;font-size:9.5px}.sqpt .sqtn{font:900 8px Lato,sans-serif;color:#bd5103;margin-top:2px}

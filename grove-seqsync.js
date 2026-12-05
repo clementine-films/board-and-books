@@ -33,6 +33,7 @@
 #gsqBack button{background:#bd5103;color:#fff;border:0;font:900 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer}
 .gsq-upd{margin:0 0 14px;background:#fff;border:1px solid #d9d2c4;padding:8px 12px;font-size:12.5px}
 .gsq-upd summary{font-weight:900;cursor:pointer}.gsq-upd .u{display:flex;gap:12px;padding:6px 0;border-top:1px solid #eee5d6}.gsq-upd .u span{flex:1}
+.gsq-upd .u.w{align-items:center}.gsq-upd .u .gsq-b{display:flex;gap:6px}.gsq-upd .u .gsq-b button{border:1.5px solid #111;padding:3px 9px;color:#111;background:#fff}.gsq-upd .u .gsq-b button.a{background:#bd5103;border-color:#bd5103;color:#fff}
 .gsq-upd .u button{background:none;border:0;padding:0;color:#bd5103;font:900 12.5px Lato,sans-serif;cursor:pointer}
 @media print{.gsq-in,.gsq-side,.gsq-not,#gsqBack,.gsq-upd{display:none!important}}`;
   function ensure(){if($('gsqCss'))return;const s=document.createElement('style');s.id='gsqCss';s.textContent=css;document.head.appendChild(s)}
@@ -61,10 +62,27 @@
         // where the strip sits, so Deny can put it back in the same place
         if(cur!=='bone'){const rows=BOARD[cur]||[];const k=rows.findIndex(r=>r.t==='STRIP'&&String(r.sc)===sc);let prev='';for(let i=k-1;i>=0;i--)if(rows[i].t==='STRIP'){prev=String(rows[i].sc);break}SEQ.pos=SEQ.pos||{};SEQ.pos[sc]=prev}}}
     if(write)for(const sc in SEQ.base)if(!P[sc]){delete SEQ.base[sc];delete SEQ.inc[sc];delete SEQ.wait[sc]}
+    // a part of a split scene dragged to another day on the Schedule waits here like any other day move
+    const R=runs();const live=new Set();
+    for(const d in BOARD)for(const r of BOARD[d]){if(r.t!=='STRIP'||!r.pt)continue;const sc=String(r.sc);const u=(R[sc]||[]).find(u=>u.pt===r.pt);if(!u||u.d===String(d))continue;
+      const key=ukey(sc,r.pt);live.add(key);if(write&&!SEQ.inc[key])SEQ.inc[key]=who();
+      out.push({sc:key,lab:`Sc ${sc} pt ${r.pt}`,scene:sc,part:{sc,pt:r.pt,ids:u.ids.slice()},from:u.d,to:String(d),n:u.ids.length,wait:!!SEQ.wait[key],w:SEQ.inc[key]||{}})}
+    if(write)for(const k in SEQ.inc)if(k.includes('#')&&!live.has(k)){delete SEQ.inc[k];delete SEQ.wait[k]}
     return out}
 
   // ---------- Schedule → Sequencer
-  function accept(sc){const I=incoming(false).find(x=>x.sc===sc);if(!I||!canSeq())return;const rows=[];
+  function acceptPart(I){const ids=new Set(I.part.ids);const rows=[];
+    for(const d in SEQ.days){const sd=SEQ.days[d];sd.rows=sd.rows.filter(r=>{if(r.t!=='BAN'&&ids.has(r.id)){rows.push(r);return false}return true})}
+    const sd=seqDayOf(+I.to);const order=(BOARD[I.to]||[]).filter(r=>r.t==='STRIP').map(rkey);const k=order.indexOf(I.sc);const before=order.slice(0,k),after=order.slice(k+1);
+    const R=runs();const keyOf=id=>{for(const sc in R)for(const u of R[sc])if(u.ids.includes(id))return ukey(sc,u.pt);return null};let at=-1;
+    for(let i=sd.rows.length-1;i>=0;i--)if(sd.rows[i].t!=='BAN'&&before.includes(keyOf(sd.rows[i].id))){at=i+1;break}
+    if(at<0)for(let i=0;i<sd.rows.length;i++)if(sd.rows[i].t!=='BAN'&&after.includes(keyOf(sd.rows[i].id))){at=i;break}
+    if(at<0){at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--)if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}
+    sd.rows.splice(at,0,...rows);delete SEQ.wait[I.sc];delete SEQ.inc[I.sc];const h=H();if(h)h.note('seq',`Took ${I.lab} on Day ${I.to} from the Schedule`);render()}
+  function denyPart(I){const from=Object.keys(BOARD).find(d=>BOARD[d].some(r=>r.t==='STRIP'&&rkey(r)===I.sc));if(from==null)return;const k=BOARD[from].findIndex(r=>r.t==='STRIP'&&rkey(r)===I.sc);const item=BOARD[from].splice(k,1)[0];
+    const rows=BOARD[I.from]=BOARD[I.from]||freshDay();let i=rows.findIndex(r=>r.t==='WRAP');if(i<0)i=rows.findIndex(r=>r.t==='END');if(i<0)i=rows.length;rows.splice(i,0,item);reorder(I.from,true);
+    delete SEQ.wait[I.sc];delete SEQ.inc[I.sc];const h=H();if(h)h.note('base',`${I.lab} put back on Day ${I.from} (the Sequencer kept its shots there)`);render()}
+  function accept(sc){const I=incoming(false).find(x=>x.sc===sc);if(!I||!canSeq())return;if(I.part)return acceptPart(I);const rows=[];
     for(const d in SEQ.days){const sd=SEQ.days[d];const keep=[];for(const r of sd.rows){if(r.t!=='BAN'&&SEQ.shots[r.id]&&String(SEQ.shots[r.id].sc)===sc)rows.push(r);else keep.push(r)}sd.rows=keep}
     if(I.to!=='bone'){const sd=seqDayOf(+I.to);const order=(BOARD[I.to]||[]).filter(r=>r.t==='STRIP').map(r=>String(r.sc));const k=order.indexOf(sc);
       const scOf=r=>r.t!=='BAN'&&SEQ.shots[r.id]?String(SEQ.shots[r.id].sc):null;let at=-1;
@@ -74,11 +92,11 @@
       if(at<0){at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--)if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}
       sd.rows.splice(at,0,...rows)}
     SEQ.base[sc]=I.to;delete SEQ.wait[sc];delete SEQ.inc[sc];const h=H();if(h)h.note('seq',`Took Sc ${sc} on ${dayName(I.to)} from the Schedule`);render()}
-  function deny(sc){const I=incoming(false).find(x=>x.sc===sc);if(!I||!canSched())return;putStrip(sc,I.from,(SEQ.pos||{})[sc]);SEQ.base[sc]=I.from;delete SEQ.wait[sc];delete SEQ.inc[sc];
+  function deny(sc){const I=incoming(false).find(x=>x.sc===sc);if(!I||!canSched())return;if(I.part)return denyPart(I);putStrip(sc,I.from,(SEQ.pos||{})[sc]);SEQ.base[sc]=I.from;delete SEQ.wait[sc];delete SEQ.inc[sc];
     if(I.from!=='bone')reorder(I.from,true);const h=H();if(h)h.note('base',`Sc ${sc} put back on ${dayName(I.from)} (the Sequencer kept its shots there)`);render()}
   function ignore(sc){st().wait[sc]=true;render()}
-  function review(sc){const I=incoming(false).find(x=>x.sc===sc);back={page,seqDay,sc};GroveShell.tool('sched','Schedule');schTab='Board';selSc=I&&I.to!=='bone'?sc:null;selDay=null;selB=null;render();
-    setTimeout(()=>{const r=document.querySelector(`#main tr.strip[data-sc="${CSS.escape(String(sc))}"]`);if(r)r.scrollIntoView({block:'center'})},60);drawBack()}
+  function review(sc){const I=incoming(false).find(x=>x.sc===sc);back={page,seqDay,sc:I&&I.lab?I.lab.replace(/^Sc /,''):sc};const scn=I&&I.scene?I.scene:sc;GroveShell.tool('sched','Schedule');schTab='Board';selSc=I&&I.to!=='bone'?scn:null;selDay=null;selB=null;render();
+    setTimeout(()=>{const r=document.querySelector(`#main tr.strip[data-sc="${CSS.escape(String(scn))}"]`);if(r)r.scrollIntoView({block:'center'})},60);drawBack()}
   let back=null;
   function drawBack(){let b=$('gsqBack');if(!back||tool()!=='sched'){if(b)b.remove();if(tool()!=='sched')back=null;return}
     if(!b){b=document.createElement('div');b.id='gsqBack';document.body.appendChild(b)}b.innerHTML=`<span>Reviewing Sc ${e(back.sc)} from the Sequencer</span><button type="button">Back to Sequencer</button>`;
@@ -152,15 +170,15 @@
     const write=canSeq();const I=incoming(write);if(write&&send())saveSoon();
     if(page!=='Shot List'&&page!=='Day Shooting Order')return;
     const now=I.filter(x=>!x.wait),wait=I.filter(x=>x.wait);
-    const cards=now.map(x=>`<div class="gsq-c"><div class="t"><div class="k">FROM THE SCHEDULE</div><div class="m"><b>Sc ${e(x.sc)}</b> ${x.to==='bone'?`was unscheduled from ${e(dayName(x.from))}`:`moved from ${e(dayName(x.from))} to <b>Day ${e(x.to)}</b>`}</div><div class="w">${e([x.w.by,x.w.at?when(x.w.at):'',x.n+' shot'+(x.n===1?'':'s')].filter(Boolean).join(' · '))}</div></div>${btns(x)}</div>`).join('');
+    const cards=now.map(x=>`<div class="gsq-c"><div class="t"><div class="k">FROM THE SCHEDULE</div><div class="m"><b>${e(x.lab||'Sc '+x.sc)}</b> ${x.to==='bone'?`was unscheduled from ${e(dayName(x.from))}`:`moved from ${e(dayName(x.from))} to <b>Day ${e(x.to)}</b>`}</div><div class="w">${e([x.w.by,x.w.at?when(x.w.at):'',x.n+' shot'+(x.n===1?'':'s')].filter(Boolean).join(' · '))}</div></div>${btns(x)}</div>`).join('');
     const ph=main.querySelector('.ph1');if(cards){const box=document.createElement('div');box.className='gsq-in';box.innerHTML=cards;if(ph)ph.after(box);else main.prepend(box)}
     if(page==='Day Shooting Order'){
-      const sent=(SEQ.sent||[]).slice(0,8);
-      if(wait.length||sent.length){const side=document.createElement('aside');side.className='gsq-side';
-        side.innerHTML=(wait.length?`<div class="gsq-box"><div class="h">WAITING · ${wait.length}</div>${wait.map(x=>`<div class="i"><b>Sc ${e(x.sc)} → ${e(x.to==='bone'?'unscheduled':'Day '+x.to)}</b><div class="s">From the Schedule${x.w.by?' · '+e(x.w.by):''}${x.w.at?' · '+e(when(x.w.at)):''}</div>${btns(x,true)}</div>`).join('')}</div>`:'')+
-          (sent.length?`<div class="gsq-box"><div class="h">SENT TO THE SCHEDULE</div>${sent.map(x=>`<div class="i u"><div>${e(x.text)}</div>${canSched()?`<button type="button" data-q="undo" data-id="${e(x.id)}">Undo</button>`:''}</div>`).join('')}</div>`:'');
-        const wrap=document.createElement('div');wrap.className='gsq-wrap';const m=document.createElement('div');m.className='gsq-main';
-        const start=main.querySelector('.gsq-in')||ph;const kids=[...main.children];const from=start?kids.indexOf(start)+1:0;kids.slice(from).forEach(k=>m.appendChild(k));wrap.append(m,side);main.appendChild(wrap)}}}
+      // full-width bars above the table (no side column squeezing the shooting order): Waiting opens, Sent stays folded
+      const sent=(SEQ.sent||[]).slice(0,8);const bar=main.querySelector('.sqbar');
+      if(bar&&(wait.length||sent.length)){let h='';
+        if(wait.length)h+=`<details class="gsq-upd" open><summary>Waiting from the Schedule · ${wait.length}</summary>${wait.map(x=>`<div class="u w"><span><b>${e(x.lab||'Sc '+x.sc)} → ${e(x.to==='bone'?'unscheduled':'Day '+x.to)}</b> · From the Schedule${x.w.by?' · '+e(x.w.by):''}${x.w.at?' · '+e(when(x.w.at)):''}</span>${btns(x,true)}</div>`).join('')}</details>`;
+        if(sent.length)h+=`<details class="gsq-upd"><summary>Sent to the Schedule · ${sent.length}</summary>${sent.map(x=>`<div class="u"><span>${e(x.text)} · ${e(when(x.at))}</span>${canSched()?`<button type="button" data-q="undo" data-id="${e(x.id)}">Undo</button>`:''}</div>`).join('')}</details>`;
+        bar.insertAdjacentHTML('afterend',h)}}}
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-q]');if(!b||!b.closest('#main'))return;const q=b.dataset.q,sc=b.dataset.sc;
     if(q==='acc')accept(sc);else if(q==='den')deny(sc);else if(q==='ign')ignore(sc);else if(q==='rev')review(sc);else if(q==='undo')undo(b.dataset.id)});
 

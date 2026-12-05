@@ -85,7 +85,9 @@
       rows+=ids.filter(id=>I[id].kit===k).map(id=>row(id,true)).join('')}
     rows+=ids.filter(id=>!I[id].kit||!K[I[id].kit]).map(id=>row(id,false)).join('');
     const nSel=ids.filter(id=>sel.has(id)).length;
-    return `<div class="eqhh"><h3 class="eqh">${dept}</h3>${nSel>=2?`<button class="btn sm or" onclick="eqKit('${dept}')">Group as kit (${nSel})</button>`:nSel&&ids.some(id=>sel.has(id)&&I[id].kit)?`<button class="btn sm" onclick="eqUnkit('${dept}')">Take out of kit</button>`:''}</div><table class="sqt eqt"><thead><tr><th></th><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th style="width:30%">Notes</th><th></th></tr></thead>
+    // an empty department is one line: its name and + Item (no empty table)
+    if(!rows)return `<div class="eqhh eqempty"><h3 class="eqh">${dept}</h3><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></div>`;
+    return `<div class="eqhh"><h3 class="eqh">${dept}</h3>${nSel>=2?`<button class="btn sm or" onclick="eqKit('${dept}')">Group as kit (${nSel})</button>`:nSel&&ids.some(id=>sel.has(id)&&I[id].kit)?`<button class="btn sm" onclick="eqUnkit('${dept}')">Take out of kit</button>`:''}</div><table class="sqt eqt"><colgroup><col style="width:30px"><col style="width:300px"><col style="width:64px">${ds.map(()=>'<col style="width:64px">').join('')}<col style="width:90px"><col><col style="width:44px"></colgroup><thead><tr><th></th><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th>Notes</th><th></th></tr></thead>
       <tbody>${rows||`<tr><td colspan="${cols}">Nothing yet.</td></tr>`}<tr><td></td><td colspan="${cols-1}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table>`}
   Object.assign(window,{eqSel(id,on){on?sel.add(id):sel.delete(id);render()},
     eqKit(dept){const I=G().items;const ids=[...sel].filter(id=>I[id]&&I[id].dept===dept);if(ids.length<2)return;const n=prompt('Kit name (e.g. Lens kit)');if(!n||!n.trim())return;
@@ -111,7 +113,7 @@
   window.lpSendEq=sendModal;
   const st=document.createElement('style');st.textContent=`
   .eqhh{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px}.eqh{margin:0}
-  tr.eqkit td{background:#f6ece3;border-top:2px solid #111}tr.eqkit .eqn{font-weight:900;font-size:12.5px}td.eqin{padding-left:22px}.eqt{max-width:1100px}.eqt td.c,.eqt th.c{text-align:center}
+  tr.eqkit td{background:#f6ece3;border-top:2px solid #111}tr.eqkit .eqn{font-weight:900;font-size:12.5px}td.eqin{padding-left:22px}.eqt{max-width:1100px;table-layout:fixed;width:100%}.eqempty{display:flex;align-items:baseline;gap:14px;padding:6px 0 10px;border-bottom:1px solid #d9d2c4;margin-bottom:12px}.eqempty .eqh{margin:0}.eqt td.c,.eqt th.c{text-align:center}
   .eqn{width:100%;min-width:200px;font:700 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqn:not([readonly]):hover,.eqn:focus{border-color:#bdb5a6;background:#fff}
   .eqq{width:52px;text-align:right;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:1px 3px}
   .eqnote{width:100%;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqnote:hover,.eqnote:focus{border-color:#bdb5a6;background:#fff}
