@@ -6,7 +6,7 @@
 (function(){
   const IN=96, M=0.4, FOOT=0.34;                       // page margin and footer band, inches
   const SZ={landscape:[11,8.5],portrait:[8.5,11]};
-  const KEEP='.dayblock,.dsblk,.prsum,.prhd,.dsh,.dstl,.dsban,.dseod,.prbx,.prbdh,.calwrap,.cald,img,svg,tr,.prcover';
+  const KEEP='.sqkeep,.dayblock,.dsblk,.prsum,.prhd,.dsh,.dstl,.dsban,.dseod,.prbx,.prbdh,.calwrap,.cald,img,svg,tr,.prcover';
   const HEAD='.prhd,.dsh,.dsth,.prcat,h1,h2,h3,h4';      // never left alone at the bottom of a page
   const HEADROW='sday,dh';                             // table rows that belong with the row after them
 
@@ -137,18 +137,18 @@
   let seq=0;
   window.GrovePrint={build,
     // fill the preview area with the real pages
-    async preview(el){const my=++seq;const {h,sel,opt}=prOpts();if(!sel.length){el.innerHTML='<div class="hempty">Tick a report to see it here.</div>';return}
+    async preview(el,get){const my=++seq;const {h,sel,opt}=(get||prOpts)();if(!sel.length){el.innerHTML='<div class="hempty">Tick a report to see it here.</div>';return}
       const pages=await build(h,opt);if(my!==seq)return;
       el.innerHTML='';pages.forEach(p=>{const w=document.createElement('div');w.className='pgw';const [a,b]=SZ[p.classList.contains('portrait')?'portrait':'landscape'];w.style.width=`calc(${a}in * var(--z))`;w.style.height=`calc(${b}in * var(--z))`;w.appendChild(p);el.appendChild(w)});
       const n=document.getElementById('prCount');if(n)n.textContent=`${pages.length} page${pages.length===1?'':'s'}`;
       host().innerHTML=''},
-    async print(){const {h,sel,opt}=prOpts();if(!sel.length)return;
+    async print(get){const {h,sel,opt,file}=(get||prOpts)();if(!sel.length)return;
       const pages=await build(h,opt);
       let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
       b.innerHTML='';pages.forEach(p=>b.appendChild(p));host().innerHTML='';
       const first=pages[0]&&pages[0].classList.contains('portrait')?'port':'land';
       document.body.style.page=first;
-      const t=document.title;document.title=prFileName(sel.length>1?'Package':sel[0][1]);
+      const t=document.title;document.title=file||prFileName(sel.length>1?'Package':sel[0][1]);
       document.body.classList.add('printing');
       const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
       window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}};

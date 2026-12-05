@@ -496,7 +496,8 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sqlt{display:inline-block;min-width:22px;text-align:center;font-weight:900;border:1.5px solid #111;padding:0 4px}.sqlt.nat{background:#ffe38a}
 .ms{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid #bdb5a6;padding:4px 6px;background:#fff;min-height:30px}.ms select{border:0;font:inherit;background:none}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.sqdept{display:grid;grid-template-columns:110px 1fr 16px;gap:6px;margin-bottom:6px;align-items:center}.sqdept b{cursor:pointer}
+.sqkey{background:none;border:0;padding:0;font-size:17px;line-height:1;color:#111;cursor:pointer}.sqkey.on{color:#bd5103}
+.sqdept{display:grid;grid-template-columns:18px 110px 1fr 16px;gap:6px;margin-bottom:6px;align-items:center}.sqdept b{cursor:pointer}
 .sqscript{font:12px/1.45 "Courier New",monospace;white-space:pre-wrap;background:#fffdf8;border:1px solid #d6cdbb;padding:10px 12px;max-height:340px;overflow:auto}
 .sqdh{background:#141414;color:#fff;padding:9px 12px;display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
 .sqdh h2{font-family:"EB Garamond",serif;font-size:21px;margin:0}.sqdh .k{font-size:10px;letter-spacing:.8px;text-transform:uppercase;margin-right:5px}
@@ -1965,9 +1966,10 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  ${upShotSec(x)}
  <div class="sec"><h3>G&amp;E</h3><div class="ms">${gneCell(x,1)}</div><div class="why">${x.light&&SEQ.key[x.light]?`On Light ID ${esc(x.light)} in the Lighting Plan.`:'No Light ID: timing uses the natural-light minutes, and a change in G&amp;E from the shot before counts as a turnaround.'}</div></div>
  <div class="sec"><h3>Cast in this shot</h3>${(s.cast||[]).map(c=>`<label class="chk"><input type="checkbox" ${(x.cast||[]).includes(c)?'checked':''} onchange="seqCast('${id}',${c},this.checked)"> ${c} · ${esc((CAST[c]||{}).ch||'')}</label>`).join('')||'<div class="why">No cast on this scene.</div>'}</div>
- <div class="sec"><h3>Department notes</h3>${(x.dn||[]).map((n,i)=>`<div class="sqdept"><select onchange="SEQ.shots['${id}'].dn[${i}][0]=this.value;render()">${opt(DEPTS.filter(k=>k!=='Production notes'),n[0])}</select><input value="${esc(n[1])}" onchange="SEQ.shots['${id}'].dn[${i}][1]=this.value;render()"><b onclick="SEQ.shots['${id}'].dn.splice(${i},1);render()">✕</b></div>`).join('')}<button class="btn sm" onclick="(SEQ.shots['${id}'].dn=SEQ.shots['${id}'].dn||[]).push(['Props','']);render()">+ Note</button></div>
+ <div class="sec"><h3>Department notes</h3>${(x.dn||[]).map((n,i)=>`<div class="sqdept"><button type="button" class="sqkey${n[2]?' on':''}" aria-pressed="${n[2]?'true':'false'}" aria-label="Key item: prints in Dept." title="Key item: prints in Dept." onclick="seqDnKey('${id}',${i})">${n[2]?'★':'☆'}</button><select onchange="SEQ.shots['${id}'].dn[${i}][0]=this.value;render()">${opt(DEPTS.filter(k=>k!=='Production notes'),n[0])}</select><input value="${esc(n[1])}" onchange="SEQ.shots['${id}'].dn[${i}][1]=this.value;render()"><b onclick="SEQ.shots['${id}'].dn.splice(${i},1);render()">✕</b></div>`).join('')}<button class="btn sm" onclick="(SEQ.shots['${id}'].dn=SEQ.shots['${id}'].dn||[]).push(['Props','']);render()">+ Note</button></div>
  <div class="sec"><h3>Director notes</h3><textarea rows="2" style="width:100%" onchange="seqSet('${id}','notes',this.value)">${esc(x.notes||'')}</textarea></div>
  <div class="sec"><button class="btn danger" onclick="if(this.dataset.ok){seqDel('${id}')}else{this.dataset.ok=1;this.textContent='Confirm: delete shot ${esc(x.sc)}${esc(x.sh)}'}">Delete this shot</button></div>`}
+function seqDnKey(id,i){const x=SEQ.shots[id];if(!x||!x.dn)return;const on=!x.dn[i][2];x.dn.forEach(n=>{n.length=2});if(on)x.dn[i][2]=true;render()}
 function seqCast(id,c,on){const x=SEQ.shots[id];x.cast=(x.cast||[]).filter(v=>v!==c);if(on)x.cast.push(c);x.cast.sort((a,b)=>a-b);render()}
 function seqDel(id){delete SEQ.shots[id];for(const d in SEQ.days)SEQ.days[d].rows=SEQ.days[d].rows.filter(r=>r.id!==id);seqSel=null;render()}
 // Lighting key
@@ -2132,12 +2134,12 @@ function seqGo(sc,d){if(d!=null){seqDay=+d;page='Day Shooting Order';render()}}
   B:{turn:true,nat:false,note:'Reverse on Theo',rows:[rw(['Key'],[['650 W Tungsten Fresnel',1]],['Flag'],['1/2 CTB'],'50% · 3200K','Hallway, through the doorway','p2')]},
   C:{turn:false,nat:true,note:'Bedroom, window light only',rows:[rw(['Key'],[],['4x4 Floppy'],['ND .6'],'','Window, camera right','')]},
   D:{turn:false,nat:false,note:'Practical lamp on',rows:[rw(['Practical'],[['Practical bulb 60 W',1]],[],[],'2700K','Bedside lamp','p1')]}};
- [mkS(12,'A',['Wide'],'21mm','Sticks',['Static'],'A','Nora enters, crosses to the kettle, finds the letter.',[1],{dn:[['Props','Letter (sealed), kettle']]}),
+ [mkS(12,'A',['Wide'],'21mm','Sticks',['Static'],'A','Nora enters, crosses to the kettle, finds the letter.',[1],{dn:[['Props','Letter (sealed), kettle',true]]}),
   mkS(12,'B',['MCU'],'50mm','Sticks',['Push In','Rack Focus'],'A','Nora reads; Theo appears in the doorway behind her.',[1,2]),
-  mkS(12,'C',['MCU','OTS'],'50mm','Sticks',['Static'],'B','Theo watches her read; reverse.',[2],{tk:6,dn:[['Wardrobe','Theo work jacket, keys in hand']],notes:'Hold on him after she looks up.'}),
-  mkS(12,'D',['Insert'],'85mm','Sticks',['Static'],'A',"The letter in her hands, mother's handwriting.",[1],{dn:[['Props','Hero letter, clean']]}),
+  mkS(12,'C',['MCU','OTS'],'50mm','Sticks',['Static'],'B','Theo watches her read; reverse.',[2],{tk:6,dn:[['Wardrobe','Theo work jacket, keys in hand',true]],notes:'Hold on him after she looks up.'}),
+  mkS(12,'D',['Insert'],'85mm','Sticks',['Static'],'A',"The letter in her hands, mother's handwriting.",[1],{dn:[['Props','Hero letter, clean',true]]}),
   mkS(12,'E',['CU'],'85mm','Sticks',['Static'],'A','',[1]),
-  mkS(14,'A',['Full Shot'],'35mm','Handheld',['Follow'],'C','Nora packs in a hurry, stops at the photo.',[1],{dn:[['Props','Suitcase, photo frame'],['Wardrobe','Nora coat (ch. 4)']]}),
+  mkS(14,'A',['Full Shot'],'35mm','Handheld',['Follow'],'C','Nora packs in a hurry, stops at the photo.',[1],{dn:[['Props','Suitcase, photo frame',true],['Wardrobe','Nora coat (ch. 4)']]}),
   mkS(14,'B',['CU'],'50mm','Handheld',['Static'],'D','The photo; she sits. Practical lamp on.',[1])].forEach(x=>SEQ.shots[x.id]=x);
  const sh=id=>({t:'SHOT',id:'smp'+id,ov:{},tot:null});
  SEQ.days[1]={call:null,rows:[{t:'BAN',label:'CREW CALL & SET UP',min:45},sh('12A'),sh('12B'),sh('12D'),sh('12C'),{t:'BAN',label:'MEAL',min:30},sh('14A'),sh('14B'),sh('12E'),{t:'BAN',label:'WRAP',min:30}]};}

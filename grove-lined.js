@@ -61,14 +61,16 @@
     return {items,n:lane.length}}
 
   // the scene's script with lined-script brackets. o.cur = the open shot, o.inter = clickable lines (shot panel)
+  // o.from / o.to: only those lines (a printed page); brackets running past the window stay open at that edge
   function linedHTML(sc,o){o=o||{};const L=lines(sc);if(!L.length)return '';const {items,n}=lanes(sc);
-    const pk=o.inter&&pick&&pick.id===o.cur&&String(pick.sc)===String(sc)?pick:null;
-    let h=`<div class="lnd${o.print?' pr':''}" style="grid-template-columns:${o.print?'30px':'24px'} minmax(0,1fr)${n?` repeat(${n},${o.print?'30px':'22px'})`:''}">`;
-    L.forEach((ln,i)=>{const on=pk&&i>=pk.a&&i<=pk.b;
-      h+=`<div class="lnn" style="grid-row:${i+1}">${i+1}</div><div class="lnt ${ln.k}${on?' pk':''}"${o.inter?` data-ln="${i}"`:''} style="grid-row:${i+1}">${esc(ln.t)}</div>`});
-    for(const {x,k} of items)for(const r of x.ln){const cur=x.id===o.cur;const lab=o.label?o.label(x):x.sh;
-      h+=o.inter?`<button type="button" class="lnb${cur?' on':''}" style="grid-row:${r.a+1}/${r.b+2};grid-column:${3+k}" onclick="seqSel='${x.id}';render()" aria-label="Shot ${esc(x.sc)}${esc(x.sh)}, lines ${r.a+1} to ${r.b+1}"><span>${esc(lab)}</span></button>`
-        :`<div class="lnb${cur?' on':''}" style="grid-row:${r.a+1}/${r.b+2};grid-column:${3+k}"><span>${esc(lab)}</span></div>`}
+    const pk=o.inter&&pick&&pick.id===o.cur&&String(pick.sc)===String(sc)?pick:null;const f=o.from||0,t=o.to!=null?o.to:L.length-1;
+    let h=`<div class="lnd${o.print?' pr':''}" style="grid-template-columns:${o.print?'30px':'24px'} minmax(0,1fr)${n?` repeat(${n},${o.print?'34px':'22px'})`:''}">`;
+    L.forEach((ln,i)=>{if(i<f||i>t)return;const on=pk&&i>=pk.a&&i<=pk.b;const row=i-f+1;
+      h+=`<div class="lnn" style="grid-row:${row}">${i+1}</div><div class="lnt k-${ln.k}${on?' pk':''}"${o.inter?` data-ln="${i}"`:''} style="grid-row:${row}">${esc(ln.t)}</div>`});
+    for(const {x,k} of items)for(const r of x.ln){if(r.b<f||r.a>t)continue;const cur=x.id===o.cur;const lab=o.label?o.label(x):x.sh;
+      const a=Math.max(r.a,f)-f+1,b=Math.min(r.b,t)-f+2;const cls=`lnb${cur?' on':''}${r.a<f?' ot':''}${r.b>t?' ob':''}`;
+      h+=o.inter?`<button type="button" class="${cls}" style="grid-row:${a}/${b};grid-column:${3+k}" onclick="seqSel='${x.id}';render()" aria-label="Shot ${esc(x.sc)}${esc(x.sh)}, lines ${r.a+1} to ${r.b+1}"><span>${esc(lab)}</span></button>`
+        :`<div class="${cls}" style="grid-row:${a}/${b};grid-column:${3+k}"><span>${esc(lab)}</span></div>`}
     return h+`</div>`}
   window.linedHTML=linedHTML;
 
@@ -112,7 +114,7 @@
 .lnn{grid-column:1;text-align:right;font:700 10px Lato,sans-serif;line-height:calc(12px * 1.45);padding-top:1px;color:#111;user-select:none}
 .lnt{grid-column:2;padding:1px 4px 5px;cursor:text;white-space:pre-wrap;word-break:break-word}
 .lnsec .lnt{cursor:pointer}.lnsec .lnt:hover{background:#fbefe2}
-.lnt.slug{font-weight:700;text-transform:uppercase}.lnt.chr{padding-left:34%;padding-bottom:0}.lnt.par{padding-left:26%;padding-bottom:0}.lnt.dlg{padding-left:16%;padding-right:10%}
+.lnt.k-slug{font-weight:700;text-transform:uppercase}.lnt.k-chr{padding-left:34%;padding-bottom:0}.lnt.k-par{padding-left:26%;padding-bottom:0}.lnt.k-dlg{padding-left:16%;padding-right:10%}
 .lnt.pk,.lnsec .lnt.pk:hover{background:#fbd9bc}
 .lnb{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;justify-self:center;width:18px;min-height:18px;display:block;align-self:stretch}
 .lnb::before{content:"";position:absolute;left:50%;top:15px;bottom:2px;border-left:2.5px solid #111;transform:translateX(-50%)}
@@ -122,7 +124,8 @@
 .lnb:hover::before,.lnb:hover::after{border-color:#bd5103}
 .lnlist{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .lnli{display:flex;gap:8px;align-items:baseline;font-size:12px}.lnli b{white-space:nowrap}.lnli span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lnd.pr{font-size:11.5pt;line-height:1.35}.lnd.pr .lnn{font-size:8pt;line-height:calc(11.5pt * 1.35)}.lnd.pr .lnb{width:26px}.lnd.pr .lnb span{font-size:9pt;background:#fff}
+.lnd.pr{font-size:11pt;line-height:1.35}.lnd.pr .lnn{font-size:8pt;line-height:calc(11pt * 1.35)}.lnd.pr .lnb{width:32px}.lnd.pr .lnb span{font-size:8.5pt;background:#fff}
+.lnd.pr .lnb.ob::after{display:none}.lnd.pr .lnb.ob::before{bottom:0}.lnd.pr .lnb.ot span::after{content:" ↓"}
 @media print{.lnbox{max-height:none;overflow:visible;border:0;background:none}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
