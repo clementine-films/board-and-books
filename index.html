@@ -2103,7 +2103,7 @@ function seqChecksHTML(){const E=window._E;const res=E.res.filter(r=>r.src==='Se
  ${body?`<div class="rgs"><table class="rg"><thead><tr><th scope="col" class="rule">Rule</th>${days.length?dayCols(days):'<th scope="col">Result</th>'}</tr></thead><tbody>${body}</tbody></table></div>`:'<div class="soon">The built-in checks appear once a day has shots in its shooting order.</div>'}</div>`}
 function seqGo(sc,d){if(d!=null){seqDay=+d;page='Day Shooting Order';render()}}
 // page wiring
-{const _r=render;render=function(){_r();if(!PROD)return;let pg={'Equipment':equipHTML,'Layouts':seqLayHTML,'Checks':()=>{setTimeout(qSub,0);return seqChecksHTML()},'Shot List':shotListHTML,'Day Shooting Order':dayOrderHTML,'Scene Totals':sceneTotHTML,'Lighting Plan':planHTML,'Timing':timingHTML}[page];if(page==='Layouts'&&!(window.GroveBoard&&GroveBoard.tool()==='seq'))pg=null;if(pg){main.innerHTML=pg();
+{const _r=render;render=function(){_r();if(!PROD)return;let pg={'Equipment':equipHTML,'Checks':()=>{setTimeout(qSub,0);return seqChecksHTML()},'Shot List':shotListHTML,'Day Shooting Order':dayOrderHTML,'Scene Totals':sceneTotHTML,'Lighting Plan':planHTML,'Timing':timingHTML}[page];if(pg){main.innerHTML=pg();
   const pnl=panel,pp=document.getElementById('pp');if((page==='Shot List'||page==='Day Shooting Order')&&seqSel&&SEQ.shots[seqSel]){pnl.classList.add('open');pp.innerHTML=`<div class="pclose" onclick="seqSel=null;render()">✕</div>`+seqPanel()}else{pnl.classList.remove('open');pp.innerHTML=''}}}}
 
 {const mkS=(sc,sh,type,lens,rig,mv,light,act,cast,o)=>Object.assign({id:'smp'+sc+sh,sc:String(sc),sh,type,lens,rig,mv,light,act,cast,dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''},o||{});
