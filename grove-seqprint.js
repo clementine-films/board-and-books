@@ -21,7 +21,7 @@
   const slug=s=>`${s.ie?esc(s.ie)+' ':''}${esc(s.set||'')}`;
   // Dept. = the shot's key department item (starred in the shot panel), optional
   const dnTxt=x=>{const n=(x.dn||[]).find(n=>n[2]&&String(n[1]||'').trim());return n?`<b>${esc(n[0])}:</b> ${esc(n[1])}`:''};
-  const castTxt=x=>(x.cast||[]).map(c=>`${c}${CAST[c]?' '+esc(CAST[c].ch):''}`).join(', ');
+  const castTxt=x=>(x.cast||[]).map(c=>`${c}${CAST[c]?'-'+esc(CAST[c].ch):''}`).join(', ');
 
   // ---- shooting days. One table for both pages, in the order of her template's "Day N Print" tab; portrait puts
   // Cast, Dept. and Notes under the description so the rest keep their own columns. Rows are middle-aligned.
@@ -30,23 +30,24 @@
     if(story)rows.sort(storyCmp);return {C,rows}}
   const storyCmp=(a,b)=>scCmp(a.sh.sc,b.sh.sc)||String(a.sh.sh).localeCompare(String(b.sh.sh),undefined,{numeric:true})||a.d-b.d;
   const PREP=/CREW CALL|WRAP/i;
+  const ARROW=w=>`<svg width="${w}" height="${w}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 28V14a10 10 0 0 1 20 0v14"></path><path d="M21 23l5 5 5-5"></path></svg>`;
   function seqTable(rows,m){const c=cfg(),land=m.land,story=m.story,all=m.all;
-    const K=(all?['Day']:[]).concat(['#','Slugline','D/N','Sc / Shot','Type','Lens','Rig','Light','Mvmt.','Shot Description (Action on Screen)'])
+    const K=(all?['Day']:[]).concat(['#','Slugline','D/N','Sc / Shot','Type','Lens','Rig','Light','Mvmt.','Action on Screen'])
       .concat(land?['Cast']:[]).concat(land&&c.dn?['Dept.']:[]).concat(story?[]:['Est. Start']).concat([story?'Est. Dur.':'Dur.']).concat(land?['Notes']:[]);
     const W=land?{'Day':3.5,'#':3,'Slugline':11.5,'D/N':7.5,'Sc / Shot':5.5,'Type':7,'Lens':5,'Rig':7,'Light':5,'Mvmt.':7,'Cast':8,'Dept.':10.5,'Est. Start':6.5,'Dur.':4.5,'Est. Dur.':5,'Notes':10}
       :{'Day':4,'#':3,'Slugline':11,'D/N':9.5,'Sc / Shot':6,'Type':7.5,'Lens':5.5,'Rig':7.5,'Light':6.5,'Mvmt.':8,'Est. Start':8,'Dur.':5.5,'Est. Dur.':6};
-    const used=K.reduce((a,k)=>a+(W[k]||0),0);const di=K.indexOf('Shot Description (Action on Screen)');
+    const used=K.reduce((a,k)=>a+(W[k]||0),0);const di=K.indexOf('Action on Screen');
     let b='';for(const o of rows){
       if(o.r.t==='BAN'){const tail=(story?0:1)+1+(land?1:0);b+=`<tr class="sqban${PREP.test(o.r.label)?' prep':''}"><td colspan="${K.length-tail}">${esc(o.r.label)}</td>${story?'':`<td class="r"><b>${clock(o.start)}</b></td>`}<td class="r"><b>${hm(o.tot)}</b></td>${land?'<td></td>':''}</tr>`;continue}
       const x=o.sh,s=S[x.sc]||{};const col=S[x.sc]?`background:${stripColor(s)};color:#000`:'';
       const dn=c.dn?dnTxt(x):'',nt=String(x.notes||'').trim();
-      const lt=`${o.L?`<span class="sqlid${SEQ.key[o.L]&&SEQ.key[o.L].nat?' nat':''}">${esc(o.L)}</span>`:''}${o.kind==='turn'?`<span class="sqtn" title="Turnaround">${TURNSVG(15)}</span>`:''}`;
-      const desc=`${esc(x.act||'')}${land?'':`${x.cast&&x.cast.length?`<div class="cs"><b>Cast:</b> ${castTxt(x)}</div>`:''}${dn?`<div class="dn"><b>Dept.</b> ${dn}</div>`:''}${nt?`<div class="dn"><b>Notes:</b> ${esc(nt)}</div>`:''}`}`;
+      const lt=`${o.L?`<span class="sqlid${SEQ.key[o.L]&&SEQ.key[o.L].nat?' nat':''}">${esc(o.L)}</span>`:''}${o.kind==='turn'?`<span class="sqtn" title="Turnaround">${ARROW(15)}</span>`:''}`;
+      const desc=`${esc(x.act||'')}${land?'':`${x.cast&&x.cast.length?`<div class="cs">${castTxt(x)}</div>`:''}${dn?`<div class="dn">${dn}</div>`:''}${nt?`<div class="dn"><b>Notes:</b> ${esc(nt)}</div>`:''}`}`;
       const cell={'Day':`<td><b>${o.d}</b></td>`,'#':`<td>${o.num}</td>`,'Slugline':`<td style="${col}">${slug(s)}</td>`,'D/N':`<td style="${col}">${esc(s.dn||'')}</td>`,'Sc / Shot':`<td style="${col}"><b>${esc(x.sc)}${esc(x.sh)}</b></td>`,
         'Type':`<td class="k">${esc((x.type||[]).join(', '))}</td>`,'Lens':`<td class="k">${esc(x.lens||'')}</td>`,'Rig':`<td class="k">${esc(o.R||'')}</td>`,'Light':`<td class="k lt2">${lt}</td>`,'Mvmt.':`<td class="k">${esc((x.mv||[]).join(', '))}</td>`,
-        'Shot Description (Action on Screen)':`<td class="ds">${desc}</td>`,'Cast':`<td>${castTxt(x)}</td>`,'Dept.':`<td class="dn">${dn}</td>`,'Est. Start':`<td class="r"><b>${clock(o.start)}</b></td>`,'Dur.':`<td class="r"><b>${hm(o.tot)}</b></td>`,'Est. Dur.':`<td class="r"><b>${hm(o.tot)}</b></td>`,'Notes':`<td>${esc(nt)}</td>`};
+        'Action on Screen':`<td class="ds">${desc}</td>`,'Cast':`<td>${castTxt(x)}</td>`,'Dept.':`<td class="dn">${dn}</td>`,'Est. Start':`<td class="r"><b>${clock(o.start)}</b></td>`,'Dur.':`<td class="r"><b>${hm(o.tot)}</b></td>`,'Est. Dur.':`<td class="r"><b>${hm(o.tot)}</b></td>`,'Notes':`<td>${esc(nt)}</td>`};
       b+=`<tr class="sqshot">${K.map(k=>cell[k]).join('')}</tr>`}
-    return `<table class="sqpt ${land?'land':'port'}"><colgroup>${K.map(k=>`<col style="width:${W[k]!=null?W[k]:Math.max(12,100-used)}%">`).join('')}</colgroup><thead><tr>${K.map(k=>`<th${/Start|Dur/.test(k)?' class="r"':''}>${k==='Shot Description (Action on Screen)'&&!land?'Shot Description (Action on Screen)<span class="sub"> · Cast · Dept. · Notes</span>':k}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table>`}
+    return `<table class="sqpt ${land?'land':'port'}"><colgroup>${K.map(k=>`<col style="width:${W[k]!=null?W[k]:Math.max(12,100-used)}%">`).join('')}</colgroup><thead><tr>${K.map(k=>`<th${/Start|Dur/.test(k)?' class="r"':''}>${k==='Action on Screen'&&!land?'Action on Screen<span class="sub"> · Cast · Dept. · Notes</span>':k}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table>`}
   function daysRep(){const c=cfg(),ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b),land=c.dayOri==='landscape',ds=pDays();
     if(c.order==='storyall'){let rows=[];for(const d of ds)rows=rows.concat(rowsOf(d,true).rows);rows.sort(storyCmp);
       const info=crew().concat([`${ds.length===1?'Day':'Days'}: ${ds.length?(ds.length===1?ds[0]:ds[0]+'–'+ds.at(-1)):'—'}`,`Shots: ${rows.length}`]).join('   ·   ');
@@ -68,7 +69,7 @@
       const runs=[];let a=0;while(a<L.length){const room=PAGE_H-(runs.length?56:70);let b=a;while(b+1<L.length&&pos[b+1][1]-pos[a][0]<=room)b++;runs.push([a,b]);a=b+1}
       runs.forEach(([a,b],ri)=>{h+=(si||ri?'<div class="prbreak"></div>':'')+head(ri?`${title} · continued`:title,sub)+linedHTML(sc,{print:true,colors:true,from:a,to:b,label:x=>x.sc+x.sh})});
       const shots=seqShots().filter(x=>String(x.sc)===sc&&x.ln&&x.ln.length);
-      h+=`<table class="sqpt key"><colgroup><col style="width:8%"><col style="width:9%"><col style="width:11%"><col style="width:8%"><col style="width:11%"><col style="width:15%"><col></colgroup><thead><tr><th>Shot</th><th>Lines</th><th>Type</th><th>Lens</th><th>Rig</th><th>Mvmt.</th><th>Shot Description (Action on Screen)</th></tr></thead><tbody>${shots.map(x=>`<tr><td><b>${esc(x.sc)}${esc(x.sh)}</b></td><td>${x.ln.map(r=>r.a===r.b?r.a+1:`${r.a+1}–${r.b+1}`).join(', ')}</td><td>${esc((x.type||[]).join(', '))}</td><td>${esc(x.lens||'')}</td><td>${esc(x.rig||'')}</td><td>${esc((x.mv||[]).join(', '))}</td><td>${esc(x.act||'')}</td></tr>`).join('')}</tbody></table>`});
+      h+=`<table class="sqpt key"><colgroup><col style="width:8%"><col style="width:9%"><col style="width:11%"><col style="width:8%"><col style="width:11%"><col style="width:15%"><col></colgroup><thead><tr><th>Shot</th><th>Lines</th><th>Type</th><th>Lens</th><th>Rig</th><th>Mvmt.</th><th>Action on Screen</th></tr></thead><tbody>${shots.map(x=>`<tr><td><b>${esc(x.sc)}${esc(x.sh)}</b></td><td>${x.ln.map(r=>r.a===r.b?r.a+1:`${r.a+1}–${r.b+1}`).join(', ')}</td><td>${esc((x.type||[]).join(', '))}</td><td>${esc(x.lens||'')}</td><td>${esc(x.rig||'')}</td><td>${esc((x.mv||[]).join(', '))}</td><td>${esc(x.act||'')}</td></tr>`).join('')}</tbody></table>`});
     return h}
 
   // ---- Lighting Plan
@@ -79,7 +80,7 @@
     if(!ls.length)h+='<p class="sqnone">No Light IDs yet.</p>';
     for(const L of ls){const k=SEQ.key[L];const mine=seqShots().filter(x=>x.light===L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
       const rows=(k.rows||[]).map(r=>`<tr><td>${esc((r.role||[]).join(', '))}</td><td>${(r.fix||[]).map(f=>`${esc(f.n)} ×${+f.q||1}`).join('<br>')}</td><td>${esc((r.grip||[]).join(', '))}</td><td>${esc((r.gel||[]).join(', '))}</td><td>${esc(r.dim||'')}</td><td>${esc(r.mount||'')}</td><td>${r.pwr&&P[r.pwr]?esc(P[r.pwr].name):''}</td></tr>`).join('');
-      h+=`<div class="dsblk sqlpb"><div class="sqlph"><div class="id"><span class="sqlid big${k.nat?' nat':''}">${esc(L)}</span>${k.turn?'<div class="sqtn">180° turnaround</div>':''}${k.nat?'<div class="sqtn nt">Natural light</div>':''}</div>
+      h+=`<div class="dsblk sqlpb"><div class="sqlph"><div class="id"><div class="idr"><span class="sqlid big${k.nat?' nat':''}">${esc(L)}</span>${k.turn?`<span class="arr">${ARROW(22)}</span>`:''}</div>${k.turn?'<div class="sqtn">Turnaround</div>':''}${k.nat?'<div class="sqtn nt">Natural light</div>':''}</div>
         <div class="sc">${Object.keys(by).sort(scCmp).map(sc=>`<div><b>Sc ${esc(sc)}</b> · ${by[sc].map(x=>esc(x.sc+x.sh)).join(', ')}</div>`).join('')||'<div>No shots yet</div>'}${k.note?`<div class="nt2"><b>Notes:</b> ${esc(k.note)}</div>`:''}</div></div>
         ${rows?`<table class="sqpt lpt"><thead><tr><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`}
     if(SEQ.pwrPrint&&window.lpPower){const PW=lpPower();if(PW.length){h+=`<h3 class="sqpw">Power</h3>`;
@@ -92,7 +93,7 @@
     ls.sort((a,b)=>(first[a]??1e9)-(first[b]??1e9)||a.localeCompare(b,undefined,{numeric:true}));
     return ls.map(L=>{const k=SEQ.key[L],r=GroveImg.rec(k.img);const land=r.d.w>=r.d.h;const mine=seqShots().filter(x=>x.light===L);
       const sub=`Lighting plot${k.nat?' · natural light':''}${k.turn?' · turnaround':''}${mine.length?' · '+mine.map(x=>esc(x.sc+x.sh)).join(', '):''}`;
-      return `<section class="prpage ${land?'landscape':'portrait'} ${bw?'bw':''} sqpr">${head(`${esc(PROD.title)} · Light ID ${esc(L)}`,sub,k.note?`Notes: ${esc(k.note)}`:'')}<div class="sqplot ${land?'l':'p'}"><img src="${GroveImg.src(k.img)}" alt="Lighting plot ${esc(L)}"></div></section>`}).join('')}
+      return `<section class="prpage ${land?'landscape':'portrait'} ${bw?'bw':''} sqpr">${head(`${esc(PROD.title)} · Light Set Up ${esc(L)}`,sub,k.note?`Notes: ${esc(k.note)}`:'')}<div class="sqplot ${land?'l':'p'}"><img src="${GroveImg.src(k.img)}" alt="Lighting plot, Light Set Up ${esc(L)}"></div></section>`}).join('')}
   function pagesSrc(){const c=cfg(),w=wmCfgB();const sel=REP.filter(r=>c.sel.includes(r[0]));const bw=!!w.bw;
     const seal=w.seal==='open'?(bw?'wm_open_bw.png':'wm_open.png'):(bw?'wm_closed_bw_r11.png':'wm_closed_r11.png');
     let h='';sel.forEach((r,i)=>{const ori=r[0]==='days'?c.dayOri:r[0]==='lp'?c.lpOri:'portrait';let body=r[0]==='days'?daysRep():r[0]==='lined'?linedRep():lpRep();
@@ -145,7 +146,7 @@
 .sqpr .lnd.pr{margin:4px 0 10px}
 .sqpt.key{margin-top:10px}
 .sqlpb{border:1px solid #111;margin:0 0 10px;padding:0}.sqlph{display:flex;gap:14px;padding:8px 10px;align-items:flex-start}
-.sqlph .id{width:1in;flex:none}.sqlph .sqtn{font:900 9px Lato,sans-serif;color:#bd5103;margin-top:4px}.sqlph .sqtn.nt{color:#000}
+.sqlph .id{width:1in;flex:none}.sqlph .idr{display:flex;align-items:center;gap:6px}.sqlph .arr{color:#bd5103;display:inline-flex}.sqlph .sqtn{font:900 9px Lato,sans-serif;color:#bd5103;margin-top:4px}.sqlph .sqtn.nt{color:#000}
 .sqlph .sc{flex:1;font-size:10.5px;line-height:1.45}.sqlph .nt2,.sqpws .nt2{margin-top:4px;font-size:10.5px}
 .sqlph .lpi{width:2.3in;max-height:1.7in;object-fit:contain;border:1px solid #111;flex:none;background:#fff}
 .sqpt.lpt th{background:#fff;color:#000;border-top:1px solid #111;border-bottom:1.5px solid #111}.sqpt.lpt tr:last-child td{border-bottom:0}
