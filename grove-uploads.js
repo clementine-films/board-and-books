@@ -82,7 +82,6 @@
   const _ld=window.lpDel;window.lpDel=function(L){const k=SEQ.key[L];if(k)drop(k.img);return _ld.apply(this,arguments)};
 
   const css=`
-.lpimg{display:flex;align-items:center;margin:0 6px}.upadd.dr{outline:1.5px dashed #bd5103;outline-offset:3px}
 .upg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.upl{font-size:12px;font-weight:700;margin-bottom:4px}
 .ups{display:flex;flex-direction:column;width:100%;box-sizing:border-box}
 .ups.empty{align-items:center;justify-content:center;gap:2px;aspect-ratio:4/3;border:1.5px dashed #111;background:#fffdf8;color:#111;font:900 12px Lato,sans-serif;cursor:pointer}

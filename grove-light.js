@@ -5,7 +5,7 @@
    yet" row closed for that scene (its shots then work the no-lighting way). */
 (function(){
   'use strict';
-  let pwOpen=false,pick=null,pickQ='';
+  let pwOpen=false,pick=null,pickQ='';window.lpSel=null;
   const lib=()=>SEQ.lib||(SEQ.lib=lpLibDefault());
   const keyOK=L=>!!SEQ.key[L];
   const shotsOf=L=>seqShots().filter(x=>x.light===L);
@@ -41,7 +41,7 @@
   function idBody(L){const k=SEQ.key[L];const rows=k.rows||[];const span=rows.length?rows.length+1:1;const mine=shotsOf(L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
     const scCell=Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')+
       `<div style="margin-top:6px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div>`;
-    const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}" title="Double-click for natural light" ondblclick="lpNat('${L}')">${esc(L)}</button>
+    const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}${lpSel===L?' sel':''}" title="Open Light ID ${esc(L)} · double-click for natural light" onclick="lpOpen('${L}')" ondblclick="lpNat('${L}')">${esc(L)}${k.img&&GroveImg.has(k.img)?'<i class="lidim" aria-hidden="true"></i>':''}</button>
       <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button></div></div></div>`;
     const tr=(r,i)=>`<td>${chipsCell(L,i,'role')}</td><td>${fixCell(L,i)}</td><td>${chipsCell(L,i,'grip')}</td><td>${chipsCell(L,i,'gel')}</td>
       <td><input class="lpt" list="lpDim" value="${esc(r.dim||'')}" onchange="lpSet('${L}',${i},'dim',this.value)"></td><td><input class="lpt wide" list="lpMount" value="${esc(r.mount||'')}" onchange="lpSet('${L}',${i},'mount',this.value)"></td>
@@ -49,7 +49,7 @@
     let h=`<tbody><tr><td class="lpg" rowspan="${span}">${lidCell}</td><td class="lpg" rowspan="${span}" style="min-width:150px">${scCell}</td>`;
     if(rows.length)h+=tr(rows[0],0)+'</tr>'+rows.slice(1).map((r,i)=>`<tr>${tr(r,i+1)}</tr>`).join('')+`<tr><td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
     else h+=`<td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
-    h+=`<tr class="foot"><td colspan="9"><div class="lpfoot"><b>Notes</b><input class="lpnote" aria-label="Notes for Light ID ${esc(L)}" value="${esc(k.note||'')}" onchange="SEQ.key['${L}'].note=this.value;render()"><span class="lpimg">${upSlot('lid',L,{small:true})}</span>
+    h+=`<tr class="foot"><td colspan="9"><div class="lpfoot"><b>Notes</b><input class="lpnote" aria-label="Notes for Light ID ${esc(L)}" value="${esc(k.note||'')}" onchange="SEQ.key['${L}'].note=this.value;render()">
       <button type="button" class="lpdel" onclick="if(this.dataset.ok){lpDel('${L}')}else{this.dataset.ok=1;this.textContent='Confirm: delete Light ID ${esc(L)}'}">Delete Light ID</button></div></td></tr></tbody>`;
     return h}
   // shots of a scene that has Light IDs but not on one yet; closing it (✕) lets those shots work the no-lighting way
@@ -71,18 +71,33 @@
     for(const L of ls){body+=idBody(L);const scs=[...new Set(shotsOf(L).map(x=>String(x.sc)))];
       for(const sc of scs){if(placed.has(sc)||!W8[sc])continue;const later=ls.slice(ls.indexOf(L)+1).some(M=>shotsOf(M).some(x=>String(x.sc)===sc));if(!later){body+=waitBody(sc,W8[sc]);placed.add(sc)}}}
     const over=overCount();
-    return `<div class="ph1"><h1>Lighting Plan</h1><span class="hint">Story order · ${ls.length} Light ID${ls.length===1?'':'s'}</span></div>
+    return `<div class="ph1"><h1>Lighting Plan</h1><span class="hint">Story order · ${ls.length} Light Set Up${ls.length===1?'':'s'}</span></div>
     <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send to Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
     <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
     ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table>
     <datalist id="lpDim">${used('dim').map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="lpMount">${used('mount').map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
     ${pwOpen?powerPanel():''}</div>`};
 
+  // ---- the Light ID panel (click a letter): its image, natural light, turnaround, shots and notes
+  function idPanel(L){const k=SEQ.key[L];if(!k)return '';const mine=shotsOf(L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
+    const pw=power().flatMap(s=>s.lines.filter(l=>l.L===L).map(l=>({s,l})));
+    return `<div class="lpp"><div class="phd"><h2>Light ID ${esc(L)}</h2><div>${mine.length} shot${mine.length===1?'':'s'}${k.nat?' · natural light':''}${k.turn?' · turnaround':''}</div></div>
+    <div class="sec"><label class="lpsw"><input type="checkbox" ${k.nat?'checked':''} onchange="lpNat('${L}')"><span class="tg" aria-hidden="true"></span> Natural light</label>
+      <label class="lpsw"><input type="checkbox" ${k.turn?'checked':''} onchange="lpTurn('${L}')"><span class="tg" aria-hidden="true"></span> Turnaround (180°)</label></div>
+    <div class="sec"><h3>Image</h3>${upSlot('lid',L)}</div>
+    <div class="sec"><h3>Scenes and shots</h3>${Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')||'<div class="why">No shots yet.</div>'}
+      <div style="margin-top:8px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div></div>
+    <div class="sec"><h3>Notes</h3><textarea rows="3" style="width:100%" aria-label="Notes for Light ID ${esc(L)}" onchange="SEQ.key['${L}'].note=this.value;render()">${esc(k.note||'')}</textarea></div>
+    ${pw.length?`<div class="sec"><h3>Power</h3>${pw.map(({s,l})=>`<div class="lppnl"><b class="pc${l.pct>100?' over':''}">${l.pct}%</b> of ${esc(s.p.name)} · ${fmtW(l.w)}</div>`).join('')}</div>`:''}</div>`}
+  const _rr=render;render=function(){_rr();if(typeof PROD==='undefined'||!PROD||page!=='Lighting Plan')return;
+    if(lpSel&&!SEQ.key[lpSel])lpSel=null;const pp=document.getElementById('pp');
+    if(lpSel){panel.classList.add('open');pp.innerHTML=`<div class="pclose" onclick="lpSel=null;render()">✕</div>`+idPanel(lpSel);if(window.GroveImg)GroveImg.fill(pp)}};
   // ---- actions
   Object.assign(window,{
+    lpOpen(L){lpSel=L;render()},
     lpPw(v){pwOpen=!!v;render()},
     lpNew(){const L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[{role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''}]};render();lpPick(L)},
-    lpDel(L){for(const x of Object.values(SEQ.shots))if(x.light===L)x.light='';delete SEQ.key[L];render()},
+    lpDel(L){if(lpSel===L)lpSel=null;for(const x of Object.values(SEQ.shots))if(x.light===L)x.light='';delete SEQ.key[L];render()},
     lpNat(L){const k=SEQ.key[L];k.nat=!k.nat;render()},
     lpTurn(L){const k=SEQ.key[L];k.turn=!k.turn;render()},
     lpRowAdd(L){SEQ.key[L].rows.push({role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''});render()},
@@ -145,7 +160,13 @@
   .colw{position:relative;display:inline-block}.colm{position:absolute;top:calc(100% + 4px);left:0;z-index:40;background:#fff;border:1.5px solid #111;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:6px 0;min-width:190px}
   .colm label{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:12.5px;color:#111;cursor:pointer;white-space:nowrap}.colm label:hover{background:#f6f1e8}.colm input{accent-color:#bd5103;margin:0}
   .colall{display:block;width:calc(100% - 24px);margin:6px 12px 2px;border:1.5px solid #111;background:#fff;font-weight:700;font-size:11.5px;padding:3px 0;cursor:pointer}
-  .lpidw{position:relative}.lpwrap{display:block}
+  .lpidw{position:relative}.lid{position:relative}.lid.sel{outline:2.5px solid #bd5103;outline-offset:2px}.lid .lidim{position:absolute;right:-5px;top:-5px;width:8px;height:8px;border-radius:50%;background:#bd5103;border:1.5px solid #fff}
+  .lpsw{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;margin:4px 0 8px;cursor:pointer}.lpsw input{position:absolute;opacity:0;width:1px;height:1px}
+  .lpsw .tg{width:34px;height:19px;border:1.5px solid #111;border-radius:12px;position:relative;background:#fff;flex:none}.lpsw .tg::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#111;transition:left .12s}
+  .lpsw input:checked+.tg{background:#bd5103;border-color:#bd5103}.lpsw input:checked+.tg::after{left:17px;background:#fff}.lpsw input:focus-visible+.tg{outline:2px solid #111;outline-offset:2px}
+  .lpp .lpsc{font:900 12px Lato,sans-serif;margin:6px 0 4px}.lpp .lpsh{display:inline-block;background:#111;color:#fff;font:900 11.5px Lato,sans-serif;padding:2px 6px;margin:0 4px 4px 0}
+  .lpp .add{background:none;border:0;padding:0;color:#bd5103;font:900 12.5px Lato,sans-serif;cursor:pointer}.lpp textarea{font:400 13px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:6px 8px;box-sizing:border-box}
+  .lppnl{font-size:12.5px;margin:3px 0}.lppnl .pc.over{color:#c0392b}.lpwrap{display:block}
   .lptab{overflow-x:auto;border:1px solid var(--line)}
   .lp{border-collapse:collapse;width:100%;background:#fff;font-size:12px;min-width:980px}
   .lp th{background:#3c4650;color:#fff;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:6px;white-space:nowrap;vertical-align:bottom}

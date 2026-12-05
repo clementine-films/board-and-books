@@ -64,13 +64,18 @@
   // o.from / o.to: only those lines (a printed page); brackets running past the window stay open at that edge
   function linedHTML(sc,o){o=o||{};const L=lines(sc);if(!L.length)return '';const {items,n}=lanes(sc);
     const pk=o.inter&&pick&&pick.id===o.cur&&String(pick.sc)===String(sc)?pick:null;const f=o.from||0,t=o.to!=null?o.to:L.length-1;
-    let h=`<div class="lnd${o.print?' pr':''}" style="grid-template-columns:${o.print?'30px':'24px'} minmax(0,1fr)${n?` repeat(${n},${o.print?'34px':'22px'})`:''}">`;
+    // o.colors: each shot its own color, shared by its bracket and the numbers of the lines it covers
+    // (a line covered by several shots takes the color of the shot covering the fewest lines)
+    const PAL=['#bd5103','#1f5fa8','#2e7d32','#7b1fa2','#c62828','#00796b','#6d4c41','#ad1457','#283593','#827717'];
+    const colOf={};if(o.colors)items.forEach(({x},j)=>colOf[x.id]=PAL[j%PAL.length]);
+    const numCol=i=>{if(!o.colors)return '';let best=null,bl=1e9;for(const {x} of items)for(const r of x.ln)if(i>=r.a&&i<=r.b&&r.b-r.a<bl){bl=r.b-r.a;best=x}return best?`;color:${colOf[best.id]}`:''};
+    let h=`<div class="lnd${o.print?' pr':''}" style="grid-template-columns:${o.print?'44px':'24px'} minmax(0,1fr)${n?` repeat(${n},${o.print?'34px':'22px'})`:''}">`;
     L.forEach((ln,i)=>{if(i<f||i>t)return;const on=pk&&i>=pk.a&&i<=pk.b;const row=i-f+1;
-      h+=`<div class="lnn" style="grid-row:${row}">${i+1}</div><div class="lnt k-${ln.k}${on?' pk':''}"${o.inter?` data-ln="${i}"`:''} style="grid-row:${row}">${esc(ln.t)}</div>`});
+      h+=`<div class="lnn" style="grid-row:${row}${numCol(i)}">${i+1}</div><div class="lnt k-${ln.k}${on?' pk':''}"${o.inter?` data-ln="${i}"`:''} style="grid-row:${row}">${esc(ln.t)}</div>`});
     for(const {x,k} of items)for(const r of x.ln){if(r.b<f||r.a>t)continue;const cur=x.id===o.cur;const lab=o.label?o.label(x):x.sh;
       const a=Math.max(r.a,f)-f+1,b=Math.min(r.b,t)-f+2;const cls=`lnb${cur?' on':''}${r.a<f?' ot':''}${r.b>t?' ob':''}`;
       h+=o.inter?`<button type="button" class="${cls}" style="grid-row:${a}/${b};grid-column:${3+k}" onclick="seqSel='${x.id}';render()" aria-label="Shot ${esc(x.sc)}${esc(x.sh)}, lines ${r.a+1} to ${r.b+1}"><span>${esc(lab)}</span></button>`
-        :`<div class="${cls}" style="grid-row:${a}/${b};grid-column:${3+k}"><span>${esc(lab)}</span></div>`}
+        :`<div class="${cls}" style="grid-row:${a}/${b};grid-column:${3+k}${colOf[x.id]?`;--lc:${colOf[x.id]}`:''}"><span>${esc(lab)}</span></div>`}
     return h+`</div>`}
   window.linedHTML=linedHTML;
 
@@ -125,7 +130,7 @@
 .lnlist{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .lnli{display:flex;gap:8px;align-items:baseline;font-size:12px}.lnli b{white-space:nowrap}.lnli span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lnd.pr{font-size:11pt;line-height:1.35}.lnd.pr .lnn{font-size:8pt;line-height:calc(11pt * 1.35)}.lnd.pr .lnb{width:32px}.lnd.pr .lnb span{font-size:8.5pt;background:#fff}
-.lnd.pr .lnb.ob::after{display:none}.lnd.pr .lnb.ob::before{bottom:0}.lnd.pr .lnb.ot span::after{content:" ↓"}
+.lnd.pr{column-gap:10px}.lnd.pr .lnn{padding-right:6px}.lnd.pr .lnb::before,.lnd.pr .lnb::after{border-color:var(--lc,#111)}.lnd.pr .lnb span{color:var(--lc,#111)}.lnd.pr .lnb.ob::after{display:none}.lnd.pr .lnb.ob::before{bottom:0}.lnd.pr .lnb.ot span::after{content:" ↓"}
 @media print{.lnbox{max-height:none;overflow:visible;border:0;background:none}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
