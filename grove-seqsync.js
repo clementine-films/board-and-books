@@ -143,7 +143,8 @@
   // only what the Sequencer itself changed is sent (SEQ.lastP / lastO = what it last had), so opening it never undoes the Schedule
   function send(){if(!canSeq()||!canSched())return false;const P=placement();const inc=new Set(incoming(false).map(x=>x.sc));let changed=false;
     SEQ.lastP=SEQ.lastP||{};SEQ.lastO=SEQ.lastO||{};
-    {const snap={B:clone(BOARD),O:clone(BONE)};const t=splitSync();if(t){log(t,snap,{});changed=true}}
+    // the very first sync only brings the Schedule in line with shots that were already there (e.g. the sample): nothing to report
+    {const first=SEQ.lastSplit===undefined;const snap={B:clone(BOARD),O:clone(BONE)};const t=splitSync();if(t){if(!first)log(t,snap,{});changed=true}}
     for(const sc in P){if(!S[sc]||inc.has(sc)||isSplit(sc))continue;const s=sig(P[sc]);if(SEQ.lastP[sc]===s)continue;SEQ.lastP[sc]=s;
       const days=[...P[sc]];if(days.length!==1)continue;const d=days[0];if(bday(sc)===d)continue;
       const snap={B:clone(BOARD),O:clone(BONE),base:SEQ.base[sc]};const from=bday(sc);putStrip(sc,d);SEQ.base[sc]=d;
