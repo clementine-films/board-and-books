@@ -142,7 +142,7 @@
       if(ids.some(i=>i[0]!=='$')){clearTimeout(remoteT);remoteT=setTimeout(applyRemote,300)}})}
     if(!same){const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));if(sdTake())setTimeout(()=>{try{curSnap=dataSnap()}catch(e){}saveNow()},0)}
     else document.querySelector('.wrap').hidden=false;
-    page=pg||FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length)page='Scene Data';
+    page=pg||FIRST[tool];if(!TOOLNAV[tool].some(g=>g[1].includes(page)))page=FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length)page='Scene Data';
     render();remember();setSave(H.pending()?'Saving…':'Saved')}
   async function leave(){if(PROD){saveNow();if(H)await H.flush()}if(offRemote){offRemote();offRemote=null}
     if(SCN){try{scnSync();setData(JSON.parse(WORK))}catch(e){}SCN=null;WORK=null}
