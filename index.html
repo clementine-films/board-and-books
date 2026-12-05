@@ -1943,7 +1943,7 @@ function seqSet(id,k,v){const sh=SEQ.shots[id];if(!sh)return;
  // shot names are free text but unique within a scene (Arsh, Dec 4)
  const taken=(sc,nm)=>Object.values(SEQ.shots).some(x=>x.id!==id&&String(x.sc)===String(sc)&&String(x.sh)===String(nm));
  if(k==='sh'){if(!v){render();return}if(taken(sh.sc,v)){toast(`Sc ${sh.sc} already has a shot ${sh.sc}${v}`);render();return}}
- if(k==='sc'&&taken(v,sh.sh)){sh.sc=String(v);sh.sh=seqNextShot(v);render();return}if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
+ if(k==='sc'&&String(v)!==String(sh.sc))sh.ln=[];if(k==='sc'&&taken(v,sh.sh)){sh.sc=String(v);sh.sh=seqNextShot(v);render();return}if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
 function seqMulti(id,k,v){if(!v)return;const sh=SEQ.shots[id];if(v==='__new'){const lab=k==='type'?'type':'movement';const n=prompt('New '+lab);if(!n||!n.trim())return render();v=n.trim();const map=k==='type'?SEQ.types:SEQ.mv;if(map[v]==null)map[v]=k==='type'?SEQ.t.blank:0}
  sh[k]=sh[k]||[];if(!sh[k].includes(v))sh[k].push(v);render()}
 function seqOne(id,k,v){if(v==='__new'){const n=prompt(k==='lens'?'New lens':'New rig');if(!n||!n.trim())return render();v=n.trim();if(k==='lens'){if(!SEQ.lens.includes(v))SEQ.lens.push(v)}else if(SEQ.rigs[v]==null)SEQ.rigs[v]=5}seqSet(id,k,v)}
@@ -1953,7 +1953,7 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  const txt=(SCRIPTS[x.sc]||{}).text||'';
  return `<div class="phd"><h2>Shot ${esc(x.sc)}${esc(x.sh)}</h2><div>Sc ${esc(x.sc)}${s.set?' · '+esc(s.set):''}${s.ie?' · '+esc(s.ie):''}${s.dn?' · '+esc(s.dn):''}</div></div>
  <div class="sec"><div class="g2"><div class="f"><label>Scene</label><select onchange="seqSet('${id}','sc',this.value)">${opt(Object.keys(S).sort(scCmp),x.sc)}</select></div><div class="f"><label>Shot</label><input value="${esc(x.sh)}" onchange="seqSet('${id}','sh',this.value.trim().toUpperCase())"></div></div></div>
- ${txt?`<div class="sec"><h3>Script</h3><div class="sqscript">${esc(txt)}</div></div>`:''}
+ ${txt?lnPanelHTML(x):''}
  <div class="sec"><h3>Shot</h3><div class="f"><label>Action on screen</label><textarea rows="2" onchange="seqSet('${id}','act',this.value)">${esc(x.act||'')}</textarea></div>
  <div class="f"><label>Type</label><div class="ms">${chips('type')}<select onchange="seqMulti('${id}','type',this.value)"><option value="">+ Add</option>${Object.keys(SEQ.types).filter(t=>!(x.type||[]).includes(t)).map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__new">New type…</option></select></div></div>
  <div class="g2"><div class="f"><label>Lens</label><select onchange="seqOne('${id}','lens',this.value)"><option value="">—</option>${opt(SEQ.lens,x.lens)}<option value="__new">New lens…</option></select></div>
@@ -2248,4 +2248,5 @@ boot();
 <script src="grove-seqsync.js"></script>
 <script src="grove-light.js"></script>
 <script src="grove-gear.js"></script>
+<script src="grove-lined.js"></script>
 </body></html>
