@@ -68,16 +68,31 @@
     for(const k of D.rev){I[D.linked[k]].review=true;I[D.linked[k]].days={}}
     rejNow={};closeModal();toast('Equipment updated');render()}
 
-  function table(dept,ds){const I=G().items;const ids=Object.keys(I).filter(id=>I[id].dept===dept&&!I[id].review&&(showHidden||!I[id].hide)).sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
-    const rows=ids.map(id=>{const it=I[id];const plan=it.src==='plan';
-      return `<tr${it.hide?' class="eqhid"':''}><td><input class="eqn" value="${esc(it.name)}" aria-label="Item" onchange="eqSet('${id}','name',this.value)"></td>
+  // kits (Arsh, Dec 4): tick items in a department → "Group as kit". The kit is a named header row; its items sit
+  // indented under it and keep their own qty. It prints / goes to Production & Set Needs as one line listing its contents.
+  const sel=new Set();
+  function table(dept,ds){const I=G().items,K=G().kits||(G().kits={});const ids=Object.keys(I).filter(id=>I[id].dept===dept&&!I[id].review&&(showHidden||!I[id].hide)).sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
+    const cols=6+ds.length;
+    const row=(id,inKit)=>{const it=I[id];const plan=it.src==='plan';
+      return `<tr${it.hide?' class="eqhid"':''}><td class="c"><input type="checkbox" aria-label="Select" ${sel.has(id)?'checked':''} onchange="eqSel('${id}',this.checked)"></td><td${inKit?' class="eqin"':''}><input class="eqn" value="${esc(it.name)}" aria-label="Item" onchange="eqSet('${id}','name',this.value)"></td>
         <td class="r"><input class="eqq" type="number" min="0" value="${it.q}" onchange="eqSet('${id}','q',this.value)"></td>
         ${ds.map(d=>`<td class="r">${plan&&it.days&&it.days[d]?it.days[d]:''}</td>`).join('')}
         <td class="c"><input type="checkbox" aria-label="Confirmed" ${it.conf?'checked':''} onchange="eqSet('${id}','conf',this.checked)"></td>
         <td><input class="eqnote" value="${esc(it.notes||'')}" onchange="eqSet('${id}','notes',this.value)"></td>
-        <td>${it.hide?`<button class="eqlink" onclick="eqSet('${id}','hide',false)">Show</button>`:`<b class="sqx" title="${plan?'Hide here (the plan keeps it)':'Remove'}" onclick="eqDel('${id}')">✕</b>`}</td></tr>`}).join('');
-    return `<h3 class="eqh">${dept}</h3><table class="sqt eqt"><thead><tr><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th style="width:30%">Notes</th><th></th></tr></thead>
-      <tbody>${rows||`<tr><td colspan="${5+ds.length}">Nothing yet.</td></tr>`}<tr><td colspan="${5+ds.length}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table>`}
+        <td>${it.hide?`<button class="eqlink" onclick="eqSet('${id}','hide',false)">Show</button>`:`<b class="sqx" title="${plan?'Hide here (the plan keeps it)':'Remove'}" onclick="eqDel('${id}')">✕</b>`}</td></tr>`};
+    const kitIds=Object.keys(K).filter(k=>K[k].dept===dept&&ids.some(id=>I[id].kit===k)).sort((a,b)=>K[a].name.localeCompare(K[b].name));
+    let rows='';for(const k of kitIds){rows+=`<tr class="eqkit"><td></td><td colspan="${cols-2}"><input class="eqn" value="${esc(K[k].name)}" aria-label="Kit name" onchange="eqKitName('${k}',this.value)"></td><td><button class="eqlink" onclick="eqUngroup('${k}')">Ungroup</button></td></tr>`;
+      rows+=ids.filter(id=>I[id].kit===k).map(id=>row(id,true)).join('')}
+    rows+=ids.filter(id=>!I[id].kit||!K[I[id].kit]).map(id=>row(id,false)).join('');
+    const nSel=ids.filter(id=>sel.has(id)).length;
+    return `<div class="eqhh"><h3 class="eqh">${dept}</h3>${nSel>=2?`<button class="btn sm or" onclick="eqKit('${dept}')">Group as kit (${nSel})</button>`:nSel&&ids.some(id=>sel.has(id)&&I[id].kit)?`<button class="btn sm" onclick="eqUnkit('${dept}')">Take out of kit</button>`:''}</div><table class="sqt eqt"><thead><tr><th></th><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th style="width:30%">Notes</th><th></th></tr></thead>
+      <tbody>${rows||`<tr><td colspan="${cols}">Nothing yet.</td></tr>`}<tr><td></td><td colspan="${cols-1}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table>`}
+  Object.assign(window,{eqSel(id,on){on?sel.add(id):sel.delete(id);render()},
+    eqKit(dept){const I=G().items;const ids=[...sel].filter(id=>I[id]&&I[id].dept===dept);if(ids.length<2)return;const n=prompt('Kit name (e.g. Lens kit)');if(!n||!n.trim())return;
+      const k='k'+Date.now().toString(36);G().kits[k]={name:n.trim(),dept};ids.forEach(id=>{I[id].kit=k;sel.delete(id)});render()},
+    eqUnkit(dept){const I=G().items;[...sel].forEach(id=>{if(I[id]&&I[id].dept===dept){delete I[id].kit;sel.delete(id)}});render()},
+    eqUngroup(k){for(const it of Object.values(G().items))if(it.kit===k)delete it.kit;delete G().kits[k];render()},
+    eqKitName(k,v){if(v.trim())G().kits[k].name=v.trim();render()}});
   window.equipHTML=function(){const ds=days();const I=G().items;const rev=Object.keys(I).filter(id=>I[id].review);const hid=Object.values(I).filter(x=>x.hide).length;
     const D=diff();const pend=D.add.length+D.upd.length+D.rem.length+D.rev.length;
     return `<div class="ph1"><h1>Equipment</h1><span class="hint">Gear the crew needs to shoot. Day columns count the most needed at once.</span></div>
@@ -95,7 +110,8 @@
   // the Lighting Plan's button opens the same step
   window.lpSendEq=sendModal;
   const st=document.createElement('style');st.textContent=`
-  .eqh{margin:18px 0 6px}.eqt{max-width:1100px}.eqt td.c,.eqt th.c{text-align:center}
+  .eqhh{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px}.eqh{margin:0}
+  tr.eqkit td{background:#f6ece3;border-top:2px solid #111}tr.eqkit .eqn{font-weight:900;font-size:12.5px}td.eqin{padding-left:22px}.eqt{max-width:1100px}.eqt td.c,.eqt th.c{text-align:center}
   .eqn{width:100%;min-width:200px;font:700 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqn:not([readonly]):hover,.eqn:focus{border-color:#bdb5a6;background:#fff}
   .eqq{width:52px;text-align:right;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:1px 3px}
   .eqnote{width:100%;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqnote:hover,.eqnote:focus{border-color:#bdb5a6;background:#fff}
