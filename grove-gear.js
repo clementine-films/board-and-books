@@ -10,8 +10,8 @@
   'use strict';
   const DEPTS=['Camera','Grip','Electric','Sound','SFX','Video Village'];
   window.GEAR_DEPTS=DEPTS;
-  const G=()=>{if(!SEQ.gear||!SEQ.gear.items)SEQ.gear={items:{}};return SEQ.gear};
-  let showHidden=false;
+  const G=()=>{if(!SEQ.gear||!SEQ.gear.items)SEQ.gear={items:{}};if(!SEQ.gear.rej)SEQ.gear.rej={};return SEQ.gear};
+  let showHidden=false,showRej=false;
   const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const days=()=>Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&SEQ.days[d].rows.some(r=>r.t==='SHOT')).sort((a,b)=>a-b);
 
@@ -34,31 +34,43 @@
   // the differences "Send to Equipment" would make
   function diff(){const W=wanted(),I=G().items;const linked={};for(const id in I)if(I[id].src==='plan')linked[I[id].key]=id;
     const add=[],upd=[],rem=[],rev=[];
-    for(const k in W){const id=linked[k];if(!id){add.push(k);continue}const it=I[id];if(it.q!==W[k].q||JSON.stringify(it.days||{})!==JSON.stringify(W[k].days))upd.push(k)}
+    const R=G().rej;for(const k in W){if(R[k])continue;const id=linked[k];if(!id){add.push(k);continue}const it=I[id];if(it.q!==W[k].q||JSON.stringify(it.days||{})!==JSON.stringify(W[k].days))upd.push(k)}
     for(const k in linked)if(!W[k]){const it=I[linked[k]];if(it.review)continue;(it.conf||it.ed?rev:rem).push(k)}
     return {W,linked,add,upd,rem,rev}}
   window.eqDiff=diff;
 
-  function sendModal(){const D=diff();const I=G().items;const nm=k=>esc((D.W[k]||I[D.linked[k]]).name);
+  // review step: lines to add can be renamed, moved, recounted or rejected (✕). A rejected line stays rejected on
+  // later sends, like a rejected tag in Script Desk; restore it from "Rejected" on the Equipment page.
+  let rejNow={};
+  function sendModal(){rejNow={};drawSend()}
+  function drawSend(){const D=diff();const I=G().items;const nm=k=>esc((D.W[k]||I[D.linked[k]]).name);
     const n=D.add.length+D.upd.length+D.rem.length+D.rev.length;
     if(!n){toast('Equipment already matches the Lighting Plan');return}
-    const li=(t,a,f)=>a.length?`<h3>${t}</h3><ul class="eqd">${a.map(f).join('')}</ul>`:'';
-    modal(`<h2>Send to Equipment</h2>
-      ${li('Add',D.add,k=>`<li><b>${nm(k)}</b> · ${D.W[k].dept} · ${D.W[k].q}</li>`)}
-      ${li('Update the count',D.upd,k=>{const it=I[D.linked[k]];return `<li><b>${nm(k)}</b> · ${it.ed?`${it.q} (you set this) stays; the plan now needs ${D.W[k].q}`:`${it.q} → ${D.W[k].q}`}</li>`})}
-      ${li('Remove (no longer in the plan)',D.rem,k=>`<li><b>${nm(k)}</b></li>`)}
-      ${li('Needs review (no longer in the plan, but confirmed or edited in Equipment)',D.rev,k=>`<li><b>${nm(k)}</b></li>`)}
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="eqSend()">Send</button><button class="btn" onclick="closeModal()">Cancel</button></div>`)}
-  function send(){const D=diff();const I=G().items;
-    for(const k of D.add){const w=D.W[k];I[gid()]={dept:w.dept,name:w.name,q:w.q,days:w.days,src:'plan',key:k,conf:false,ed:false,hide:false,notes:''}}
+    const dsel=(k,v)=>`<select id="eqD_${k}">${DEPTS.map(d=>`<option ${d===v?'selected':''}>${d}</option>`).join('')}</select>`;
+    const li=(t,a,f)=>a.length?`<h3>${t}</h3><div class="eqd">${a.map(f).join('')}</div>`:'';
+    const addRow=k=>{const w=D.W[k],x=rejNow[k];return `<div class="eqdr${x?' rej':''}" data-k="${esc(k)}">${x?`<span class="eqdn"><s>${esc(w.name)}</s></span><button class="eqlink" onclick="eqRejNow('${esc(k)}',false)">Undo</button>`:
+      `<input class="eqdn" id="eqN_${esc(k)}" value="${esc(w.name)}" aria-label="Item">${dsel(esc(k),w.dept)}<input class="eqq" type="number" min="0" id="eqQ_${esc(k)}" value="${w.q}" aria-label="Qty"><b class="sqx" title="Reject this line" onclick="eqRejNow('${esc(k)}',true)">✕</b>`}</div>`};
+    const m=modal(`<h2>Send to Equipment</h2>
+      ${li('Add',D.add,addRow)}
+      ${li('Update the count',D.upd,k=>{const it=I[D.linked[k]];return `<div class="eqdr"><span class="eqdn"><b>${esc(it.name)}</b></span><span>${it.ed?`${it.q} (you set this) stays; the plan now needs ${D.W[k].q}`:`${it.q} → ${D.W[k].q}`}</span></div>`})}
+      ${li('Remove (no longer in the plan)',D.rem,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
+      ${li('Needs review (no longer in the plan, but confirmed or edited in Equipment)',D.rev,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="eqSend()">Send</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+    if(m)m.classList.add('eqbox')}
+  function keepInputs(){const out={};document.querySelectorAll('.eqdr[data-k]').forEach(r=>{const k=r.dataset.k;const n=document.getElementById('eqN_'+k);if(n)out[k]={n:n.value,d:document.getElementById('eqD_'+k).value,q:document.getElementById('eqQ_'+k).value}});return out}
+  let typed={};
+  window.eqRejNow=(k,on)=>{Object.assign(typed,keepInputs());rejNow[k]=on;drawSend();for(const kk in typed){const t=typed[kk];const n=document.getElementById('eqN_'+kk);if(n){n.value=t.n;document.getElementById('eqD_'+kk).value=t.d;document.getElementById('eqQ_'+kk).value=t.q}}};
+  function send(){const D=diff();const I=G().items;const inp=Object.assign({},typed,keepInputs());typed={};
+    for(const k of D.add){if(rejNow[k]){G().rej[k]=D.W[k].name;continue}const w=D.W[k],t=inp[k]||{};const q=t.q!=null&&t.q!==''?Math.max(0,Math.round(+t.q||0)):w.q;
+      I[gid()]={dept:t.d||w.dept,name:(t.n||'').trim()||w.name,q,days:w.days,src:'plan',key:k,conf:false,ed:q!==w.q,hide:false,notes:''}}
     for(const k of D.upd){const it=I[D.linked[k]],w=D.W[k];it.days=w.days;if(!it.ed)it.q=w.q;it.pq=w.q}
     for(const k of D.rem)delete I[D.linked[k]];
     for(const k of D.rev){I[D.linked[k]].review=true;I[D.linked[k]].days={}}
-    closeModal();toast('Equipment updated');render()}
+    rejNow={};closeModal();toast('Equipment updated');render()}
 
   function table(dept,ds){const I=G().items;const ids=Object.keys(I).filter(id=>I[id].dept===dept&&!I[id].review&&(showHidden||!I[id].hide)).sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
     const rows=ids.map(id=>{const it=I[id];const plan=it.src==='plan';
-      return `<tr${it.hide?' class="eqhid"':''}><td><input class="eqn" value="${esc(it.name)}" ${plan?'readonly title="From the Lighting Plan or the shots"':''} onchange="eqSet('${id}','name',this.value)"></td>
+      return `<tr${it.hide?' class="eqhid"':''}><td><input class="eqn" value="${esc(it.name)}" aria-label="Item" onchange="eqSet('${id}','name',this.value)"></td>
         <td class="r"><input class="eqq" type="number" min="0" value="${it.q}" onchange="eqSet('${id}','q',this.value)"></td>
         ${ds.map(d=>`<td class="r">${plan&&it.days&&it.days[d]?it.days[d]:''}</td>`).join('')}
         <td class="c"><input type="checkbox" aria-label="Confirmed" ${it.conf?'checked':''} onchange="eqSet('${id}','conf',this.checked)"></td>
@@ -69,11 +81,12 @@
   window.equipHTML=function(){const ds=days();const I=G().items;const rev=Object.keys(I).filter(id=>I[id].review);const hid=Object.values(I).filter(x=>x.hide).length;
     const D=diff();const pend=D.add.length+D.upd.length+D.rem.length+D.rev.length;
     return `<div class="ph1"><h1>Equipment</h1><span class="hint">Gear the crew needs to shoot. Day columns count the most needed at once.</span></div>
-    <div class="sqbar"><button class="btn${pend?' or':''}" onclick="eqSendModal()">Send from the Lighting Plan${pend?` (${pend})`:''}</button>${hid?`<label class="chk"><input type="checkbox" ${showHidden?'checked':''} onchange="eqHid(this.checked)"> Show ${hid} hidden</label>`:''}</div>
+    <div class="sqbar"><button class="btn${pend?' or':''}" onclick="eqSendModal()">Send from the Lighting Plan${pend?` (${pend})`:''}</button>${hid?`<label class="chk"><input type="checkbox" ${showHidden?'checked':''} onchange="eqHid(this.checked)"> Show ${hid} hidden</label>`:''}${Object.keys(G().rej).length?`<button class="eqlink" onclick="eqRejShow()">Rejected (${Object.keys(G().rej).length})</button>`:''}</div>
+    ${showRej&&Object.keys(G().rej).length?`<div class="eqrev"><h3>Rejected</h3><div class="why">These won't come over from the Lighting Plan again unless you restore them.</div>${Object.keys(G().rej).map(k=>`<div class="eqrr"><b>${esc(G().rej[k])}</b><button class="btn sm" onclick="eqRestore('${esc(k)}')">Restore</button></div>`).join('')}</div>`:''}
     ${rev.length?`<div class="eqrev"><h3>Needs review</h3><div class="why">No longer in the Lighting Plan, but confirmed or edited here.</div>${rev.map(id=>`<div class="eqrr"><b>${esc(I[id].name)}</b> · ${I[id].dept} · ${I[id].q}<button class="btn sm" onclick="eqKeep('${id}')">Keep</button><button class="btn sm" onclick="eqRm('${id}')">Remove</button></div>`).join('')}</div>`:''}
     ${DEPTS.map(d=>table(d,ds)).join('')}`};
   Object.assign(window,{eqSendModal:sendModal,eqSend:send,
-    eqHid(v){showHidden=v;render()},
+    eqHid(v){showHidden=v;render()},eqRejShow(){showRej=!showRej;render()},eqRestore(k){delete G().rej[k];render()},
     eqSet(id,k,v){const it=G().items[id];if(!it)return;if(k==='q'){const n=Math.max(0,Math.round(+v||0));it.q=n;if(it.src==='plan')it.ed=true}else if(k==='name'){if(!String(v).trim())return render();it.name=String(v).trim()}else it[k]=v;render()},
     eqAdd(dept){const n=prompt(`New ${dept} item`);if(!n||!n.trim())return;G().items[gid()]={dept,name:n.trim(),q:1,days:{},src:'hand',conf:false,ed:false,hide:false,notes:''};render()},
     eqDel(id){const it=G().items[id];if(!it)return;if(it.src==='plan')it.hide=true;else delete G().items[id];render()},
@@ -90,5 +103,7 @@
   tr.eqhid td{background:#f4f1ea}
   .eqrev{background:#fff;border:2px solid #bd5103;padding:10px 12px;margin:8px 0;max-width:1100px}.eqrev h3{margin:0 0 2px}
   .eqrr{display:flex;gap:8px;align-items:center;padding:4px 0}.eqrr b{margin-right:4px}
-  ul.eqd{margin:4px 0 8px;padding-left:18px}`;document.head.appendChild(st);
+  .eqd{margin:4px 0 10px}.eqdr{display:flex;gap:8px;align-items:center;padding:3px 0}.eqdr.rej s{text-decoration-thickness:2px}
+  .eqdr .eqdn{flex:1;min-width:0}input.eqdn{font:700 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:2px 4px}
+  .eqdr select{font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6}.mbox.eqbox{width:620px;max-width:94vw}`;document.head.appendChild(st);
 })();

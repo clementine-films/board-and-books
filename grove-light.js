@@ -42,7 +42,7 @@
     const scCell=Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')+
       `<div style="margin-top:6px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div>`;
     const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}" title="Double-click for natural light" ondblclick="lpNat('${L}')">${esc(L)}</button>
-      <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(40)}</button></div></div></div>`;
+      <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button></div></div></div>`;
     const tr=(r,i)=>`<td>${chipsCell(L,i,'role')}</td><td>${fixCell(L,i)}</td><td>${chipsCell(L,i,'grip')}</td><td>${chipsCell(L,i,'gel')}</td>
       <td><input class="lpt" list="lpDim" value="${esc(r.dim||'')}" onchange="lpSet('${L}',${i},'dim',this.value)"></td><td><input class="lpt wide" list="lpMount" value="${esc(r.mount||'')}" onchange="lpSet('${L}',${i},'mount',this.value)"></td>
       <td class="lpend">${pwrCell(L,i)}<b class="cx row" title="Remove row" onclick="lpRowDel('${L}',${i})">✕</b></td>`;
@@ -135,8 +135,8 @@
     <tr><td><b>G&amp;E</b></td><td><label class="chk"><input type="checkbox" ${gneOn()?'checked':''} onchange="SEQ.lay=Object.assign({},SEQ.lay,{gne:this.checked});render()"> Show</label></td></tr></tbody></table>`;
   // ---- styles
   const st=document.createElement('style');st.textContent=`
-  .lpidw{position:relative}.lpwrap{display:flex;gap:16px;align-items:flex-start}
-  .lptab{flex:999 1 760px;min-width:0;overflow-x:auto;border:1px solid var(--line)}
+  .lpidw{position:relative}.lpwrap{display:block}
+  .lptab{overflow-x:auto;border:1px solid var(--line)}
   .lp{border-collapse:collapse;width:100%;background:#fff;font-size:12px;min-width:980px}
   .lp th{background:#3c4650;color:#fff;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:6px;white-space:nowrap;vertical-align:bottom}
   .lp td{padding:6px;border-bottom:1px solid #e4ddd0;vertical-align:top}
@@ -147,23 +147,26 @@
   .lp .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #111;background:#fff;padding:0 5px;margin:0 3px 3px 0;font-size:11.5px;line-height:18px;white-space:nowrap}
   .lp .chip i{font-style:normal;font-weight:900}
   .lp .cx{cursor:pointer;font-size:10px;display:none}.lp .chip:hover .cx{display:inline}.lp .cx.row{display:inline;margin-left:6px;font-size:11px}
-  .lpq{width:34px;border:0;border-bottom:1px solid #bdb5a6;font:900 11.5px Lato,sans-serif;color:#111;padding:0}
-  .lpadd{font:700 11px Lato,sans-serif;color:#bd5103;border:1px dashed #bd5103;background:#fff;padding:0;width:30px}
+  .lpq{width:26px;border:0;border-bottom:1px solid #bdb5a6;font:900 11.5px Lato,sans-serif;color:#111;padding:0}
+  .lpadd{appearance:none;-webkit-appearance:none;font:900 13px Lato,sans-serif;color:#bd5103;border:0;background:transparent;padding:0 4px;width:22px;cursor:pointer;opacity:0}
+  .lp td:hover .lpadd,.gne:hover .lpadd,.lpadd:focus{opacity:1}
   .gne{display:inline-flex;flex-wrap:wrap;align-items:center}
-  .lpsrc{font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:1px 4px;max-width:180px}
-  .lpt{width:90px;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 3px;background:transparent}.lpt.wide{width:170px}.lpt:hover,.lpt:focus{border-color:#bdb5a6;background:#fff}
+  .lpsrc{font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;background:#fff;padding:1px 4px;max-width:150px}
+  .lp .cx.row{opacity:0}.lp tr:hover .cx.row{opacity:1}
+  .lpt{width:90px;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 3px;background:transparent}.lpt.wide{width:150px}.lpt:hover,.lpt:focus{border-color:#bdb5a6;background:#fff}
   .lpend{white-space:nowrap}
   .lpsc{font-weight:900;margin:0 0 3px;font-family:Lato,sans-serif;font-style:normal;color:#111}.lp .lpsh{display:inline-block;min-width:30px;text-align:center;font-size:11px;font-weight:900;padding:1px 4px;margin:0 3px 3px 0;border:1.5px solid #111;background:#111;color:#fff}
   .lp .lpsh.off{background:#fff;color:#111}
   .lp .lpg .lpsc:not(:first-child){margin-top:6px}
-  .tn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:none;border:0;color:#bd5103;opacity:.22;cursor:pointer}.tn:hover{opacity:.45}.tn.on{opacity:1}
+  .tn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;background:none;border:0;color:#bd5103;opacity:.22;cursor:pointer}.tn:hover{opacity:.45}.tn.on{opacity:1}
   .lp .foot td{background:#faf6ef;border-bottom:0}
-  .lpfoot{display:flex;gap:8px;align-items:center}.lpnote{width:60%;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:3px 5px}
+  .lpfoot{display:flex;gap:8px;align-items:center}.lpnote{flex:1;min-width:0;max-width:760px;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:3px 5px}
   .lpdel{margin-left:auto;background:none;border:0;font:700 11px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer}
   .lp .add{background:none;border:0;padding:0;font:900 11.5px Lato,sans-serif;color:#bd5103;cursor:pointer}
   .lpwait{background:#fff}.lpwait>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lpx{margin-left:auto;background:none;border:0;font:900 16px Lato,sans-serif;color:#111;cursor:pointer}
   .lpover{background:#b00012;color:#fff;padding:0 5px;margin-left:4px}
-  .lppw{flex:1 1 300px;max-width:340px;background:#fff;border:1.5px solid #111;position:sticky;top:10px}
+  .lppw{position:fixed;right:0;top:52px;bottom:0;width:340px;max-width:92vw;background:#fff;border-left:1.5px solid #111;box-shadow:-14px 0 40px rgba(0,0,0,.18);overflow:auto;z-index:40;animation:lpin .18s ease-out}
+  @keyframes lpin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
   .lppwh{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}.lppwh .t{font-family:'EB Garamond',serif;font-size:22px}
   .lppwh label{margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:700}.lppwh button{background:none;border:0;font:900 18px Lato,sans-serif;color:#111;cursor:pointer}
   .lppws{padding:12px 16px;border-top:1px solid #ddd6c9}
