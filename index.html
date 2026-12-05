@@ -528,6 +528,11 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sqbanl{font:700 inherit;font-weight:700;width:100%;resize:none;overflow:hidden;display:block;line-height:1.35;padding:2px 3px}
 .doodpart{font:900 11px Lato,sans-serif;margin:6px 0 4px;color:#111}
 .sqt.so th.r,.stt th{white-space:normal;line-height:1.2}.sqt.so th.r{min-width:40px;max-width:64px}.sqt.so td.r,.sqt.so td:last-child{white-space:nowrap}.sqt.so th.r .u{white-space:nowrap}.stt td.stslug{min-width:170px}.stt th{min-width:40px}.stt{min-width:0;width:100%}
+.lnsb{display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;font-size:13px;color:#111;background:#fff;border:1px solid #111;padding:6px 8px;cursor:pointer;text-align:left}.lnsb i{font-style:normal;font-size:11px}
+.lensm{position:fixed;z-index:96;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:320px;overflow:auto;font:13px Lato,sans-serif;color:#111}
+.lensm .lr{display:flex;align-items:center}.lensm .li{flex:1;display:block;width:100%;text-align:left;background:#fff;border:0;padding:6px 10px;font:inherit;color:#111;cursor:pointer}.lensm .li:hover{background:#f6efe3}.lensm .li.on{font-weight:900}
+.lensm .lx{border:0;background:none;color:#111;font:900 12px Lato,sans-serif;padding:6px 10px;cursor:pointer;white-space:nowrap}.lensm .lx:hover{color:#b00012}.lensm .lx.ask{color:#fff;background:#b00012}
+.lensm .ln{width:calc(100% - 12px);margin:6px;font:inherit;border:1px solid #111;padding:5px 7px;color:#111}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><img src="grove-mark.png" alt="">The Grove</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -2010,7 +2015,7 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  ${txt?lnPanelHTML(x):''}
  <div class="sec"><h3>Shot</h3><div class="f"><label>Action on screen</label><textarea rows="2" onchange="seqSet('${id}','act',this.value)">${esc(x.act||'')}</textarea></div>
  <div class="f"><label>Type</label><div class="ms">${chips('type')}<select onchange="seqMulti('${id}','type',this.value)"><option value="">+ Add</option>${Object.keys(SEQ.types).filter(t=>!(x.type||[]).includes(t)).map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__new">New type…</option></select></div></div>
- <div class="g2"><div class="f"><label>Lens</label><select onchange="seqOne('${id}','lens',this.value)"><option value="">—</option>${opt(SEQ.lens,x.lens)}<option value="__new">New lens…</option></select></div>
+ <div class="g2"><div class="f"><label>Lens</label><button type="button" class="lnsb" aria-haspopup="true" onclick="lensMenu(event,'${id}')"><span>${x.lens?esc(x.lens):'—'}</span><i>▾</i></button></div>
  <div class="f"><label>Rig</label><select onchange="seqOne('${id}','rig',this.value)"><option value="">Same as the shot before</option>${opt(Object.keys(SEQ.rigs),x.rig)}<option value="__new">New rig…</option></select></div></div>
  <div class="f"><label>Movement</label><div class="ms">${chips('mv')}<select onchange="seqMulti('${id}','mv',this.value)"><option value="">+ Add</option>${Object.keys(SEQ.mv).filter(t=>!(x.mv||[]).includes(t)).map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__new">New movement…</option></select></div></div>
  <div class="g2"><div class="f"><label>Reset</label><select onchange="seqSet('${id}','reset',this.value)">${opt(Object.keys(SEQ.reset),x.reset||'Normal')}</select></div></div>
@@ -2022,6 +2027,21 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  <div class="sec"><h3>Department notes</h3>${(x.dn||[]).map((n,i)=>`<div class="sqdept"><button type="button" class="sqkey${n[2]?' on':''}" aria-pressed="${n[2]?'true':'false'}" aria-label="Key item: prints in Dept." title="Key item: prints in Dept." onclick="seqDnKey('${id}',${i})">${n[2]?'★':'☆'}</button><select onchange="SEQ.shots['${id}'].dn[${i}][0]=this.value;render()">${opt(DEPTS.filter(k=>k!=='Production notes'),n[0])}</select><input value="${esc(n[1])}" onchange="SEQ.shots['${id}'].dn[${i}][1]=this.value;render()"><b onclick="SEQ.shots['${id}'].dn.splice(${i},1);render()">✕</b></div>`).join('')}<button class="btn sm" onclick="(SEQ.shots['${id}'].dn=SEQ.shots['${id}'].dn||[]).push(['Props','']);render()">+ Note</button></div>
  <div class="sec"><h3>Director notes</h3><textarea rows="2" style="width:100%" onchange="seqSet('${id}','notes',this.value)">${esc(x.notes||'')}</textarea></div>
  <div class="sec"><button class="btn danger" onclick="if(this.dataset.ok){seqDel('${id}')}else{this.dataset.ok=1;this.textContent='Confirm: delete shot ${esc(x.sc)}${esc(x.sh)}'}">Delete this shot</button></div>`}
+// Lens menu in the shot panel: pick a lens, add one, or remove one from the list (✕). A lens in use asks once and
+// comes off those shots too.
+function lensMenu(ev,id){ev.stopPropagation();closeLens();const b=ev.currentTarget.getBoundingClientRect();const x=SEQ.shots[id];if(!x)return;
+ const used=L=>Object.values(SEQ.shots).filter(s=>s.lens===L).length;
+ const m=document.createElement('div');m.id='lensM';m.className='lensm';m.style.left=b.left+'px';m.style.top=(b.bottom+2)+'px';m.style.width=Math.max(220,b.width)+'px';
+ const draw=()=>{m.innerHTML=`<button type="button" class="li${!x.lens?' on':''}" data-v="">—</button>`+SEQ.lens.map((L,i)=>`<div class="lr"><button type="button" class="li${x.lens===L?' on':''}" data-v="${esc(L)}">${esc(L)}</button><button type="button" class="lx" data-i="${i}" aria-label="Remove ${esc(L)} from the list">✕</button></div>`).join('')+`<input class="ln" placeholder="New lens…" aria-label="New lens">`};
+ draw();document.body.appendChild(m);{const h=m.offsetHeight;if(b.bottom+2+h>innerHeight-8)m.style.top=Math.max(8,b.top-2-h)+'px'}
+ m.addEventListener('click',e=>{e.stopPropagation();const li=e.target.closest('.li'),lx=e.target.closest('.lx');
+  if(li){closeLens();seqSet(id,'lens',li.dataset.v);return}
+  if(lx){const L=SEQ.lens[+lx.dataset.i];const n=used(L);
+   if(n&&!lx.dataset.ok){lx.dataset.ok=1;lx.classList.add('ask');lx.textContent=`Remove · on ${n} shot${n===1?'':'s'}`;return}
+   SEQ.lens.splice(+lx.dataset.i,1);Object.values(SEQ.shots).forEach(s=>{if(s.lens===L)s.lens=''});closeLens();render()}});
+ const inp=m.querySelector('.ln');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value.trim();if(!v)return;if(!SEQ.lens.includes(v))SEQ.lens.push(v);closeLens();seqSet(id,'lens',v)}else if(e.key==='Escape')closeLens()});
+ setTimeout(()=>{document.addEventListener('click',closeLens);addEventListener('scroll',closeLens,true)},0)}
+function closeLens(e){if(e&&e.type==='scroll'&&e.target.closest&&e.target.closest('#lensM'))return;const m=document.getElementById('lensM');if(m)m.remove();document.removeEventListener('click',closeLens);removeEventListener('scroll',closeLens,true)}
 function seqDnKey(id,i){const x=SEQ.shots[id];if(!x||!x.dn)return;const on=!x.dn[i][2];x.dn.forEach(n=>{n.length=2});if(on)x.dn[i][2]=true;render()}
 function seqCast(id,c,on){const x=SEQ.shots[id];x.cast=(x.cast||[]).filter(v=>v!==c);if(on)x.cast.push(c);x.cast.sort((a,b)=>a-b);render()}
 function seqDel(id){delete SEQ.shots[id];for(const d in SEQ.days)SEQ.days[d].rows=SEQ.days[d].rows.filter(r=>r.id!==id);seqSel=null;render()}

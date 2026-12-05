@@ -184,8 +184,8 @@
   .lp .chip i{font-style:normal;font-weight:900}
   .lp .cx{cursor:pointer;font-size:10px;display:none}.lp .chip:hover .cx{display:inline}.lp .cx.row{display:inline;margin-left:6px;font-size:11px}
   .lpq{width:26px;border:0;border-bottom:1px solid #bdb5a6;font:900 11.5px Lato,sans-serif;color:#111;padding:0}
-  .lpadd{appearance:none;-webkit-appearance:none;font:900 13px Lato,sans-serif;color:#bd5103;border:0;background:transparent;padding:0 4px;width:22px;cursor:pointer;opacity:0}
-  .lp td:hover .lpadd,.gne:hover .lpadd,.lpadd:focus{opacity:1}
+  .lpadd{appearance:none;-webkit-appearance:none;font:900 13px Lato,sans-serif;color:#bd5103;border:0;background:transparent;padding:0 4px;width:22px;cursor:pointer;opacity:1}@media print{.lpadd{display:none!important}}
+  .lpadd,.lp .lpadd,.gne .lpadd{color:#bd5103!important;-webkit-text-fill-color:#bd5103}.lpadd:hover,.lpadd:focus{background:#f6efe3}
   .gne{display:inline-flex;flex-wrap:wrap;align-items:center}
   .lpsrc{font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;background:#fff;padding:1px 4px;max-width:150px}
   .lp .cx.row{opacity:0}.lp tr:hover .cx.row{opacity:1}
