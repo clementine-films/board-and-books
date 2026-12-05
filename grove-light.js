@@ -42,7 +42,7 @@
     const scCell=Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')+
       `<div style="margin-top:6px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div>`;
     const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}" title="Double-click for natural light" ondblclick="lpNat('${L}')">${esc(L)}</button>
-      <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button></div></div></div>`;
+      <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button></div><div class="lpimg">${upSlot('lid',L,{small:true})}</div></div></div>`;
     const tr=(r,i)=>`<td>${chipsCell(L,i,'role')}</td><td>${fixCell(L,i)}</td><td>${chipsCell(L,i,'grip')}</td><td>${chipsCell(L,i,'gel')}</td>
       <td><input class="lpt" list="lpDim" value="${esc(r.dim||'')}" onchange="lpSet('${L}',${i},'dim',this.value)"></td><td><input class="lpt wide" list="lpMount" value="${esc(r.mount||'')}" onchange="lpSet('${L}',${i},'mount',this.value)"></td>
       <td class="lpend">${pwrCell(L,i)}<b class="cx row" title="Remove row" onclick="lpRowDel('${L}',${i})">✕</b></td>`;

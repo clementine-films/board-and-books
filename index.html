@@ -1962,6 +1962,7 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  <div class="g2"><div class="f"><label>Reset</label><select onchange="seqSet('${id}','reset',this.value)">${opt(Object.keys(SEQ.reset),x.reset||'Normal')}</select></div></div>
  <div class="g4"><div class="f"><label>Blocking</label><input type="number" min="0" value="${x.blk??''}" onchange="seqSet('${id}','blk',this.value)"></div><div class="f"><label>Rehearsal</label><input type="number" min="0" value="${x.reh??''}" onchange="seqSet('${id}','reh',this.value)"></div><div class="f"><label>Takes</label><input type="number" min="1" value="${x.tk??''}" placeholder="${SEQ.t.fmt==='Digital'?SEQ.t.tkDig:SEQ.t.tkFilm}" onchange="seqSet('${id}','tk',this.value)"></div><div class="f"><label>Override</label><input type="number" min="0" value="${x.ov??''}" onchange="seqSet('${id}','ov',this.value)"></div></div>
  <div class="why">Blank boxes follow the Timing page. Override (in minutes) replaces the shot's own time (blocking, rehearsal, takes); lighting and rig changes still come from its place in the day.</div></div>
+ ${upShotSec(x)}
  <div class="sec"><h3>G&amp;E</h3><div class="ms">${gneCell(x,1)}</div><div class="why">${x.light&&SEQ.key[x.light]?`On Light ID ${esc(x.light)} in the Lighting Plan.`:'No Light ID: timing uses the natural-light minutes, and a change in G&amp;E from the shot before counts as a turnaround.'}</div></div>
  <div class="sec"><h3>Cast in this shot</h3>${(s.cast||[]).map(c=>`<label class="chk"><input type="checkbox" ${(x.cast||[]).includes(c)?'checked':''} onchange="seqCast('${id}',${c},this.checked)"> ${c} · ${esc((CAST[c]||{}).ch||'')}</label>`).join('')||'<div class="why">No cast on this scene.</div>'}</div>
  <div class="sec"><h3>Department notes</h3>${(x.dn||[]).map((n,i)=>`<div class="sqdept"><select onchange="SEQ.shots['${id}'].dn[${i}][0]=this.value;render()">${opt(DEPTS.filter(k=>k!=='Production notes'),n[0])}</select><input value="${esc(n[1])}" onchange="SEQ.shots['${id}'].dn[${i}][1]=this.value;render()"><b onclick="SEQ.shots['${id}'].dn.splice(${i},1);render()">✕</b></div>`).join('')}<button class="btn sm" onclick="(SEQ.shots['${id}'].dn=SEQ.shots['${id}'].dn||[]).push(['Props','']);render()">+ Note</button></div>
@@ -2249,4 +2250,5 @@ boot();
 <script src="grove-light.js"></script>
 <script src="grove-gear.js"></script>
 <script src="grove-lined.js"></script>
+<script src="grove-uploads.js"></script>
 </body></html>
