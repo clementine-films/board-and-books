@@ -125,16 +125,26 @@
     if(keep&&m&&m.querySelector('.lppk')){const ls=m.querySelector('.ls'),top=ls.scrollTop;m.querySelector('.mbox').innerHTML=inner;const nl=m.querySelector('.ls');nl.scrollTop=top;const qi=m.querySelector('#lpQ');if(document.activeElement&&document.activeElement.id!=='lpQ'){}else{qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
     else{const b=modal(inner);b.classList.add('lpbox');const m2=document.getElementById('mdl');if(m2)m2.onclick=e=>{if(e.target===m2)lpPickDone()}}}
 
-  // ---- G&E chips per shot (same chip library as the plan's grip / modifiers); shown or hidden in Layouts
-  window.gneOn=()=>true;
+  // ---- G&E chips per shot (same chip library as the plan's grip / modifiers); shown or hidden from the Columns menu
   window.gneCell=(x,big)=>{const have=x.gne||[];const opts=(lib().grip||[]).filter(g=>!have.includes(g));
     return `<span class="gne" onclick="event.stopPropagation()">${have.map((g,j)=>`<span class="chip">${esc(g)}<b class="cx" onclick="gneDel('${x.id}',${j})">✕</b></span>`).join('')}<select class="lpadd" aria-label="Add G&E" onchange="gneAdd('${x.id}',this.value)"><option value="">+</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}<option value="__new">New…</option></select></span>`};
   window.gneAdd=(id,v)=>{if(!v)return;if(v==='__new'){const n=prompt('New G&E');if(!n||!n.trim())return render();v=n.trim();if(!lib().grip.includes(v))lib().grip.push(v)}const x=SEQ.shots[id];x.gne=x.gne||[];if(!x.gne.includes(v))x.gne.push(v);render()};
   window.gneDel=(id,j)=>{SEQ.shots[id].gne.splice(j,1);render()};
-  window.seqLayHTML=()=>`<div class="ph1"><h1>Layouts</h1></div><table class="sqt" style="max-width:640px"><thead><tr><th>Column</th><th>Shot List and shooting order</th></tr></thead><tbody>
-    <tr><td><b>G&amp;E</b></td><td><label class="chk"><input type="checkbox" ${gneOn()?'checked':''} onchange="SEQ.lay=Object.assign({},SEQ.lay,{gne:this.checked});render()"> Show</label></td></tr></tbody></table>`;
+  // ---- Columns menu on the Shot List (sl) and Day Shooting Order (so); hidden columns kept in SEQ.lay[t]
+  const COLS={sl:[['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['gne','G&amp;E'],['cast','Cast'],['blk','Blocking'],['reh','Rehearsal'],['tk','Takes'],['reset','Reset'],['sched','Scheduled']],
+    so:[['sc','Sc.'],['slug','Slugline'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action on screen'],['cast','Cast'],['start','Est. start'],['tb','Blocking'],['tl','Lighting'],['tr','Rig chg.'],['th','Rehearsal'],['tk','Takes']]};
+  const lay=()=>{let L=SEQ.lay;if(!L||Array.isArray(L)||typeof L!=='object')L={};if(L.gne===false){L={sl:['gne'],so:['gne']}}if(!Array.isArray(L.sl))L.sl=[];if(!Array.isArray(L.so))L.so=[];delete L.gne;SEQ.lay=L;return L};
+  let colOpen=null;
+  window.colOn=(t,k)=>!lay()[t].includes(k);
+  window.colTog=(t,k,on)=>{const L=lay();L[t]=L[t].filter(x=>x!==k);if(!on)L[t].push(k);render()};
+  window.colBtn=t=>{const L=lay(),n=L[t].length;return `<span class="colw" onclick="event.stopPropagation()"><button class="btn" aria-expanded="${colOpen===t}" onclick="colMenu('${t}')">Columns${n?` · ${n} hidden`:''}</button>${colOpen===t?`<div class="colm">${COLS[t].map(([k,l])=>`<label><input type="checkbox" ${colOn(t,k)?'checked':''} onchange="colTog('${t}','${k}',this.checked)"> ${l}</label>`).join('')}${n?`<button class="colall" onclick="SEQ.lay.${t}=[];render()">Show all</button>`:''}</div>`:''}</span>`};
+  window.colMenu=t=>{colOpen=colOpen===t?null:t;render()};
+  document.addEventListener('click',()=>{if(colOpen){colOpen=null;render()}});
   // ---- styles
   const st=document.createElement('style');st.textContent=`
+  .colw{position:relative;display:inline-block}.colm{position:absolute;top:calc(100% + 4px);left:0;z-index:40;background:#fff;border:1.5px solid #111;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:6px 0;min-width:190px}
+  .colm label{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:12.5px;color:#111;cursor:pointer;white-space:nowrap}.colm label:hover{background:#f6f1e8}.colm input{accent-color:#bd5103;margin:0}
+  .colall{display:block;width:calc(100% - 24px);margin:6px 12px 2px;border:1.5px solid #111;background:#fff;font-weight:700;font-size:11.5px;padding:3px 0;cursor:pointer}
   .lpidw{position:relative}.lpwrap{display:block}
   .lptab{overflow-x:auto;border:1px solid var(--line)}
   .lp{border-collapse:collapse;width:100%;background:#fff;font-size:12px;min-width:980px}
